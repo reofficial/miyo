@@ -4,6 +4,7 @@ import { Seal } from './Seal';
 
 interface TitleBarProps {
   hotkey: string;
+  hotkeyRequested: string;
   hotkeyFallback: boolean;
   savedCount: number;
   captureDisabled?: boolean;
@@ -16,6 +17,7 @@ interface TitleBarProps {
 
 export function TitleBar({
   hotkey,
+  hotkeyRequested,
   hotkeyFallback,
   savedCount,
   captureDisabled = false,
@@ -30,7 +32,7 @@ export function TitleBar({
   const captureTip = !hotkey
     ? 'Capture Japanese text (global shortcut unavailable)'
     : hotkeyFallback
-      ? `Capture Japanese text — Alt+J was taken, so Miyo is using ${spoken}`
+      ? `Capture Japanese text — ${spokenHotkey(hotkeyRequested)} was taken, so Miyo is using ${spoken}`
       : `Capture Japanese text (${spoken})`;
   const hideTip = hotkey ? `Hide to tray — ${spoken} keeps working` : 'Hide to tray';
 

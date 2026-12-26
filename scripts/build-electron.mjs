@@ -11,7 +11,7 @@ const common = {
   target: 'node22',
   sourcemap: true,
   logLevel: 'info',
-  external: ['electron', 'kuromoji'],
+  external: ['electron', 'kuromoji', 'electron-updater'],
 };
 
 await build({

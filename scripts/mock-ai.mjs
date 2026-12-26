@@ -1,9 +1,9 @@
 // Tiny OpenAI-compatible mock used by the automated UI tests.
-// It does not call DeepSeek; it returns deterministic, plausible JSON so the
+// It does not call a real AI provider; it returns deterministic, plausible JSON so the
 // Sensei panel and hover cards can be exercised without a real API key.
 import http from 'node:http';
 
-const PORT = Number(process.env.MOCK_DEEPSEEK_PORT || 8787);
+const PORT = Number(process.env.MOCK_AI_PORT || 8787);
 
 const SENTENCE_TRANSLATIONS = new Map([
   ['今日はちょっと疲れた。', "I'm feeling a little tired today."],
@@ -270,5 +270,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Mock DeepSeek listening on http://127.0.0.1:${PORT}`);
+  console.log(`Mock AI provider listening on http://127.0.0.1:${PORT}`);
 });

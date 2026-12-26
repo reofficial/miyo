@@ -42,6 +42,14 @@ shipped with each font package are in `licenses/inter-LICENSE.txt` and
   See [`licenses/wanakana-LICENSE.txt`](licenses/wanakana-LICENSE.txt).
 - **Lucide** — ISC — [lucide-icons/lucide](https://github.com/lucide-icons/lucide).
   See [`licenses/lucide-LICENSE.txt`](licenses/lucide-LICENSE.txt).
+- **electron-updater** — MIT — [electron-userland/electron-builder](https://github.com/electron-userland/electron-builder/tree/master/packages/electron-updater).
+  Used for background checks and silent installation of GitHub Releases updates.
+  See [`licenses/electron-updater-LICENSE.txt`](licenses/electron-updater-LICENSE.txt).
+  Its bundled runtime dependencies (builder-util-runtime, fs-extra, js-yaml,
+  lazy-val, lodash.escaperegexp, lodash.isequal, semver, tiny-typed-emitter)
+  remain under their respective MIT/ISC licenses; the builder-util-runtime
+  license is included as
+  [`licenses/builder-util-runtime-LICENSE.txt`](licenses/builder-util-runtime-LICENSE.txt).
 - Build-time tooling (not shipped in the app's runtime): Vite, esbuild,
   TypeScript, electron-builder, Playwright. Each is used under its own license.
 
@@ -61,10 +69,17 @@ shipped with each font package are in `licenses/inter-LICENSE.txt` and
 
 - **Windows OCR** (`Windows.Media.Ocr`) — a built-in Windows feature. Miyo calls
   it locally through a PowerShell helper; no third-party OCR engine is bundled.
-- **DeepSeek** — optional AI explanations are requested from the user's own
-  DeepSeek account through an OpenAI-compatible endpoint. DeepSeek's terms and
-  privacy policy apply to those requests. No DeepSeek model or API key is
-  bundled with Miyo.
+- **AI providers (optional)** — Sensei can send passage text to the provider
+  and model you configure using your own API key. Built-in choices include
+  DeepSeek, OpenAI, OpenRouter, Google Gemini, Groq, Mistral and xAI; custom
+  OpenAI-compatible endpoints are also supported. Each provider's own terms and
+  privacy policy apply to those requests. No provider SDK, model or API key is
+  bundled with Miyo, and Miyo is not affiliated with or endorsed by any of
+  these providers.
+- **GitHub Releases (updates)** — installed builds use electron-updater to
+  check the public GitHub Releases feed and download update packages. GitHub's
+  terms and privacy policy apply to those requests; no account or personal
+  data is sent by Miyo's update check.
 
 ## Evaluation assets
 

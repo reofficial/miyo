@@ -25,9 +25,22 @@ let page;
 try {
   page = await app.firstWindow();
   await page.waitForSelector('.welcome', { timeout: 30000 });
+  await page.waitForTimeout(350);
+
+  // Settings → Sensei with the default provider and no key yet.
+  await page.getByRole('button', { name: 'Open settings' }).click();
+  await page.waitForSelector('.settings-modal');
+  await page.getByRole('button', { name: 'Sensei', exact: true }).click();
+  await page.waitForTimeout(450);
+  await page.mouse.move(35, 35);
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(shots, 'settings-sensei.png') });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(350);
+
   await page.evaluate(async () => {
-    await window.miyo.setApiKey('sk-mock-key');
     await window.miyo.updateSettings({ baseUrl: 'http://127.0.0.1:8787', model: 'deepseek-chat' });
+    await window.miyo.setApiKey('sk-mock-key');
   });
   await page.waitForSelector('.status-chip.is-on', { timeout: 5000 });
   await page.waitForTimeout(400);

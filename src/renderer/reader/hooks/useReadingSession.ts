@@ -126,7 +126,7 @@ export function useReadingSession(settings: PublicSettings | null) {
   const activeIdRef = useRef<string | null>(null);
   const loadCounterRef = useRef(0);
   const idCounterRef = useRef(0);
-  const configuredRef = useRef(!!settings?.deepseekConfigured);
+  const configuredRef = useRef(!!settings?.aiConfigured);
 
   useEffect(() => {
     settingsRef.current = settings;
@@ -137,7 +137,7 @@ export function useReadingSession(settings: PublicSettings | null) {
   }, [overviewState]);
 
   const fetchOverview = useCallback(async (sess: Session) => {
-    if (!settingsRef.current?.deepseekConfigured) {
+    if (!settingsRef.current?.aiConfigured) {
       overviewStateRef.current = 'offline';
       setOverviewState('offline');
       return;
@@ -146,7 +146,7 @@ export function useReadingSession(settings: PublicSettings | null) {
     setOverviewState('loading');
     setOverviewError('');
     try {
-      const response = await window.miyo.deepseekOverview({
+      const response = await window.miyo.aiOverview({
         text: sess.tokenized.text,
         sentences: sess.tokenized.sentences.map((s) => s.text),
       });
@@ -170,7 +170,7 @@ export function useReadingSession(settings: PublicSettings | null) {
   }, []);
 
   const fetchDetail = useCallback(async (sess: Session, index: number) => {
-    if (!settingsRef.current?.deepseekConfigured) return;
+    if (!settingsRef.current?.aiConfigured) return;
     if (index < 0 || index >= sess.tokenized.sentences.length) return;
     if (detailLoadingRef.current[index] || detailsRef.current[index]) return;
     const sentence = sess.tokenized.sentences[index];
@@ -186,7 +186,7 @@ export function useReadingSession(settings: PublicSettings | null) {
       return copy;
     });
     try {
-      const response = await window.miyo.deepseekSentence({
+      const response = await window.miyo.aiSentence({
         passage: sess.tokenized.text,
         sentenceIndex: index,
         sentence: sentence.text,
@@ -268,7 +268,7 @@ export function useReadingSession(settings: PublicSettings | null) {
         saved.selectedSentence < tokenized.sentences.length
           ? saved.selectedSentence
           : null;
-      const configured = !!settingsRef.current?.deepseekConfigured;
+      const configured = !!settingsRef.current?.aiConfigured;
 
       sessionRef.current = sess;
       setSession(sess);
@@ -315,7 +315,7 @@ export function useReadingSession(settings: PublicSettings | null) {
       if (!sess || index < 0 || index >= sess.tokenized.sentences.length) return;
       selectedRef.current = index;
       setSelectedSentence(index);
-      if (settingsRef.current?.deepseekConfigured) {
+      if (settingsRef.current?.aiConfigured) {
         void fetchDetail(sess, index);
       }
     },
@@ -331,16 +331,16 @@ export function useReadingSession(settings: PublicSettings | null) {
     (index: number) => {
       const sess = sessionRef.current;
       if (!sess) return;
-      if (!settingsRef.current?.deepseekConfigured) return;
+      if (!settingsRef.current?.aiConfigured) return;
       void fetchDetail(sess, index);
     },
     [fetchDetail],
   );
 
-  // When the user adds (or removes) a DeepSeek key, pick up work that was
+  // When the user adds (or removes) an AI provider key, pick up work that was
   // waiting for Sensei.
   useEffect(() => {
-    const configured = !!settings?.deepseekConfigured;
+    const configured = !!settings?.aiConfigured;
     const wasConfigured = configuredRef.current;
     configuredRef.current = configured;
     if (configured === wasConfigured) return;
@@ -358,7 +358,7 @@ export function useReadingSession(settings: PublicSettings | null) {
       overviewStateRef.current = 'offline';
       setOverviewState('offline');
     }
-  }, [settings?.deepseekConfigured, fetchOverview, fetchDetail]);
+  }, [settings?.aiConfigured, fetchOverview, fetchDetail]);
 
   // Persist the latest reading (without the screenshot) so it can be resumed.
   useEffect(() => {

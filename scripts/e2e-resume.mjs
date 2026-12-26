@@ -33,8 +33,8 @@ try {
   first = await launch();
   await first.page.waitForSelector('.welcome', { timeout: 30000 });
   await first.page.evaluate(async () => {
+    await window.miyo.updateSettings({ baseUrl: 'http://127.0.0.1:8787', model: 'deepseek-chat' });
     await window.miyo.setApiKey('sk-mock-key');
-    await window.miyo.updateSettings({ baseUrl: 'http://127.0.0.1:8787' });
   });
   await first.page.waitForTimeout(250);
   await first.page.getByRole('button', { name: /Try a sample passage/i }).click();

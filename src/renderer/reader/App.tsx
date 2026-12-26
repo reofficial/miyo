@@ -311,6 +311,7 @@ export default function App() {
           {!bootError && settings && ocrStatus && (
             <TitleBar
               hotkey={settings.hotkey}
+              hotkeyRequested={settings.hotkeyRequested}
               hotkeyFallback={settings.hotkeyFallback}
               savedCount={savedWords.length}
               captureDisabled={stage === 'loading'}

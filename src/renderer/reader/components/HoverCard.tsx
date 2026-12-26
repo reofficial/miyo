@@ -305,7 +305,7 @@ export function HoverCard({
                     <span>
                       For context and nuance,{' '}
                       <button type="button" className="link-btn hc-inline-link" onClick={onOpenSettings}>
-                        add a DeepSeek key
+                        add an AI key
                       </button>
                       .
                     </span>

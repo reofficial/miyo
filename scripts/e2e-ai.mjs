@@ -35,10 +35,15 @@ try {
 
   // Configure the mock endpoint via the renderer bridge.
   const configured = await readerPage.evaluate(async () => {
-    await window.miyo.setApiKey('sk-mock-key');
-    return window.miyo.updateSettings({ baseUrl: 'http://127.0.0.1:8787', model: 'deepseek-chat' });
+    await window.miyo.updateSettings({ baseUrl: 'http://127.0.0.1:8787', model: 'deepseek-chat' });
+    return window.miyo.setApiKey('sk-mock-key');
   });
-  console.log('Configured:', { hasApiKey: configured.hasApiKey, baseUrl: configured.baseUrl, model: configured.model });
+  console.log('Configured:', {
+    provider: configured.provider,
+    hasApiKey: configured.hasApiKey,
+    baseUrl: configured.baseUrl,
+    model: configured.model,
+  });
   await readerPage.waitForSelector('.status-chip.is-on', { timeout: 5000 });
   await readerPage.waitForTimeout(250);
 

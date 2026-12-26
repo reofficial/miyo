@@ -1,5 +1,7 @@
 /* Shared contracts between the Electron main process, preload bridges and React renderer. */
 
+import type { ProviderId } from './ai-providers';
+
 export type PosCategory =
   | 'noun'
   | 'verb'
@@ -143,7 +145,7 @@ export interface JishoLookupResponse {
   error?: string;
 }
 
-/* ------------------------------ DeepSeek -------------------------------- */
+/* ------------------------------ AI (Sensei) ------------------------------ */
 
 export interface Highlight {
   type: 'slang' | 'idiom' | 'grammar' | 'culture' | 'nuance' | 'keigo' | string;
@@ -209,20 +211,24 @@ export interface PublicSettings {
   hasApiKey: boolean;
   apiKeySource: 'stored' | 'env' | null;
   apiKeyHint: string;
+  provider: ProviderId;
   baseUrl: string;
   model: string;
   hotkey: string;
+  hotkeyRequested: string;
   hotkeyFallback: boolean;
   ocrLanguage: string;
   alwaysOnTop: boolean;
   launchAtLogin: boolean;
   startInTray: boolean;
-  deepseekConfigured: boolean;
+  aiConfigured: boolean;
 }
 
 export interface SettingsPatch {
+  provider?: ProviderId;
   baseUrl?: string;
   model?: string;
+  hotkey?: string;
   alwaysOnTop?: boolean;
   launchAtLogin?: boolean;
   startInTray?: boolean;
@@ -237,11 +243,32 @@ export interface BootstrapInfo {
   paths: { userData: string };
 }
 
-export interface DeepSeekTestResult {
+export interface AiTestResult {
   ok: boolean;
   message: string;
   model?: string;
   latencyMs?: number;
+}
+
+/* ------------------------------- Updates --------------------------------- */
+
+export type UpdateStatus =
+  | 'idle'
+  | 'disabled'
+  | 'checking'
+  | 'available'
+  | 'not-available'
+  | 'downloading'
+  | 'downloaded'
+  | 'error';
+
+export interface UpdateState {
+  status: UpdateStatus;
+  currentVersion: string;
+  latestVersion?: string;
+  progress?: number;
+  message?: string;
+  canCheck: boolean;
 }
 
 /* --------------------------- Renderer bridge ---------------------------- */
@@ -251,13 +278,18 @@ export interface ReaderBridge {
   updateSettings(patch: SettingsPatch): Promise<PublicSettings>;
   setApiKey(key: string): Promise<PublicSettings>;
   clearApiKey(): Promise<PublicSettings>;
-  testDeepSeek(): Promise<DeepSeekTestResult>;
+  testAi(): Promise<AiTestResult>;
+  getUpdateState(): Promise<UpdateState>;
+  checkForUpdates(): Promise<UpdateState>;
+  installUpdate(): Promise<void>;
+  onUpdateState(callback: (state: UpdateState) => void): () => void;
+  setHotkeyRecording(active: boolean): Promise<void>;
   tokenize(text: string): Promise<TokenizedText>;
   lookupJisho(term: string): Promise<JishoLookupResponse>;
   prefetchJisho(terms: string[]): void;
   onJishoResult(callback: (payload: { query: string; result: JishoResult | null }) => void): () => void;
-  deepseekOverview(payload: { text: string; sentences: string[]; refresh?: boolean }): Promise<AiResult<PassageOverview>>;
-  deepseekSentence(payload: {
+  aiOverview(payload: { text: string; sentences: string[]; refresh?: boolean }): Promise<AiResult<PassageOverview>>;
+  aiSentence(payload: {
     passage: string;
     sentenceIndex: number;
     sentence: string;

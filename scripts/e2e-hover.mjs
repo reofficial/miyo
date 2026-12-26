@@ -4,8 +4,8 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-// Hover-card timing / scrolling UX test. Requires the mock DeepSeek server
-// (scripts/mock-deepseek.mjs) for the word-by-word section.
+// Hover-card timing / scrolling UX test. Requires the mock AI server
+// (scripts/mock-ai.mjs) for the word-by-word section.
 const require = createRequire(import.meta.url);
 const electronPath = require('electron');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,8 +30,8 @@ try {
   await page.waitForSelector('.welcome', { timeout: 30000 });
   await page.waitForTimeout(500);
   await page.evaluate(async () => {
-    await window.miyo.setApiKey('sk-mock-key');
     await window.miyo.updateSettings({ baseUrl: 'http://127.0.0.1:8787', model: 'deepseek-chat' });
+    await window.miyo.setApiKey('sk-mock-key');
   });
   await page.waitForSelector('.status-chip.is-on', { timeout: 5000 });
   await page.getByRole('button', { name: /Try a sample passage/i }).click();

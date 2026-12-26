@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -9,6 +9,7 @@ import {
   EyeOff,
   Info,
   KeyRound,
+  Keyboard,
   Languages,
   MonitorUp,
   Palette,
@@ -16,6 +17,7 @@ import {
   Power,
   RefreshCw,
   Rocket,
+  RotateCcw,
   ScanText,
   ShieldCheck,
   SlidersHorizontal,
@@ -25,7 +27,9 @@ import {
   Type,
   X,
 } from 'lucide-react';
-import type { OcrStatus, PublicSettings, SettingsPatch } from '@shared/types';
+import type { OcrStatus, PublicSettings, SettingsPatch, UpdateState } from '@shared/types';
+import { AI_PROVIDERS, CUSTOM_MODEL_VALUE, getProvider, type ProviderId } from '@shared/ai-providers';
+import { DEFAULT_HOTKEY, hotkeyFromKeyEvent } from '@shared/hotkey';
 import { HOVER_DELAY_PRESETS, THEME_PRESETS, type ReaderPrefs, type TextSize } from '../lib/storage';
 import type { SettingsTab } from '../types';
 import { cleanError } from '../lib/errors';
@@ -111,51 +115,123 @@ export function SettingsModal({
   const [tab, setTab] = useState<SettingsTab>(initialTab ?? 'sensei');
   const [keyInput, setKeyInput] = useState('');
   const [showKey, setShowKey] = useState(false);
+  const [providerId, setProviderId] = useState<ProviderId>(settings.provider);
   const [baseUrl, setBaseUrl] = useState(settings.baseUrl);
   const [model, setModel] = useState(settings.model);
-  const [advancedOpen, setAdvancedOpen] = useState(false);
   const [busy, setBusy] = useState<'save' | 'test' | 'clear' | null>(null);
   const [testState, setTestState] = useState<TestState>({ status: 'idle' });
   const [notice, setNotice] = useState('');
   const [formError, setFormError] = useState('');
+  const [updateState, setUpdateState] = useState<UpdateState | null>(null);
+  const [recordingHotkey, setRecordingHotkey] = useState(false);
+  const [hotkeyError, setHotkeyError] = useState('');
+  const hotkeyRecordingRef = useRef(false);
   const activeTheme = THEME_PRESETS.find((preset) => preset.id === prefs.theme) ?? THEME_PRESETS[0];
+
+  useEffect(
+    () => () => {
+      if (hotkeyRecordingRef.current) {
+        hotkeyRecordingRef.current = false;
+        void window.miyo.setHotkeyRecording(false);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     setTab(initialTab ?? 'sensei');
   }, [initialTab]);
 
   useEffect(() => {
+    setProviderId(settings.provider);
     setBaseUrl(settings.baseUrl);
     setModel(settings.model);
-  }, [settings.baseUrl, settings.model]);
+  }, [settings.provider, settings.baseUrl, settings.model]);
 
   useEffect(() => {
-    if (settings.baseUrl !== 'https://api.deepseek.com' || settings.model !== 'deepseek-chat') {
-      setAdvancedOpen(true);
+    let alive = true;
+    void window.miyo
+      .getUpdateState()
+      .then((next) => {
+        if (alive) setUpdateState(next);
+      })
+      .catch(() => undefined);
+    const off = window.miyo.onUpdateState((next) => {
+      if (alive) setUpdateState(next);
+    });
+    return () => {
+      alive = false;
+      off();
+    };
+  }, []);
+
+  const providerDef = getProvider(providerId);
+  const settingsProvider = getProvider(settings.provider);
+  const settingsProviderLabel = settings.provider === 'custom' ? 'your custom endpoint' : settingsProvider.label;
+  const providerCopyName = providerId === 'custom' ? 'your AI provider' : providerDef.label;
+  const isCustomProvider = providerId === 'custom';
+  const modelInList = providerDef.models.some((item) => item.id === model);
+  const showCustomModel = !isCustomProvider && !modelInList;
+  const selectedModelOption = providerDef.models.find((item) => item.id === model);
+  const savedForCurrentProvider = providerId === settings.provider;
+  const endpointHost = (() => {
+    try {
+      return new URL(isCustomProvider ? baseUrl : providerDef.baseUrl).hostname;
+    } catch {
+      return '';
     }
-  }, [settings.baseUrl, settings.model]);
+  })();
+  const modelHint = isCustomProvider
+    ? 'The model ID your endpoint expects. It must support JSON object output.'
+    : selectedModelOption
+      ? `${selectedModelOption.note ?? 'Selected model'}. Must support JSON object output.`
+      : 'Custom model IDs must support JSON object output (response_format).';
 
   const normalizingDirty =
     keyInput.trim().length > 0 ||
+    providerId !== settings.provider ||
     baseUrl.trim() !== settings.baseUrl ||
     model.trim() !== settings.model;
 
   const persistConnection = async (): Promise<PublicSettings> => {
-    let next = settings;
-    if (keyInput.trim()) {
-      next = await window.miyo.setApiKey(keyInput.trim());
+    if (isCustomProvider && !baseUrl.trim()) {
+      throw new Error('Enter a base URL for your custom provider.');
     }
+    if (!model.trim()) {
+      throw new Error(isCustomProvider ? 'Enter a model ID for your custom provider.' : 'Choose a model for Sensei.');
+    }
+    let next = settings;
     const patch: SettingsPatch = {};
-    if (baseUrl.trim() !== next.baseUrl) patch.baseUrl = baseUrl.trim();
-    if (model.trim() !== next.model) patch.model = model.trim();
+    if (providerId !== next.provider) patch.provider = providerId;
+    if (isCustomProvider && (providerId !== next.provider || baseUrl.trim() !== next.baseUrl)) {
+      patch.baseUrl = baseUrl.trim();
+    }
+    if (providerId !== next.provider || model.trim() !== next.model) {
+      patch.model = model.trim();
+    }
+    // Save provider/model first so a new key is stored under the selected provider.
     if (Object.keys(patch).length) {
       next = await window.miyo.updateSettings(patch);
     }
+    if (keyInput.trim()) {
+      next = await window.miyo.setApiKey(keyInput.trim());
+    }
     onSettingsChanged(next);
+    setProviderId(next.provider);
     setBaseUrl(next.baseUrl);
     setModel(next.model);
     setKeyInput('');
     return next;
+  };
+
+  const handleProviderChange = (nextId: ProviderId) => {
+    const def = getProvider(nextId);
+    setProviderId(nextId);
+    setBaseUrl(def.baseUrl);
+    setModel(def.defaultModel);
+    setNotice('');
+    setFormError('');
+    setTestState({ status: 'idle' });
   };
 
   const handleSave = async () => {
@@ -182,8 +258,8 @@ export function SettingsModal({
     setTestState({ status: 'testing', message: 'Saving and testing the connection…' });
     try {
       await persistConnection();
-      setTestState({ status: 'testing', message: 'Talking to DeepSeek…' });
-      const result = await window.miyo.testDeepSeek();
+      setTestState({ status: 'testing', message: `Talking to ${providerCopyName}…` });
+      const result = await window.miyo.testAi();
       if (result.ok) {
         setTestState({
           status: 'ok',
@@ -198,6 +274,109 @@ export function SettingsModal({
       setBusy(null);
     }
   };
+
+  const handleCheckUpdates = async () => {
+    try {
+      const next = await window.miyo.checkForUpdates();
+      setUpdateState(next);
+    } catch (error) {
+      setUpdateState((current) => ({
+        status: 'error',
+        currentVersion: current?.currentVersion ?? version,
+        latestVersion: current?.latestVersion,
+        progress: current?.progress,
+        canCheck: current?.canCheck ?? false,
+        message: cleanError(error, 'Could not check for updates.'),
+      }));
+    }
+  };
+
+  const handleInstallUpdate = async () => {
+    try {
+      await window.miyo.installUpdate();
+    } catch (error) {
+      setUpdateState((current) =>
+        current
+          ? {
+              ...current,
+              status: 'error',
+              message: cleanError(error, 'Could not install the update.'),
+            }
+          : current,
+      );
+    }
+  };
+
+  const beginHotkeyRecording = async () => {
+    setHotkeyError('');
+    try {
+      await window.miyo.setHotkeyRecording(true);
+      hotkeyRecordingRef.current = true;
+      setRecordingHotkey(true);
+    } catch (error) {
+      setHotkeyError(cleanError(error, 'Could not start shortcut recording.'));
+    }
+  };
+
+  const finishHotkeyRecording = async (next?: string) => {
+    hotkeyRecordingRef.current = false;
+    setRecordingHotkey(false);
+    if (next) {
+      try {
+        const updated = await window.miyo.updateSettings({ hotkey: next });
+        onSettingsChanged(updated);
+      } catch (error) {
+        setHotkeyError(cleanError(error, 'Could not set that shortcut.'));
+      }
+    } else {
+      setHotkeyError('');
+    }
+    // Restore global shortcuts (the new one if the update succeeded, otherwise
+    // the previous one). This also handles cancelling with Esc.
+    try {
+      await window.miyo.setHotkeyRecording(false);
+    } catch {
+      /* registration errors are reflected in settings, not thrown here */
+    }
+  };
+
+  const resetHotkey = async () => {
+    setHotkeyError('');
+    try {
+      const updated = await window.miyo.updateSettings({ hotkey: DEFAULT_HOTKEY });
+      onSettingsChanged(updated);
+    } catch (error) {
+      setHotkeyError(cleanError(error, 'Could not reset the shortcut.'));
+    }
+  };
+
+  useEffect(() => {
+    if (!recordingHotkey) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!hotkeyRecordingRef.current) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        void finishHotkeyRecording();
+        return;
+      }
+      if (['Control', 'Alt', 'Shift', 'Meta', 'AltGraph', 'OS', 'Dead'].includes(event.key)) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      const result = hotkeyFromKeyEvent(event);
+      if (result.error) {
+        setHotkeyError(result.error);
+        return;
+      }
+      if (result.accelerator) void finishHotkeyRecording(result.accelerator);
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+    // finishHotkeyRecording is intentionally read from the current render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recordingHotkey]);
 
   const handleClear = async () => {
     if (busy) return;
@@ -227,11 +406,49 @@ export function SettingsModal({
     }
   };
 
-  const keyPlaceholder = settings.hasApiKey
-    ? settings.apiKeySource === 'env'
-      ? 'Using DEEPSEEK_API_KEY from your environment — enter a key to override'
-      : `Saved ${settings.apiKeyHint} — enter a new key to replace`
-    : 'sk-…';
+  const keyPlaceholder =
+    savedForCurrentProvider && settings.hasApiKey
+      ? settings.apiKeySource === 'env'
+        ? 'Using an environment key — enter a key to override'
+        : `Saved ${settings.apiKeyHint} — enter a new key to replace`
+      : 'Paste your API key';
+
+  const updater = updateState ?? { status: 'idle' as const, currentVersion: version, canCheck: false };
+  let updateTitle = 'Automatic updates';
+  let updateDetail =
+    'Miyo checks GitHub Releases in the background and installs new versions when you restart.';
+  if (updater.status === 'disabled') {
+    updateDetail = updater.message ?? 'Automatic updates are enabled in the installed app.';
+  } else if (updater.status === 'checking') {
+    updateTitle = 'Checking for updates…';
+    updateDetail = 'Looking for a newer release on GitHub.';
+  } else if (updater.status === 'available' || updater.status === 'downloading') {
+    updateTitle = `Downloading Miyo ${updater.latestVersion ?? ''}…`.replace('  ', ' ');
+    updateDetail = `You’re on v${updater.currentVersion}. The update downloads in the background and installs when you restart.`;
+  } else if (updater.status === 'not-available') {
+    updateTitle = 'You’re up to date';
+    updateDetail = `Miyo ${updater.currentVersion} is the latest version.`;
+  } else if (updater.status === 'downloaded') {
+    updateTitle = `Miyo ${updater.latestVersion ?? ''} is ready`;
+    updateDetail = 'Restart Miyo to finish installing. It will also install when you quit.';
+  } else if (updater.status === 'error') {
+    updateTitle = 'Couldn’t check for updates';
+    updateDetail = updater.message ?? 'Try again in a moment.';
+  }
+  const updateBusy =
+    updater.status === 'checking' || updater.status === 'downloading' || updater.status === 'available';
+  const showUpdateProgress =
+    updater.status === 'available' || updater.status === 'downloading' || updater.status === 'downloaded';
+  const updateCheckLabel =
+    updater.status === 'checking'
+      ? 'Checking…'
+      : updater.status === 'not-available'
+        ? 'Check again'
+        : updater.status === 'error'
+          ? 'Try again'
+          : updater.status === 'downloading' || updater.status === 'available'
+            ? 'Downloading…'
+            : 'Check for updates';
 
   const hotkey = settings.hotkey;
   const hotkeyLabel = spokenHotkey(hotkey);
@@ -292,7 +509,10 @@ export function SettingsModal({
             <div className="settings-tab">
               <div className="settings-tab-head">
                 <h3>Sensei</h3>
-                <p>Contextual translations, grammar and nuance are powered by DeepSeek using your own API key.</p>
+                <p>
+                  Contextual translations, grammar and nuance are powered by the AI provider and model you choose,
+                  using your own API key.
+                </p>
               </div>
 
               <div className={`provider-card ${settings.hasApiKey ? 'is-online' : 'is-offline'}`}>
@@ -304,15 +524,19 @@ export function SettingsModal({
                     <strong>{settings.hasApiKey ? 'Sensei is ready' : 'Sensei is offline'}</strong>
                     <span className={`status-pill ${settings.hasApiKey ? 'is-on' : 'is-off'}`}>
                       <span className="status-dot" />
-                      {settings.hasApiKey ? 'Key saved' : 'No key'}
+                      {settings.hasApiKey
+                        ? settings.apiKeySource === 'env'
+                          ? 'Env key'
+                          : 'Key saved'
+                        : 'No key'}
                     </span>
                   </div>
                   <p>
                     {settings.hasApiKey
                       ? settings.apiKeySource === 'env'
-                        ? 'Using the DEEPSEEK_API_KEY from your environment.'
-                        : `Using ${settings.model} · key ${settings.apiKeyHint} stored securely for this Windows account.`
-                      : 'Add a key to unlock passage translations, sentence breakdowns, slang and tone notes.'}
+                        ? `Using an API key from your environment with ${settings.model} via ${settingsProviderLabel}.`
+                        : `Using ${settings.model} via ${settingsProviderLabel} · key ${settings.apiKeyHint} stored securely for this Windows account.`
+                      : 'Choose a provider and model, then add your API key to unlock passage translations, sentence breakdowns, slang and tone notes.'}
                   </p>
                 </div>
               </div>
@@ -324,48 +548,173 @@ export function SettingsModal({
                   void handleSave();
                 }}
               >
-                <label className="field-label" htmlFor="deepseek-key">
-                  DeepSeek API key
-                </label>
-                <div className="input-group">
-                  <input
-                    id="deepseek-key"
-                    className="text-input"
-                    type={showKey ? 'text' : 'password'}
-                    value={keyInput}
-                    onChange={(event) => {
-                      setKeyInput(event.target.value);
-                      setNotice('');
-                      setTestState({ status: 'idle' });
-                    }}
-                    placeholder={keyPlaceholder}
-                    spellCheck={false}
-                    autoComplete="off"
-                    autoCapitalize="off"
-                  />
-                  <button
-                    type="button"
-                    className="input-affix"
-                    onClick={() => setShowKey((value) => !value)}
-                    aria-label={showKey ? 'Hide API key' : 'Show API key'}
-                    title={showKey ? 'Hide API key' : 'Show API key'}
-                  >
-                    {showKey ? <EyeOff size={15} /> : <Eye size={15} />}
-                  </button>
-                </div>
-                <div className="field-hint-row">
-                  <span>
-                    Your key is sent only to {settings.baseUrl.replace(/^https?:\/\//, '')} and stored encrypted on
-                    this PC.
-                  </span>
-                  <button
-                    type="button"
-                    className="link-btn"
-                    onClick={() => openExternal('https://platform.deepseek.com/api_keys')}
-                  >
-                    Get a key
-                    <ExternalLink size={11} />
-                  </button>
+                <div className="ai-fields">
+                  <div className="ai-field">
+                    <label className="field-label" htmlFor="ai-provider">
+                      Provider
+                    </label>
+                    <div className="select-wrap">
+                      <select
+                        id="ai-provider"
+                        className="text-input select-input"
+                        value={providerId}
+                        onChange={(event) => handleProviderChange(event.target.value as ProviderId)}
+                      >
+                        {AI_PROVIDERS.map((provider) => (
+                          <option key={provider.id} value={provider.id}>
+                            {provider.label}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown size={14} aria-hidden="true" />
+                    </div>
+                    <div className="field-hint">
+                      {providerDef.description}
+                      {!isCustomProvider && ` Requests go to ${providerDef.baseUrl}/chat/completions.`}
+                      {!savedForCurrentProvider && ' Save or test to switch.'}
+                    </div>
+                  </div>
+
+                  {isCustomProvider && (
+                    <div className="ai-field">
+                      <label className="field-label" htmlFor="ai-base-url">
+                        Base URL
+                      </label>
+                      <input
+                        id="ai-base-url"
+                        className="text-input"
+                        type="text"
+                        value={baseUrl}
+                        onChange={(event) => {
+                          setBaseUrl(event.target.value);
+                          setNotice('');
+                          setTestState({ status: 'idle' });
+                        }}
+                        placeholder="https://api.example.com/v1"
+                        spellCheck={false}
+                      />
+                      <div className="field-hint">
+                        Miyo appends /chat/completions and sends your key as a Bearer token. The endpoint must
+                        speak the OpenAI Chat Completions API and support JSON object output.
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="ai-field">
+                    <label className="field-label" htmlFor="ai-model">
+                      Model
+                    </label>
+                    {isCustomProvider ? (
+                      <input
+                        id="ai-model"
+                        className="text-input"
+                        type="text"
+                        value={model}
+                        onChange={(event) => {
+                          setModel(event.target.value);
+                          setNotice('');
+                          setTestState({ status: 'idle' });
+                        }}
+                        placeholder="e.g. gpt-4.1-mini or my-model"
+                        spellCheck={false}
+                      />
+                    ) : (
+                      <>
+                        <div className="select-wrap">
+                          <select
+                            id="ai-model"
+                            className="text-input select-input"
+                            value={showCustomModel ? CUSTOM_MODEL_VALUE : model}
+                            onChange={(event) => {
+                              const value = event.target.value;
+                              setModel(value === CUSTOM_MODEL_VALUE ? '' : value);
+                              setNotice('');
+                              setTestState({ status: 'idle' });
+                            }}
+                          >
+                            {providerDef.models.map((option) => (
+                              <option key={option.id} value={option.id}>
+                                {option.label}
+                              </option>
+                            ))}
+                            <option value={CUSTOM_MODEL_VALUE}>Other model ID…</option>
+                          </select>
+                          <ChevronDown size={14} aria-hidden="true" />
+                        </div>
+                        {showCustomModel && (
+                          <input
+                            id="ai-model-custom"
+                            className="text-input ai-custom-model"
+                            type="text"
+                            value={model}
+                            onChange={(event) => {
+                              setModel(event.target.value);
+                              setNotice('');
+                              setTestState({ status: 'idle' });
+                            }}
+                            placeholder="Enter a model ID"
+                            aria-label="Custom model ID"
+                            spellCheck={false}
+                          />
+                        )}
+                      </>
+                    )}
+                    <div className="field-hint">{modelHint}</div>
+                  </div>
+
+                  <div className="ai-field">
+                    <label className="field-label" htmlFor="ai-key">
+                      {isCustomProvider ? 'API key' : `${providerDef.label} API key`}
+                    </label>
+                    <div className="input-group">
+                      <input
+                        id="ai-key"
+                        className="text-input"
+                        type={showKey ? 'text' : 'password'}
+                        value={keyInput}
+                        onChange={(event) => {
+                          setKeyInput(event.target.value);
+                          setNotice('');
+                          setTestState({ status: 'idle' });
+                        }}
+                        placeholder={keyPlaceholder}
+                        spellCheck={false}
+                        autoComplete="off"
+                        autoCapitalize="off"
+                      />
+                      <button
+                        type="button"
+                        className="input-affix"
+                        onClick={() => setShowKey((value) => !value)}
+                        aria-label={showKey ? 'Hide API key' : 'Show API key'}
+                        title={showKey ? 'Hide API key' : 'Show API key'}
+                      >
+                        {showKey ? <EyeOff size={15} /> : <Eye size={15} />}
+                      </button>
+                    </div>
+                    <div className="field-hint-row">
+                      <span>
+                        Sent only to {endpointHost || 'your endpoint'} and stored encrypted on this PC. One key
+                        per provider is kept.
+                      </span>
+                      {providerDef.keyUrl && (
+                        <button
+                          type="button"
+                          className="link-btn"
+                          onClick={() => openExternal(providerDef.keyUrl!)}
+                        >
+                          Get a key
+                          <ExternalLink size={11} />
+                        </button>
+                      )}
+                    </div>
+                    {savedForCurrentProvider && settings.hasApiKey && settings.apiKeySource === 'env' && (
+                      <div className="field-hint">
+                        An API key from your environment is currently providing the key. Saving a key above
+                        will override it.
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 <div className="settings-actions">
@@ -422,72 +771,10 @@ export function SettingsModal({
               <div className="callout is-info settings-privacy">
                 <ShieldCheck size={15} />
                 <span>
-                  Screenshots and OCR never leave your PC. When Sensei analyses a passage, that text is sent to
-                  DeepSeek with your key. Words you hover are looked up on jisho.org. Nothing else is collected.
+                  Screenshots and OCR never leave your PC. When Sensei analyses a passage, that text is sent to{' '}
+                  {providerCopyName} with your key. Words you hover are looked up on jisho.org. Nothing else
+                  is collected.
                 </span>
-              </div>
-
-              <div className={`settings-advanced ${advancedOpen ? 'is-open' : ''}`}>
-                <button
-                  type="button"
-                  className="settings-advanced-toggle"
-                  onClick={() => setAdvancedOpen((value) => !value)}
-                  aria-expanded={advancedOpen}
-                >
-                  <ChevronDown size={14} />
-                  Advanced connection
-                  <span>OpenAI-compatible endpoints &amp; model</span>
-                </button>
-                {advancedOpen && (
-                  <div className="settings-advanced-body">
-                    <div className="advanced-field">
-                      <label className="field-label" htmlFor="base-url">
-                        Base URL
-                      </label>
-                      <input
-                        id="base-url"
-                        className="text-input"
-                        type="text"
-                        value={baseUrl}
-                        onChange={(event) => {
-                          setBaseUrl(event.target.value);
-                          setNotice('');
-                        }}
-                        placeholder="https://api.deepseek.com"
-                        spellCheck={false}
-                      />
-                      <div className="field-hint">
-                        Default is https://api.deepseek.com. Miyo appends /chat/completions.
-                      </div>
-                    </div>
-                    <div className="advanced-field">
-                      <label className="field-label" htmlFor="model-name">
-                        Model
-                      </label>
-                      <input
-                        id="model-name"
-                        className="text-input"
-                        type="text"
-                        value={model}
-                        onChange={(event) => {
-                          setModel(event.target.value);
-                          setNotice('');
-                        }}
-                        placeholder="deepseek-chat"
-                        spellCheck={false}
-                      />
-                      <div className="field-hint">
-                        deepseek-chat is recommended. Use a model that supports JSON output.
-                      </div>
-                    </div>
-                    {settings.hasApiKey && settings.apiKeySource === 'env' && (
-                      <div className="field-hint">
-                        The environment variable DEEPSEEK_API_KEY is currently providing the key. Saving a key
-                        above will override it.
-                      </div>
-                    )}
-                  </div>
-                )}
               </div>
             </div>
           )}
@@ -647,10 +934,12 @@ export function SettingsModal({
                 <p>Miyo reads text straight off your screen using the OCR engine built into Windows.</p>
               </div>
 
-              <div className="capture-card">
+              <div className={`capture-card ${recordingHotkey ? 'is-recording' : ''}`}>
                 <div className="capture-card-left">
                   <span className="overline">Capture shortcut</span>
-                  {hotkey ? (
+                  {recordingHotkey ? (
+                    <span className="capture-recording">Press new shortcut…</span>
+                  ) : hotkey ? (
                     <Keycaps accelerator={hotkey} />
                   ) : (
                     <span className="capture-missing-shortcut">No shortcut registered</span>
@@ -658,7 +947,13 @@ export function SettingsModal({
                 </div>
                 <div className="capture-card-right">
                   <p>
-                    {hotkey ? (
+                    {recordingHotkey ? (
+                      <>
+                        Hold <strong>Ctrl</strong>, <strong>Alt</strong>, <strong>Shift</strong> or{' '}
+                        <strong>Win</strong> and press a letter or number — or press a function key.{' '}
+                        <strong>Esc</strong> cancels.
+                      </>
+                    ) : hotkey ? (
                       <>
                         Press <strong>{hotkeyLabel}</strong> anywhere, drag over Japanese text, then let go.
                       </>
@@ -669,17 +964,59 @@ export function SettingsModal({
                     )}
                   </p>
                   <span className="capture-card-hint">
-                    Press it again while selecting, or press Esc, to cancel.
+                    {recordingHotkey
+                      ? 'The new shortcut applies as soon as you press it.'
+                      : 'Press it again while selecting, or press Esc, to cancel.'}
                   </span>
                 </div>
+              </div>
+
+              <div className="capture-shortcut-actions">
+                {recordingHotkey ? (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => void finishHotkeyRecording()}
+                  >
+                    <X size={13} />
+                    Cancel recording
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => void beginHotkeyRecording()}
+                    >
+                      <Keyboard size={13} />
+                      Change shortcut
+                    </button>
+                    {settings.hotkeyRequested !== DEFAULT_HOTKEY && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => void resetHotkey()}
+                      >
+                        <RotateCcw size={13} />
+                        Reset to Alt+J
+                      </button>
+                    )}
+                  </>
+                )}
+                {hotkeyError && (
+                  <span className="capture-shortcut-error" role="alert">
+                    {hotkeyError}
+                  </span>
+                )}
               </div>
 
               {settings.hotkeyFallback && hotkey && (
                 <div className="callout is-warn settings-callout">
                   <AlertTriangle size={15} />
                   <span>
-                    Alt+J is being used by another app, so Miyo registered <strong>{hotkeyLabel}</strong>{' '}
-                    instead. Close or reconfigure the app holding Alt+J, then restart Miyo to get it back.
+                    {compactHotkey(settings.hotkeyRequested)} is being used by another app, so Miyo
+                    registered <strong>{hotkeyLabel}</strong> instead. Choose a different shortcut above, or
+                    close or reconfigure the app holding {compactHotkey(settings.hotkeyRequested)}.
                   </span>
                 </div>
               )}
@@ -687,8 +1024,9 @@ export function SettingsModal({
                 <div className="callout is-error settings-callout">
                   <AlertTriangle size={15} />
                   <span>
-                    Miyo could not register any global shortcut. Another app may be holding Alt+J, Ctrl+Alt+J
-                    and Ctrl+Shift+J. Use the Capture button, or close the conflicting app and restart Miyo.
+                    Miyo could not register {compactHotkey(settings.hotkeyRequested)} or the fallbacks
+                    (Alt+J, Ctrl+Alt+J, Ctrl+Shift+J). Choose a different shortcut above, or use the Capture
+                    button.
                   </span>
                 </div>
               )}
@@ -756,7 +1094,7 @@ export function SettingsModal({
                     </div>
                     <div className="setting-desc">
                       {isPackaged
-                        ? 'Miyo waits quietly in the tray so Alt+J is ready whenever you need it.'
+                        ? 'Miyo waits quietly in the tray so your capture shortcut is ready whenever you need it.'
                         : 'Available in the installed app. During development, Windows login items are left untouched.'}
                     </div>
                   </div>
@@ -812,6 +1150,58 @@ export function SettingsModal({
               </p>
 
               <div className="about-section">
+                <h4>Updates</h4>
+                <div
+                  className={`about-updates ${updater.status === 'error' ? 'is-error' : ''} ${
+                    updater.status === 'downloaded' ? 'is-ready' : ''
+                  }`}
+                  role="status"
+                  aria-live="polite"
+                >
+                  <div className="about-update-head">
+                    <div className="about-update-copy">
+                      <strong>{updateTitle}</strong>
+                      <span>{updateDetail}</span>
+                    </div>
+                    <div className="about-update-actions">
+                      {updater.status === 'downloaded' ? (
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          onClick={() => void handleInstallUpdate()}
+                        >
+                          <Rocket size={13} />
+                          Restart &amp; install
+                        </button>
+                      ) : updater.canCheck && updater.status !== 'disabled' ? (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => void handleCheckUpdates()}
+                          disabled={updateBusy}
+                        >
+                          {updateBusy ? <span className="spinner" /> : <RefreshCw size={13} />}
+                          {updateCheckLabel}
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+                  {showUpdateProgress && (
+                    <div
+                      className="about-update-progress"
+                      role="progressbar"
+                      aria-label="Update download progress"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={updater.progress ?? 0}
+                    >
+                      <i style={{ width: `${Math.min(100, Math.max(0, updater.progress ?? 0))}%` }} />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="about-section">
                 <h4>Shortcuts &amp; gestures</h4>
                 <ul className="about-list about-shortcuts">
                   <li>
@@ -857,8 +1247,8 @@ export function SettingsModal({
                     <span>Dictionary definitions and readings</span>
                   </li>
                   <li>
-                    <span className="credit-name">DeepSeek</span>
-                    <span>Sensei’s contextual explanations (optional, your key)</span>
+                    <span className="credit-name">AI provider</span>
+                    <span>Your chosen LLM and model (optional, your key)</span>
                   </li>
                 </ul>
                 <div className="about-links">
@@ -866,21 +1256,23 @@ export function SettingsModal({
                     Jisho.org
                     <ExternalLink size={11} />
                   </button>
-                  <button
-                    type="button"
-                    className="link-btn"
-                    onClick={() => openExternal('https://platform.deepseek.com')}
-                  >
-                    DeepSeek Platform
-                    <ExternalLink size={11} />
-                  </button>
+                  {settingsProvider.keyUrl && (
+                    <button
+                      type="button"
+                      className="link-btn"
+                      onClick={() => openExternal(settingsProvider.keyUrl!)}
+                    >
+                      {settingsProvider.label} API keys
+                      <ExternalLink size={11} />
+                    </button>
+                  )}
                 </div>
               </div>
 
               <div className="about-footer-row">
                 <p className="about-foot">
-                  Your screenshot, OCR text, library and settings stay on this computer. DeepSeek only receives
-                  the passage text Sensei is asked to analyse.
+                  Your screenshot, OCR text, library and settings stay on this computer. Your AI provider only
+                  receives the passage text Sensei is asked to analyse.
                 </p>
                 <button
                   type="button"

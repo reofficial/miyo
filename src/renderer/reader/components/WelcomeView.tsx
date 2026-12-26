@@ -87,7 +87,7 @@ export function WelcomeView({
   onCapture,
   onSettings,
 }: WelcomeViewProps) {
-  const senseiOn = settings.deepseekConfigured;
+  const senseiOn = settings.aiConfigured;
   const ocrOn = ocrStatus.available && ocrStatus.japaneseAvailable;
   const hotkey = settings.hotkey;
   const hotkeyFallback = settings.hotkeyFallback;
@@ -152,7 +152,7 @@ export function WelcomeView({
             <span>
               {hotkey
                 ? 'Drag over a word, sentence, or whole paragraph.'
-                : 'Use the Capture button, or free Alt+J and restart Miyo.'}
+                : `Use the Capture button, or choose a different shortcut for ${compactHotkey(settings.hotkeyRequested) || 'capture'} in Settings.`}
             </span>
           </div>
           {hotkey && (
@@ -173,8 +173,9 @@ export function WelcomeView({
           <div className="welcome-note is-warn">
             <AlertTriangle size={13} />
             <span>
-              Alt+J is already taken by another app. Miyo is using{' '}
-              <strong>{spokenHotkey(hotkey)}</strong> instead.
+              {compactHotkey(settings.hotkeyRequested)} is already taken by another app. Miyo is using{' '}
+              <strong>{spokenHotkey(hotkey)}</strong> instead. You can change it in Settings → Capture &amp;
+              OCR.
             </span>
           </div>
         )}
@@ -198,7 +199,7 @@ export function WelcomeView({
             <Sparkles size={13} />
             <span className="status-chip-title">Sensei {senseiOn ? 'online' : 'offline'}</span>
             <span className="status-chip-detail">
-              {senseiOn ? 'translations & nuance ready' : 'add a DeepSeek key'}
+              {senseiOn ? 'translations & nuance ready' : 'add an AI key'}
             </span>
             <ChevronRight size={13} />
           </button>
@@ -220,8 +221,8 @@ export function WelcomeView({
         <div className="welcome-foot">
           <ShieldCheck size={14} />
           <span>
-            Screenshots and OCR stay on your PC. Looked-up words go to Jisho; passages go to DeepSeek only
-            while Sensei is on.
+            Screenshots and OCR stay on your PC. Looked-up words go to Jisho; passages go to your AI provider
+            only while Sensei is on.
           </span>
         </div>
       </section>

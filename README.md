@@ -13,7 +13,7 @@
 
 ![Miyo welcome screen](docs/screenshots/welcome.png)
 
-Miyo (見読, a small wordplay on 見る “to see” and 読む “to read”) is a floating Japanese reading companion for anything you can see on your screen — game dialogue, a manga panel, a post, a menu, a PDF. Press `Alt+J`, drag over the Japanese, then hover words for readings and definitions, click sentences for grammar and nuance, and keep the words you want in a vocabulary library.
+Miyo (見読, a small wordplay on 見る “to see” and 読む “to read”) is a floating Japanese reading companion for anything you can see on your screen — game dialogue, a manga panel, a post, a menu, a PDF. Press `Alt+J` (or your own remapped shortcut), drag over the Japanese, then hover words for readings and definitions, click sentences for grammar and nuance, and keep the words you want in a vocabulary library.
 
 ### The name &amp; icon
 
@@ -21,18 +21,20 @@ The name **Miyo** comes from **見読** — 見る (to see) + 読む (to read), 
 
 ## Highlights
 
-- **Select anything** — `Alt+J` opens a selection overlay on every monitor. Drag over a word, a line, a sentence, or a whole paragraph. Text is captured and recognised locally with Windows OCR.
+- **Select anything** — `Alt+J` opens a selection overlay on every monitor, and you can remap it to any Ctrl/Alt/Shift/Win combination (or a function key) under **Settings → Capture & OCR**. Drag over a word, a line, a sentence, or a whole paragraph. Text is captured and recognised locally with Windows OCR.
 - **Hover words, not just look them up** — a floating card shows the dictionary form, hiragana reading, romaji, part of speech, JLPT level and Jisho/JMdict senses. Particles and endings get built-in grammar notes even before Sensei says a word.
 - **Calm, configurable hover cards** — word cards wait 400 ms by default before opening; choose **Fast (150 ms)**, **Balanced (400 ms)** or **Relaxed (700 ms)** in **Settings → Reading**. Cards never pop open while you are scrolling, and scrolling over a hover card moves the word-by-word list behind it. Clicking any word opens its card immediately.
 - **Four reading themes** — **Clover** (forest green on warm cream, default), **Washi** (vermilion on warm paper), **Indigo** (indigo on cool ivory) and **Sumi** (ink-dark surfaces with cream text for low light). Every theme keeps the same hierarchy, part-of-speech colours and readable contrast, and switches live from **Settings → Reading**.
 - **Click for Sensei** — click any word (or sentence) to pin its card and open a full sentence breakdown: natural translation, literal reading, tone, grammar and nuance notes, and a word-by-word gloss for every token.
+- **Bring your own AI provider** — Sensei works with your own key from **DeepSeek, OpenAI, OpenRouter, Google Gemini, Groq, Mistral, xAI**, or any OpenAI-compatible endpoint. Choose a **Provider → Model** pair in Settings, with per-provider model lists, an “Other model ID” escape hatch and a custom endpoint option. Keys are encrypted and kept per provider.
 - **Context-aware corrections** — internet slang and game terms are where tokenizers stumble. Sensei can correct a mis-segmented word (for example 推し read as a verb form of 推す) and the hover card, underline colour and Jisho lookup immediately follow the corrected lemma.
 - **Whole-passage understanding** — natural translation, level estimate, tone, gist, a sentence-by-sentence list and “Worth noticing” cards for slang, idioms, keigo and tricky grammar.
 - **Small text is treated seriously** — captures are scaled up as far as Windows OCR allows (2600 px long edge), kept in RGB and passed through a light unsharp mask. Small UI text, dakuten and kana confusions like ジ/シ are handled far more reliably.
 - **Vertical text, right-to-left** — tall tategaki columns are detected, read top-to-bottom, grouped when a bubble wraps, and ordered right-to-left. Vertical manga speech bubbles and vertical web text come back in reading order; see the [OCR evaluation](docs/OCR-EVALUATION.md) for real Genshin Impact and manga tests.
-- **Open dictionary by default** — dictionary meanings come from the public [Jisho API](https://jisho.org/api/v1/search/words), with local prefetching and caching. A DeepSeek key is optional.
+- **Open dictionary by default** — dictionary meanings come from the public [Jisho API](https://jisho.org/api/v1/search/words), with local prefetching and caching. An AI provider key is optional.
 - **Vocabulary library** — save words with their reading, meanings, the sentence you found them in and Sensei’s note. Search, browse and prune your collection.
-- **Local-first and private** — OCR and tokenization run on your PC. Your DeepSeek key is encrypted with Windows DPAPI via Electron’s `safeStorage`; screenshots are temporary files that are deleted after OCR.
+- **Local-first and private** — OCR and tokenization run on your PC. Your AI provider key is encrypted with Windows DPAPI via Electron’s `safeStorage`; screenshots are temporary files that are deleted after OCR.
+- **Seamless updates** — installed builds check GitHub Releases in the background, download a newer release silently, and finish installing it when you restart or quit. You can also check from **Settings → About → Updates** or the tray menu.
 - **Made to live on top of your game** — frameless always-on-top reader with minimize and hide-to-tray window controls, tray icon, optional launch-at-login and start-in-tray, adaptive shortcut fallback, and a proper selection overlay that works across mixed-DPI multi-monitor setups.
 
 ## Screenshots
@@ -60,7 +62,7 @@ The name **Miyo** comes from **見読** — 見る (to see) + 読む (to read), 
 </tr>
 <tr>
 <td align="center"><em>Capture and OCR settings, with OCR driven by Windows’ built-in engine.</em></td>
-<td align="center"><em>About Miyo: the 見読 wordplay, original clover-halo emblem and credits.</em></td>
+<td align="center"><em>About Miyo: the 見読 wordplay, clover-halo emblem, updates and credits.</em></td>
 </tr>
 </table>
 
@@ -78,26 +80,31 @@ The name **Miyo** comes from **見読** — 見る (to see) + 読む (to read), 
 2. Run the installer. It installs per-user by default, so administrator rights are not required.
 3. Start **Miyo** from the Start menu or desktop shortcut.
 4. Make sure the **Japanese OCR** feature is installed in Windows (see [Requirements](#requirements)). Miyo shows the status on its welcome screen and in **Settings → Capture &amp; OCR**.
-5. Press `Alt+J` anywhere, or click **Capture** in the title bar.
+5. Press your capture shortcut (`Alt+J` by default) anywhere, or click **Capture** in the title bar.
 
 > [!NOTE]
 > The installer is not code-signed yet, so Windows SmartScreen may ask for confirmation the first time. Choose **More info → Run anyway** if you trust the build (or build it yourself with `npm run dist`).
 
-### If `Alt+J` is already taken
+> [!TIP]
+> **Install once, then updates are automatic.** With the installed build, Miyo checks GitHub Releases in the background, downloads newer versions silently and installs them when you restart or quit — no installer wizard again. You can check or restart manually under **Settings → About → Updates**, or from the tray menu. The unpacked `win-unpacked` folder is for development; use the installer for seamless updates.
 
-If another app already uses `Alt+J`, Miyo automatically falls back to `Ctrl+Alt+J` and tells you on the welcome screen, in Settings, and on the Capture button. Close or reconfigure the conflicting app, then restart Miyo to get `Alt+J` back. The tray menu's **Read Japanese text** item always works.
+### If your shortcut is already taken
+
+You can change the capture shortcut at any time in **Settings → Capture & OCR → Change shortcut**. Click it, press the new combination (Ctrl/Alt/Shift/Win + a letter or number, or a function key), and it applies immediately; **Reset to Alt+J** restores the default. **Esc** cancels recording.
+
+If the shortcut you chose is already held by another app, Miyo falls back to `Alt+J`, then `Ctrl+Alt+J`, then `Ctrl+Shift+J`, and tells you on the welcome screen, in Settings, and on the Capture button. Pick another shortcut in Settings to fix it; no restart is needed. The tray menu's **Read Japanese text** item always works.
 
 ## Requirements
 
 - **Windows 10 or Windows 11 (x64)**. Windows OCR is a Windows feature; Miyo does not currently run on macOS or Linux.
 - **Japanese OCR language data** — Settings → Time &amp; language → Language &amp; region → Add a language → **日本語 (Japanese)** → Optional features → **Optical character recognition**. Miyo checks for it and links you to the right settings page if it is missing.
-- **Internet access** for Jisho lookups (hover cards) and, if configured, DeepSeek (Sensei).
+- **Internet access** for Jisho lookups (hover cards), your chosen AI provider (Sensei, if configured), and GitHub Releases (update checks).
 - For games: use **borderless windowed** mode. Exclusive fullscreen games can prevent the overlay from appearing; some anti-cheat systems may also block overlays. Miyo does not inject into or modify games.
 
 ## Using Miyo
 
-1. **Press `Alt+J`** (or **Capture**). The reader hides and a dimmed overlay appears on every display.
-2. **Drag** over the Japanese text. Press `Esc` (or right-click / press `Alt+J` again) to cancel.
+1. **Press your capture shortcut** (`Alt+J` by default) or click **Capture**. The reader hides and a dimmed overlay appears on every display.
+2. **Drag** over the Japanese text. Press `Esc` (or right-click / press the shortcut again) to cancel.
 3. Miyo captures the rectangle, reads it locally and opens the reader. The original capture stays available under **Edit text** so you can fix any OCR slips and re-read the passage.
 4. **Hover a word** for its card after a short, configurable delay; **click a word** to open its card instantly and pin it. Move the pointer into a pinned card to scroll its content or click its buttons. Scrolling never opens a new card, and wheel-scrolling over a hover card lets the list behind it scroll.
 5. **Click a sentence** (in the reading pane, a sentence row, or a highlight) to see Sensei’s line-by-line breakdown. **Full passage** returns to the overview.
@@ -111,15 +118,18 @@ If another app already uses `Alt+J`, Miyo automatically falls back to `Ctrl+Alt+
 - Crisp, high-contrast text on a clean background is ideal. Busy backgrounds and very stylised lettering may need a tighter selection or editing.
 - If a character is still misread, use **Edit text** — the editor shows the original pixels so fixing one kana is quick.
 
-## Setting up Sensei (DeepSeek, optional)
+## Setting up Sensei (optional AI provider)
 
-Without an API key you still get tokenization, hover cards with Jisho definitions, built-in particle/ending notes, editing and the library. Adding a key turns on passage-level and sentence-level explanations.
+Without an AI provider key you still get tokenization, hover cards with Jisho definitions, built-in particle/ending notes, editing and the library. Adding a key turns on passage-level and sentence-level explanations.
 
-1. Create a key at [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys).
-2. Open **Settings → Sensei**, paste the key and choose **Save changes**. **Test connection** saves the key/base URL/model and performs a small live request.
-3. Alternative: set the `DEEPSEEK_API_KEY` environment variable before launching Miyo. A key entered in Settings is stored encrypted and takes precedence.
+![Sensei provider settings in Miyo](docs/screenshots/settings-sensei.png)
 
-Defaults: base URL `https://api.deepseek.com`, model `deepseek-chat`. **Advanced connection** lets you point Miyo at another OpenAI-compatible endpoint and model; the endpoint must support `response_format: { type: "json_object" }`.
+1. Open **Settings → Sensei**.
+2. Choose a **Provider** and a **Model**. Built-in providers are **DeepSeek**, **OpenAI**, **OpenRouter**, **Google Gemini**, **Groq**, **Mistral** and **xAI**. Model lists are suggestions: pick **Other model ID…** for any other model your provider offers, or **Custom (OpenAI-compatible)** to point Miyo at any OpenAI-compatible endpoint (including proxies and local servers).
+3. Paste your API key and choose **Save changes**; **Test connection** saves the provider/model/key and performs a small live request. **Get a key** opens the selected provider’s console.
+4. Alternative: set `MIYO_API_KEY` before launching Miyo. Provider-specific variables such as `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `MISTRAL_API_KEY` and `XAI_API_KEY` are also read. A key entered in Settings is stored encrypted per provider and takes precedence.
+
+Miyo calls `{base-url}/chat/completions` using the OpenAI Chat Completions format and a Bearer key. The selected model must support JSON object output (`response_format: { type: "json_object" }`). One encrypted key is kept per provider, so switching providers never overwrites the others. Providers change model names and JSON support over time; if a listed model is retired or rejected, choose **Other model ID…** or **Custom** and enter a current model.
 
 What Sensei does:
 
@@ -127,7 +137,7 @@ What Sensei does:
 - **Sentence breakdown** — on click, receives the target sentence, its surrounding context and the analyzer’s tokens, and returns a translation, literal note, tone, grammar/nuance notes and a gloss/note for every token. It may also correct lemmata, readings or parts of speech for slang, names and mis-segmented phrases.
 - **No silent failures** — API errors appear inline with **Try again** and (for auth problems) **Check Settings**. A bad key never breaks local reading or the dictionary.
 
-Privacy and cost: the passage text is sent to DeepSeek only when Sensei runs. Screenshots and OCR text stay local. DeepSeek usage is billed to your own account.
+Privacy and cost: the passage text is sent to your selected AI provider only when Sensei runs. Screenshots and OCR text stay local. AI provider usage is billed to your own account. Provider names and model lists are guidance, not endorsements; each provider’s terms and privacy policy apply.
 
 ## OCR accuracy
 
@@ -148,31 +158,33 @@ The test images, exact outputs and alternatives evaluated (Tesseract.js `jpn_ver
 | --- | --- |
 | Screenshot crop | Kept in memory and a temporary file only for the duration of OCR; deleted immediately afterwards. The small preview is passed to the reader window. |
 | Capture text and tokenization | Local only (Windows OCR + Kuromoji dictionary). |
-| DeepSeek API key | Stored encrypted for your Windows account via Electron `safeStorage` (DPAPI). An environment variable can be used instead. |
-| Passage text | Sent to your configured DeepSeek endpoint only when you have a key and Sensei analyses/refreshes it. |
+| AI provider API key | Stored encrypted for your Windows account via Electron `safeStorage` (DPAPI), one key per provider. An environment variable can be used instead. |
+| Passage text | Sent to your selected AI provider only when you have a key and Sensei analyses/refreshes it. |
 | Hovered words | Looked up on `jisho.org` (the query word only). Results are cached locally in `jisho-cache.json`. |
 | Library, prefs, last reading | `localStorage` inside Miyo's Electron profile on this PC. Last-reading storage omits the screenshot. |
-| Config | `%APPDATA%\Miyo\config.json` (contains base URL/model and the encrypted key, not the plaintext key). |
+| Updates | Installed builds check the public GitHub Releases feed for a newer version and download the update package from GitHub. No account or personal data is sent. |
+| Config | `%APPDATA%\Miyo\config.json` (contains provider, base URL/model and encrypted keys, not plaintext keys). |
 
-There is no analytics, telemetry, auto-update check or account system.
+There is no analytics, telemetry or account system. The only network requests are Jisho lookups, your selected AI provider when Sensei runs, and GitHub Releases update checks.
 
 ## Under the hood
 
 | Layer | Choice |
 | --- | --- |
-| Shell | Electron 45, frameless/transparent windows, tray, global shortcuts |
+| Shell | Electron 45, frameless/transparent windows, tray, remappable global capture shortcut |
 | UI | React 19, TypeScript, hand-written CSS design system, Lucide icons, bundled Noto Serif/Sans JP, Inter and Fraunces |
 | Build | Vite 8 for the two renderer entries (reader + overlay), esbuild for main/preload, electron-builder for the NSIS installer |
 | OCR | Windows.Media.Ocr via a PowerShell WinRT helper; Node pre-processing to 2600 px + RGB unsharp; geometry cleanup with vertical-column detection and right-to-left reordering |
 | Japanese analysis | Kuromoji (IPADIC) — local, offline; sentence splitting keeps quoted speech together |
 | Dictionary | Jisho.org public word API (prefetch queue, in-flight de-duplication, persistent cache) |
-| Context AI | DeepSeek `deepseek-chat`, JSON object mode, optional/environment key, custom base URL + model |
-| Persistence | JSON config, DPAPI-encrypted key, local Jisho cache, `localStorage` for library/prefs/last session |
+| Context AI | OpenAI-compatible Chat Completions (DeepSeek, OpenAI, OpenRouter, Google Gemini, Groq, Mistral, xAI, or custom endpoint), JSON object mode, provider/model picker, per-provider encrypted keys, optional environment keys |
+| Updates | `electron-updater` + GitHub Releases: background check, silent download, install on restart/quit |
+| Persistence | JSON config (provider/model, shortcut, per-provider DPAPI keys), local Jisho cache, `localStorage` for library/prefs/last session |
 
 ### How a capture flows
 
 ```text
-Alt+J
+Capture shortcut (Alt+J by default)
   └─ overlay BrowserWindow on each display (transparent, click-through hole)
        └─ drag rectangle → crop screen via desktopCapturer
             └─ scale toward a 2600 px long edge, keep RGB + apply a light unsharp mask
@@ -181,7 +193,7 @@ Alt+J
                            └─ Kuromoji tokenize + sentence/paragraph structure
                                 ├─ renderer shows tokens immediately
                                 ├─ prefetch Jisho terms in background
-                                └─ Sensei overview request (if DeepSeek configured)
+                                └─ Sensei overview request (if an AI provider is configured)
                                      └─ click sentence → sentence breakdown request
 ```
 
@@ -195,17 +207,19 @@ electron/               main process, preload scripts and services
   ocr.ts                PowerShell OCR bridge + geometry-aware text cleanup
   tokenizer.ts          Kuromoji setup, sentence splitting, token metadata
   jisho.ts              Jisho API client, cache and prefetch queue
-  deepseek.ts           JSON-mode prompts, normalization, errors, connection test
-  config.ts             settings + DPAPI-encrypted key
+  ai.ts                 OpenAI-compatible client, JSON-mode prompts, normalization and errors
+  updater.ts            electron-updater wiring for GitHub Releases (background updates)
+  config.ts             settings, provider/model validation, per-provider DPAPI keys
 resources/ocr.ps1       Windows OCR helper (WinRT + PowerShell)
 shared/types.ts         contracts shared by main, preload and renderer
+shared/ai-providers.ts  provider catalogue, model lists, endpoints and env-key mapping
 src/renderer/
   shared/               shared brand mark (CloverMark) used by the reader and overlay
-  overlay/              the Alt+J selection overlay
+  overlay/              the capture selection overlay
   reader/               reader app: welcome, reading pane, Sensei, hover cards, library, settings
   reader/themes.css     Washi, Indigo and Sumi palettes plus the Sumi surface overrides
   fonts/                bundled Japanese variable fonts (WOFF2)
-scripts/                build/dev helpers, mock DeepSeek server, Playwright E2E tests
+scripts/                build/dev helpers, mock AI server, Playwright E2E tests
 docs/screenshots/       README screenshots
 docs/evaluation/        CC BY-SA Wikipe-tan manga page used by the real-manga OCR test
 docs/OCR-EVALUATION.md  real game and vertical manga OCR checks, sources and alternatives
@@ -231,19 +245,20 @@ npm run dist       # NSIS installer in release/
 
 ### Automated checks
 
-The repo includes Playwright-driven Electron tests and a deterministic mock DeepSeek server. They launch real windows on the desktop and use throwaway Electron profiles under `.scratch/`.
+The repo includes Playwright-driven Electron tests and a deterministic mock AI server. They launch real windows on the desktop and use throwaway Electron profiles under `.scratch/`.
 
 ```powershell
-# terminal 1 — fake DeepSeek on http://127.0.0.1:8787
-node scripts/mock-deepseek.mjs
+# terminal 1 — fake OpenAI-compatible provider on http://127.0.0.1:8787
+node scripts/mock-ai.mjs
 
 # terminal 2 — pick any of these
 node scripts/e2e-tokenizer.mjs     # sentence splitting / token metadata edge cases
 node scripts/e2e-ai.mjs            # overview, sentence detail, 推し correction, library, edit
-node scripts/e2e-ai2.mjs           # settings UI, encrypted key, auth failure + recovery
+node scripts/e2e-ai2.mjs           # provider/model picker, custom endpoint, per-provider keys, auth + recovery
 node scripts/e2e-resume.mjs        # last-session persistence across restarts
 node scripts/e2e-manual-library.mjs # paste, two paragraphs, library search/remove, validation, small window
 node scripts/e2e-hotkey.mjs        # real OS-level Alt+J + tray hide/show
+node scripts/e2e-hotkey-remap.mjs  # record Ctrl+Alt+K, suspend during recording, OS trigger, restart persistence, reset
 node scripts/e2e-smoke.mjs         # offline welcome → sample → hover → pin → settings
 node scripts/e2e-ocr.mjs           # synthetic screen window → overlay drag → OCR → edit → cancel → empty error
 node scripts/e2e-smallfont.mjs     # 11–18 px Japanese text through the OCR pipeline
@@ -252,27 +267,31 @@ node scripts/e2e-themes.mjs        # theme picker, contrast, persistence, legacy
 node scripts/e2e-vertical.mjs      # synthetic tategaki: right-to-left columns, wrapped bubbles, merged fragments
 node scripts/e2e-manga.mjs         # real vertical manga speech bubble (CC BY-SA fixture in docs/evaluation)
 TARGET_SCALE=2 node scripts/e2e-multi.mjs  # capture on a 200% DPI secondary monitor
+
+# after `npm run dist`, test the updater against a fake local feed (packaged app):
+node scripts/e2e-updater.mjs       # checks → downloads a fake 9.9.9 release → "Restart & install" state
 ```
 
-The UI tests use `playwright-core` against the local Electron binary; no browser download is needed. The AI tests never call the real DeepSeek API. Add a real key in Settings for live use.
+The UI tests use `playwright-core` against the local Electron binary; no browser download is needed. The AI tests never call a real provider. Add any provider key in Settings for live use. Auto-update checks/downloads are exercised against a local feed in a packaged build (`scripts/e2e-updater.mjs`); silent install uses electron-updater’s standard NSIS flow.
 
-To refresh the README assets, start the mock server and run `node scripts/capture-docs.mjs` (reader, settings, library and Sumi-theme screenshots), and `node scripts/capture-overlay-doc.mjs` (the visual-novel overlay demo).
+To refresh the README assets, start the mock server and run `node scripts/capture-docs.mjs` (Sensei, reader, settings, library and Sumi-theme screenshots), and `node scripts/capture-overlay-doc.mjs` (the visual-novel overlay demo).
 
 The GitHub Actions workflow runs `npm ci`, typecheck and the production build on `windows-latest`.
 
 ## Known limitations & notes
 
 - **Windows only.** OCR uses `Windows.Media.Ocr`; the main process is written for Windows paths and PowerShell.
-- **Unsigned installer.** SmartScreen may warn until the project is code-signed.
+- **Unsigned installer.** SmartScreen may warn until the project is code-signed. Auto-updates download the same unsigned GitHub release; code-signing is recommended before treating updates as tamper-proof.
 - **Manga and vertical text are best-effort.** Vertical columns are detected and read right-to-left, and individual speech bubbles work reasonably in our tests, but stylised lettering, small kana, furigana, sound effects and full-page layouts can still be misread. Select one bubble at a time and use **Edit text** when needed.
 - **Some OCR punctuation is approximate.** Ellipses and long dashes may come back shorter (`…` → `・・`, `——` → `ー`), and a selection that includes artwork can pick up stray characters.
 - **Stylised or busy backgrounds** can still fool OCR; edit and re-read.
 - **Exclusive fullscreen games** may hide the overlay; use borderless windowed.
-- **`Alt+J` conflict** with another app triggers the `Ctrl+Alt+J` fallback (shown prominently). Free the shortcut and restart Miyo to reclaim `Alt+J`.
+- **Shortcut conflict** with another app triggers the `Alt+J` → `Ctrl+Alt+J` → `Ctrl+Shift+J` fallback (shown prominently). Remap the shortcut in **Settings → Capture & OCR**, or free the conflicting combination and choose it again; no restart is needed. Very small key sets (single keys or modified punctuation) are rejected to avoid accidental triggers.
+- **Remapping records one key combination.** Function keys can be used alone; other shortcuts need at least one of Ctrl, Alt, Shift or Win. `Alt+F4` is reserved by Windows and cannot be recorded.
 - **Jisho API** is a public, unofficial endpoint. The client uses a descriptive User-Agent, concurrency limits and caching, but the endpoint could rate-limit or change.
-- **DeepSeek** may make mistakes, especially with obscure slang; treat Sensei's answers as a study aid and trust your own reading for anything important. Model names and JSON-mode support are the provider's responsibility when using a custom endpoint.
+- **AI providers** may make mistakes, especially with obscure slang or smaller models; treat Sensei’s answers as a study aid and trust your own reading for anything important. Model availability, pricing, rate limits and JSON-mode support are the provider’s responsibility. A curated model list may age; use **Other model ID…** or **Custom** for current models. Automated checks cover the protocol via a local mock; live provider endpoints are not tested here.
+- **Portable vs installed updates.** Background install-on-restart is designed for the NSIS-installed build. If you run `release\win-unpacked\Miyo.exe` directly, install once with the setup to get seamless updates; update checks in the portable copy may prompt/install into the normal per-user app location.
 - **Mixing DPI displays** is handled for window placement and capture coordinates, but if a window is dragged across monitors and looks unusually sized, restart Miyo to reset its geometry. (The app re-applies bounds after cross-monitor placement to avoid a known Electron/Windows scaling quirk.)
-- **No auto-update**; download new releases manually.
 - **No mobile version.**
 
 ## Credits
@@ -281,7 +300,8 @@ The GitHub Actions workflow runs `npm ci`, typecheck and the production build on
 - Japanese tokenization: [Kuromoji](https://github.com/atilika/kuromoji) + IPADIC.
 - Dictionary data and lookups: [Jisho.org](https://jisho.org) and JMdict (EDRDG, CC BY-SA 4.0).
 - Icons: [Lucide](https://lucide.dev).
-- Optional AI explanations: [DeepSeek](https://platform.deepseek.com).
+- Optional AI explanations: your chosen provider and model (DeepSeek, OpenAI, OpenRouter, Google Gemini, Groq, Mistral, xAI, or a custom OpenAI-compatible endpoint), using your own key.
+- Updates: [electron-updater](https://github.com/electron-userland/electron-builder/tree/master/packages/electron-updater) (MIT) against GitHub Releases.
 - OCR evaluation references: [Game8’s Genshin Impact guide](https://game8.jp/genshin/668555) (game screenshots, not redistributed); [Wikipe-tan manga page 2](https://commons.wikimedia.org/wiki/File:Wikipe-tan_manga_page2.jpg) by Kasuga, CC BY-SA 3.0 (included unmodified in [docs/evaluation/](docs/evaluation/)). Details in [docs/OCR-EVALUATION.md](docs/OCR-EVALUATION.md).
 - **Name &amp; icon:** an original homage to **Miyo** from *Blue Archive*. The forest-green/cream palette and four-leaf-clover halo were inspired by her design; all Miyo artwork (icon, clover mark, application UI) is original. *Blue Archive* and its characters are © NEXON Games / Yostar; Miyo is not affiliated with or endorsed by them and ships no official game art.
 

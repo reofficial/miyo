@@ -330,7 +330,7 @@ export function ReaderView({
           contextTranslation={contextTranslation}
           sessionSource={session.source}
           savedWords={savedWords}
-          senseiConfigured={settings.deepseekConfigured}
+          senseiConfigured={settings.aiConfigured}
           onToggleSave={onToggleSave}
           onClose={closeHover}
           onKeepOpen={handleCardKeepOpen}

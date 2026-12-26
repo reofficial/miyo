@@ -49,7 +49,7 @@ function copyWithToast(text: string, label: string, notify: SenseiPanelProps['no
 }
 
 function authIssue(message: string): boolean {
-  return /api key|rejected|insufficient balance|not set up|deepseek/i.test(message);
+  return /api key|rejected|credit|balance|unauthori[sz]ed|authentication|not set up|provider/i.test(message);
 }
 
 function OfflineCard({
@@ -69,7 +69,7 @@ function OfflineCard({
         <p>
           {compact
             ? 'Sensei is offline, so the word-by-word notes for this sentence are waiting. Hover any word for Jisho definitions in the meantime.'
-            : 'Add a DeepSeek API key to unlock natural translations, grammar and particle explanations, slang and tone notes, and a word-by-word breakdown of every sentence.'}
+            : 'Add an API key for your AI provider to unlock natural translations, grammar and particle explanations, slang and tone notes, and a word-by-word breakdown of every sentence.'}
         </p>
         {!compact && (
           <ul className="offline-list">
@@ -89,7 +89,7 @@ function OfflineCard({
         )}
         <button type="button" className="btn btn-primary btn-sm offline-btn" onClick={onOpenSettings}>
           <Sparkles size={13} />
-          Add DeepSeek API key
+          Add AI provider key
         </button>
         {!compact && (
           <p className="offline-foot">
@@ -195,7 +195,7 @@ export function SenseiPanel({
   notify,
 }: SenseiPanelProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const configured = settings.deepseekConfigured;
+  const configured = settings.aiConfigured;
   const selectedDetail =
     selectedSentence !== null ? details[selectedSentence] : undefined;
   const activeLoading =
@@ -252,7 +252,7 @@ export function SenseiPanel({
           {configured ? (
             <span className={`status-pill ${activeLoading ? 'is-warn' : 'is-on'}`}>
               <span className={`status-dot ${activeLoading ? 'is-pulsing' : ''}`} />
-              {activeLoading ? 'Thinking' : 'DeepSeek'}
+              {activeLoading ? 'Thinking' : 'Connected'}
             </span>
           ) : (
             <span className="status-pill is-off">

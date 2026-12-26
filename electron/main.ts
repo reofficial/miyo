@@ -13,27 +13,30 @@ import {
   type Display,
   type IpcMainEvent,
   type IpcMainInvokeEvent,
+  type MenuItemConstructorOptions,
   type NativeImage,
 } from 'electron';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ConfigStore, normalizeBaseUrl } from './config';
-import { DeepSeekService } from './deepseek';
+import { AiService } from './ai';
 import { JishoService } from './jisho';
 import { cleanOcrResult, getOcrStatus, OcrError, recognizeImageFile } from './ocr';
 import { initTokenizer, tokenizeText } from './tokenizer';
+import { checkForUpdates, getUpdateState, initUpdater, installUpdate } from './updater';
+import { DEFAULT_HOTKEY, hotkeyCandidates } from '../shared/hotkey';
 import type {
   BootstrapInfo,
   CaptureInfo,
   CaptureResultPayload,
-  DeepSeekTestResult,
+  AiTestResult,
   PublicSettings,
   SettingsPatch,
   TokenizedText,
+  UpdateState,
 } from '../shared/types';
 
-const HOTKEY_CANDIDATES = ['Alt+J', 'Control+Alt+J', 'Control+Shift+J'];
 const READER_DEFAULT_WIDTH = 1120;
 const READER_DEFAULT_HEIGHT = 780;
 const READER_MIN_WIDTH = 860;
@@ -43,7 +46,7 @@ const SCREEN_OCR_MAX_DIMENSION = 2600;
 
 let config: ConfigStore;
 let jisho: JishoService;
-let deepseek: DeepSeekService;
+let ai: AiService;
 let readerWin: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let iconPath = '';
@@ -53,6 +56,8 @@ let readerLoadPromise: Promise<void> = Promise.resolve();
 let queuedRendererMessages: Array<{ channel: string; payload: unknown }> = [];
 let readerWasVisibleBeforeOverlay = false;
 let trayHintShown = false;
+let lastUpdaterStatus = '';
+let updateBalloonVersion = '';
 
 type Phase = 'idle' | 'selecting' | 'processing';
 let phase: Phase = 'idle';
@@ -61,7 +66,7 @@ let overlayMeta = new Map<number, { displayId: number; cursorDisplayId: number }
 let overlayClosing = false;
 let captureSequence = 0;
 let appIsQuitting = false;
-let hotkeyInfo = { accelerator: '', fallback: false, requested: HOTKEY_CANDIDATES[0] };
+let hotkeyInfo = { accelerator: '', fallback: false, requested: DEFAULT_HOTKEY };
 
 /* --------------------------------- Paths ---------------------------------- */
 
@@ -131,7 +136,7 @@ function migrateLegacyProfile(): void {
 /* ------------------------------- Settings --------------------------------- */
 
 function currentSettings(): PublicSettings {
-  return config.publicSettings(hotkeyInfo.accelerator, hotkeyInfo.fallback);
+  return config.publicSettings(hotkeyInfo.accelerator, hotkeyInfo.fallback, hotkeyInfo.requested);
 }
 
 function broadcastSettings(): void {
@@ -416,9 +421,41 @@ function hotkeyLabel(): string {
   return hotkeyInfo.accelerator.replace(/Control/g, 'Ctrl').replace(/\+/g, ' + ');
 }
 
+function updaterMenuItems(): MenuItemConstructorOptions[] {
+  const current = getUpdateState();
+  if (current.status === 'downloaded') {
+    return [
+      {
+        label: `Restart to install Miyo ${current.latestVersion ?? ''}`.trim(),
+        click: () => {
+          appIsQuitting = true;
+          if (!installUpdate()) appIsQuitting = false;
+        },
+      },
+    ];
+  }
+  if (!current.canCheck) return [];
+  const busy = current.status === 'checking' || current.status === 'downloading' || current.status === 'available';
+  return [
+    {
+      label:
+        current.status === 'checking'
+          ? 'Checking for updates…'
+          : current.status === 'downloading'
+            ? `Downloading Miyo ${current.latestVersion ?? ''}…`
+            : 'Check for updates…',
+      enabled: !busy,
+      click: () => {
+        void checkForUpdates(true);
+      },
+    },
+  ];
+}
+
 function rebuildTrayMenu(): void {
   if (!tray) return;
-  const menu = Menu.buildFromTemplate([
+  const updateItems = updaterMenuItems();
+  const template: MenuItemConstructorOptions[] = [
     {
       label: `Read Japanese text${hotkeyInfo.accelerator ? `  (${hotkeyLabel()})` : ''}`,
       click: () => {
@@ -452,13 +489,41 @@ function rebuildTrayMenu(): void {
         app.quit();
       },
     },
-  ]);
+  ];
+  if (updateItems.length) {
+    template.splice(3, 0, ...updateItems, { type: 'separator' });
+  }
+  const menu = Menu.buildFromTemplate(template);
   tray.setContextMenu(menu);
   tray.setToolTip(
     hotkeyInfo.accelerator
       ? `Miyo — press ${hotkeyLabel()} to read Japanese`
       : 'Miyo — click to open the reader',
   );
+}
+
+function handleUpdaterState(next: UpdateState): void {
+  sendToReader('updater:state', next);
+  if (next.status !== lastUpdaterStatus) {
+    lastUpdaterStatus = next.status;
+    rebuildTrayMenu();
+  }
+  if (
+    next.status === 'downloaded' &&
+    next.latestVersion &&
+    updateBalloonVersion !== next.latestVersion
+  ) {
+    updateBalloonVersion = next.latestVersion;
+    try {
+      tray?.displayBalloon({
+        iconType: 'info',
+        title: 'Miyo update ready',
+        content: `Restart Miyo to finish installing ${next.latestVersion}.`,
+      });
+    } catch {
+      /* ignore notification failures */
+    }
+  }
 }
 
 function createTray(): void {
@@ -487,20 +552,22 @@ function createTray(): void {
 /* ------------------------------ Global shortcut --------------------------- */
 
 function registerHotkeys(): void {
-  for (let i = 0; i < HOTKEY_CANDIDATES.length; i++) {
-    const accelerator = HOTKEY_CANDIDATES[i];
+  globalShortcut.unregisterAll();
+  const preferred = config.hotkey;
+  for (const accelerator of hotkeyCandidates(preferred)) {
     try {
       const registered = globalShortcut.register(accelerator, () => onHotkeyPressed());
       if (registered) {
-        hotkeyInfo = { accelerator, fallback: i > 0, requested: HOTKEY_CANDIDATES[0] };
+        hotkeyInfo = { accelerator, fallback: accelerator !== preferred, requested: preferred };
         rebuildTrayMenu();
         return;
       }
+      console.warn(`[hotkey] Could not register ${accelerator}`);
     } catch (err) {
       console.warn(`[hotkey] Could not register ${accelerator}:`, err);
     }
   }
-  hotkeyInfo = { accelerator: '', fallback: true, requested: HOTKEY_CANDIDATES[0] };
+  hotkeyInfo = { accelerator: '', fallback: true, requested: preferred };
   rebuildTrayMenu();
 }
 
@@ -964,18 +1031,32 @@ function registerIpc(): void {
     if (!isReaderSender(event)) throw new Error('Unauthorized');
     const safePatch: SettingsPatch = {};
     if (patch && typeof patch === 'object') {
+      if (typeof patch.provider === 'string') safePatch.provider = patch.provider;
       if (typeof patch.baseUrl === 'string') safePatch.baseUrl = normalizeBaseUrl(patch.baseUrl);
       if (typeof patch.model === 'string') safePatch.model = patch.model;
+      if (typeof patch.hotkey === 'string') safePatch.hotkey = patch.hotkey;
       if (typeof patch.alwaysOnTop === 'boolean') safePatch.alwaysOnTop = patch.alwaysOnTop;
       if (typeof patch.launchAtLogin === 'boolean') safePatch.launchAtLogin = patch.launchAtLogin;
       if (typeof patch.startInTray === 'boolean') safePatch.startInTray = patch.startInTray;
     }
     config.update(safePatch);
+    if (safePatch.hotkey !== undefined) registerHotkeys();
     if (safePatch.alwaysOnTop !== undefined) applyAlwaysOnTop();
     if (safePatch.launchAtLogin !== undefined) applyLoginItem();
     const settings = currentSettings();
     broadcastSettings();
     return settings;
+  });
+
+  ipcMain.handle('hotkeys:recording', async (event, active: unknown) => {
+    if (!isReaderSender(event)) throw new Error('Unauthorized');
+    if (active === true) {
+      // Suspend global shortcuts while the settings recorder listens, so
+      // pressing the current shortcut records it instead of opening capture.
+      globalShortcut.unregisterAll();
+    } else {
+      registerHotkeys();
+    }
   });
 
   ipcMain.handle('settings:set-key', async (event, key: unknown) => {
@@ -995,9 +1076,25 @@ function registerIpc(): void {
     return settings;
   });
 
-  ipcMain.handle('deepseek:test', async (event): Promise<DeepSeekTestResult> => {
+  ipcMain.handle('ai:test', async (event): Promise<AiTestResult> => {
     if (!isReaderSender(event)) throw new Error('Unauthorized');
-    return deepseek.testConnection();
+    return ai.testConnection();
+  });
+
+  ipcMain.handle('updater:state', async (event): Promise<UpdateState> => {
+    if (!isReaderSender(event)) throw new Error('Unauthorized');
+    return getUpdateState();
+  });
+
+  ipcMain.handle('updater:check', async (event): Promise<UpdateState> => {
+    if (!isReaderSender(event)) throw new Error('Unauthorized');
+    return checkForUpdates(true);
+  });
+
+  ipcMain.handle('updater:install', async (event): Promise<void> => {
+    if (!isReaderSender(event)) throw new Error('Unauthorized');
+    if (!installUpdate()) throw new Error('No update is ready to install yet.');
+    appIsQuitting = true;
   });
 
   ipcMain.handle('text:tokenize', async (event, text: unknown): Promise<TokenizedText> => {
@@ -1020,19 +1117,19 @@ function registerIpc(): void {
   });
 
   ipcMain.handle(
-    'deepseek:overview',
+    'ai:overview',
     async (event, payload: { text?: unknown; sentences?: unknown }) => {
       if (!isReaderSender(event)) throw new Error('Unauthorized');
       const text = typeof payload?.text === 'string' ? payload.text : '';
       const sentences = Array.isArray(payload?.sentences)
         ? (payload.sentences as unknown[]).filter((s): s is string => typeof s === 'string')
         : [];
-      return deepseek.overview({ text, sentences });
+      return ai.overview({ text, sentences });
     },
   );
 
   ipcMain.handle(
-    'deepseek:sentence',
+    'ai:sentence',
     async (
       event,
       payload: {
@@ -1059,7 +1156,7 @@ function registerIpc(): void {
             }))
         : [];
       const sentenceIndex = Number(payload?.sentenceIndex) || 0;
-      return deepseek.sentenceDetail({
+      return ai.sentenceDetail({
         passage: typeof payload?.passage === 'string' ? payload.passage.slice(0, 12000) : '',
         sentenceIndex,
         sentence: typeof payload?.sentence === 'string' ? payload.sentence : '',
@@ -1174,7 +1271,7 @@ if (!gotLock) {
     jisho.setPrefetchListener((query, result) => {
       sendToReader('jisho:result', { query, result });
     });
-    deepseek = new DeepSeekService(config);
+    ai = new AiService(config);
 
     Menu.setApplicationMenu(null);
     registerIpc();
@@ -1187,6 +1284,7 @@ if (!gotLock) {
     createTray();
     registerHotkeys();
     applyLoginItem();
+    initUpdater(handleUpdaterState);
 
     app.on('activate', () => showReaderWindow());
   });

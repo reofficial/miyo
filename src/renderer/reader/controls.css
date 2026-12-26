@@ -236,6 +236,49 @@
     background 0.15s ease;
 }
 
+/* Provider / model fields */
+.ai-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.ai-field {
+  min-width: 0;
+}
+
+.ai-field .field-label {
+  margin-bottom: 5px;
+}
+
+.select-wrap {
+  position: relative;
+}
+
+.select-wrap > svg {
+  position: absolute;
+  top: 50%;
+  right: 11px;
+  transform: translateY(-50%);
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.select-wrap .text-input {
+  padding-right: 34px;
+}
+
+.select-input {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.ai-custom-model {
+  margin-top: 7px;
+}
+
 .text-input::placeholder,
 .text-area::placeholder {
   color: var(--ink-4);
