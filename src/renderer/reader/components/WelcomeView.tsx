@@ -106,7 +106,7 @@ export function WelcomeView({
         <h1 className="welcome-title">
           Japanese,
           <br />
-          <em>in the wild.</em>
+          <em>made readable.</em>
         </h1>
 
         <p className="welcome-lead">

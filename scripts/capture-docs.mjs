@@ -37,6 +37,13 @@ try {
   await page.screenshot({ path: path.join(shots, 'settings-sensei.png') });
   await page.keyboard.press('Escape');
   await page.waitForTimeout(350);
+  // Closing the modal returns focus to the Settings button, which can leave its
+  // tooltip visible in the welcome shot. Click the empty background and blur.
+  await page.mouse.click(560, 650);
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  });
+  await page.waitForTimeout(250);
 
   await page.evaluate(async () => {
     await window.miyo.updateSettings({ baseUrl: 'http://127.0.0.1:8787', model: 'deepseek-chat' });

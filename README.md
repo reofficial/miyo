@@ -2,7 +2,7 @@
   <img src="build/icon.png" alt="Miyo app icon" width="112" />
   <h1>Miyo</h1>
   <p><strong>見読 — see it. read it.</strong></p>
-  <p>Japanese, in the wild. Press <kbd>Alt</kbd>+<kbd>J</kbd> over any Japanese on your screen, drag a selection, then hover words and click sentences to understand them.</p>
+  <p>Japanese, made readable. Press <kbd>Alt</kbd>+<kbd>J</kbd> over any Japanese on your screen, drag a selection, then hover words and click sentences to understand them.</p>
   <p>
     <a href="https://github.com/reofficial/miyo/releases/latest"><strong>Download for Windows</strong></a>
     &nbsp;·&nbsp;
@@ -19,7 +19,7 @@
 
 ![Miyo welcome screen](docs/screenshots/welcome.png)
 
-Miyo is a small Windows app for reading Japanese you come across in the wild: a line of game dialogue, a manga speech bubble, a menu, a webpage, a PDF. Press `Alt+J`, drag over the text, and it opens in a reader beside whatever you were doing. Hover a word for its reading and meaning; save the words you want to remember; move on.
+Miyo is a small Windows app for reading Japanese you come across: a line of game dialogue, a manga speech bubble, a menu, a webpage, a PDF. Press `Alt+J`, drag over the text, and it opens in a reader beside whatever you were doing. Hover a word for its reading and meaning; save the words you want to remember; move on.
 
 The essentials need no account and no AI key. Windows' built-in OCR reads the text locally, and word meanings come from the free [Jisho](https://jisho.org) dictionary. For deeper, sentence-level explanations, connect your own key to **Sensei**, Miyo's optional AI reading guide (DeepSeek, OpenAI, Google Gemini, OpenRouter, Groq, Mistral, xAI, or a custom endpoint). Screenshots and OCR text stay on your PC; only the passage Sensei is asked about goes to your chosen provider.
 
