@@ -110,8 +110,9 @@ export function WelcomeView({
         </h1>
 
         <p className="welcome-lead">
-          Point Miyo at any Japanese on your screen — a game line, a manga panel, a post, a menu. Hover
-          words for meanings, and click a sentence to have Sensei unpack the grammar, slang and nuance.
+          Point Miyo at any Japanese on your screen — a game line, a manga panel, a post, a menu. Hover a
+          word for its meaning, click it to pin the card, or click a sentence to have Sensei unpack the
+          grammar, slang and nuance.
         </p>
 
         <div className="welcome-actions">

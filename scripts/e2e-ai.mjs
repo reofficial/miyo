@@ -79,15 +79,47 @@ try {
   console.log('Hover card text (before detail):', (await readerPage.locator('.hover-card').innerText()).replace(/\n+/g, ' | ').slice(0, 500));
   await readerPage.screenshot({ path: path.join(outDir, '23-hover-oshi-before.png') });
 
-  // Click it: pin the card, select the sentence, and let Sensei break it down.
+  // Click the word: it must pin only its card. Sensei's panel stays on the overview.
   await oshi.click();
+  await readerPage.waitForSelector('.hover-card.is-ready.is-pinned', { timeout: 2000 });
+  await readerPage.waitForTimeout(400);
+  const rightAfterWordPin = {
+    overview: await readerPage.locator('.overview-content').count(),
+    sentenceView: await readerPage.locator('.sentence-view').count(),
+    sentenceRows: await readerPage.locator('.sentence-row').count(),
+  };
+  console.log('Word click → right panel:', rightAfterWordPin);
+  if (rightAfterWordPin.overview !== 1) throw new Error('Pinning a word changed Sensei away from the overview');
+  if (rightAfterWordPin.sentenceView !== 0) throw new Error('Pinning a word opened a sentence breakdown');
+  await readerPage.screenshot({ path: path.join(outDir, '24-word-pinned-overview.png') });
+
+  // Close the card, then explicitly open sentence 2 (which contains 推し) from its row.
+  await readerPage.keyboard.press('Escape');
+  await readerPage.waitForTimeout(200);
+  await readerPage.locator('.sentence-row').nth(1).click();
   await readerPage.waitForSelector('.sentence-view .sentence-focus', { timeout: 5000 });
   await readerPage.waitForTimeout(120);
   await readerPage.screenshot({ path: path.join(outDir, '24-sentence-loading.png') });
   await readerPage.waitForSelector('.wb-row', { timeout: 15000 });
   await readerPage.waitForTimeout(800);
+  const selectedSentenceText = (await readerPage.locator('.sentence-focus').innerText()).replace(/\n+/g, ' | ');
+  console.log('Selected sentence:', selectedSentenceText);
+  if (!selectedSentenceText.includes('推し')) throw new Error('Sentence row did not open the expected sentence');
   console.log('Detail translation:', await readerPage.locator('.sentence-view .tc-translation').innerText());
   console.log('Notes:', await readerPage.locator('.note-list li').count(), 'word rows:', await readerPage.locator('.wb-row').count());
+
+  // Pin 推し again while the breakdown is showing: Sensei must stay on sentence 2.
+  await oshi.click();
+  await readerPage.waitForSelector('.hover-card.is-ready.is-pinned', { timeout: 2500 });
+  await readerPage.waitForTimeout(500);
+  const rightAfterDetailPin = {
+    sentenceView: await readerPage.locator('.sentence-view').count(),
+    focused: (await readerPage.locator('.sentence-focus').innerText().catch(() => '')).replace(/\n+/g, ' | '),
+  };
+  console.log('Word click while sentence open → right panel:', rightAfterDetailPin);
+  if (rightAfterDetailPin.sentenceView !== 1 || !rightAfterDetailPin.focused.includes('推し')) {
+    throw new Error('Pinning a word should not replace the sentence breakdown');
+  }
   console.log('Hover card word (after detail):', await readerPage.locator('.hc-word').innerText());
   console.log('Hover card text (after detail):', (await readerPage.locator('.hover-card').innerText()).replace(/\n+/g, ' | ').slice(0, 700));
   await readerPage.screenshot({ path: path.join(outDir, '25-sentence-detail-pinned.png') });

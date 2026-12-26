@@ -147,7 +147,8 @@ try {
   await page.waitForTimeout(500);
   if ((await page.locator('.hover-card').count()) !== 0) throw new Error('Long hover card did not close after leaving');
 
-  // 2. Clicking a word opens and pins its card immediately (not after the hover delay).
+  // 2. Clicking a word opens and pins its card immediately (not after the hover
+  //    delay) and leaves Sensei's panel untouched.
   await page.mouse.move(6, 6);
   await page.waitForTimeout(300);
   const clickStart = Date.now();
@@ -156,6 +157,12 @@ try {
   const clickElapsed = Date.now() - clickStart;
   console.log('Click-to-card:', { clickElapsed });
   if (clickElapsed > 350) throw new Error(`Click did not open the card immediately: ${clickElapsed} ms`);
+  if ((await page.locator('.sentence-view').count()) !== 0) throw new Error('Clicking a word opened a sentence breakdown');
+  if ((await page.locator('.overview-content').count()) !== 1) throw new Error('Clicking a word changed Sensei away from the overview');
+  // Close the card and open sentence 2 from its row; step 3 needs the word-by-word list.
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(250);
+  await page.locator('.sentence-row').nth(1).click();
   await page.waitForSelector('.wb-row', { timeout: 15000 });
   await page.waitForTimeout(700);
 

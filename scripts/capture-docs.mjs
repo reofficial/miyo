@@ -62,12 +62,16 @@ try {
   await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(shots, 'overview.png') });
 
-  // Click 推し: pin the card (Sensei corrects the tokenizer's lemma) and open sentence 2.
+  // Open sentence 2 in Sensei, then pin 推し (Sensei corrects the tokenizer's
+  // lemma). Pinning the word leaves the sentence breakdown on the right.
+  await page.locator('.sentence-row').nth(1).click();
+  await page.waitForSelector('.sentence-view .wb-row', { timeout: 15000 });
+  await page.waitForTimeout(350);
   const oshi = page.locator('.token', { hasText: /^推し$/ }).first();
   await oshi.hover();
   await page.waitForSelector('.hover-card.is-ready');
   await oshi.click();
-  await page.waitForSelector('.sentence-view .wb-row', { timeout: 15000 });
+  await page.waitForSelector('.hover-card.is-ready.is-pinned', { timeout: 3000 });
   await page.waitForFunction(() => {
     const card = document.querySelector('.hover-card');
     const btn = card?.querySelector('.hc-save-btn');

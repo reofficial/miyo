@@ -163,13 +163,13 @@ export function ReaderView({
 
   const handleTokenClick = (sentenceIndex: number, tokenIndex: number, el: HTMLElement) => {
     // Clicks deliberately bypass the hover delay and scroll suppression: a
-    // clicked word opens its card immediately.
+    // clicked word opens its card immediately. Pinning a word must not change
+    // what Sensei is showing — only an explicit sentence click does that.
     clearOpenTimer();
     clearCloseTimer();
     const next: HoverState = { sentenceIndex, tokenIndex, anchorEl: el, pinned: true };
     hoverRef.current = next;
     setHover(next);
-    onSelectSentence(sentenceIndex);
   };
 
   const handleCardKeepOpen = () => {
@@ -437,7 +437,7 @@ export function ReaderView({
                             } ${inspected && hover?.pinned ? 'is-pinned' : ''}`}
                             role="button"
                             tabIndex={0}
-                            aria-label={`${token.surface}, ${effective.posLabel}. Open word card and sentence breakdown.`}
+                            aria-label={`${token.surface}, ${effective.posLabel}. Open word card.`}
                             onMouseEnter={(event) => handleTokenEnter(sentenceIndex, token.i, event.currentTarget)}
                             onMouseLeave={handleTokenLeave}
                             onClick={(event) => {
@@ -466,7 +466,7 @@ export function ReaderView({
           <div className="reading-after">
             <span className="reading-after-rule" />
             <span className="reading-after-text">
-              That’s the whole selection. Click any sentence in Sensei to revisit its breakdown.
+              That’s the whole selection. Click a sentence row in Sensei to open its breakdown.
             </span>
           </div>
         </div>
@@ -481,7 +481,7 @@ export function ReaderView({
               </span>
             ))}
           </div>
-          <div className="reading-foot-hint">Hover a word · click to go deeper</div>
+          <div className="reading-foot-hint">Hover a word · click to pin its card</div>
         </div>
       </section>
 

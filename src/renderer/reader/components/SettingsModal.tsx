@@ -1224,9 +1224,15 @@ export function SettingsModal({
                   </li>
                   <li>
                     <span>
-                      <kbd>Click</kbd>
+                      <kbd>Click word</kbd>
                     </span>
-                    <span>Pin the card and open Sensei’s sentence breakdown</span>
+                    <span>Pin its card — Sensei stays where it is</span>
+                  </li>
+                  <li>
+                    <span>
+                      <kbd>Click sentence</kbd>
+                    </span>
+                    <span>Open that sentence’s breakdown in Sensei</span>
                   </li>
                 </ul>
               </div>

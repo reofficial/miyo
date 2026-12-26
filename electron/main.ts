@@ -51,6 +51,7 @@ let readerWin: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let iconPath = '';
 let trayIconPath = '';
+let taskbarIconPath = '';
 let readerRendererReady = false;
 let readerLoadPromise: Promise<void> = Promise.resolve();
 let queuedRendererMessages: Array<{ channel: string; payload: unknown }> = [];
@@ -97,6 +98,17 @@ function setupIconPath(): void {
     ? [resourcePath('tray-32.png'), iconPath]
     : [path.join(app.getAppPath(), 'build', 'tray-32.png'), iconPath];
   trayIconPath = trayCandidates.find((p) => p && fs.existsSync(p)) || iconPath;
+  // The window/taskbar icon is the standalone four-leaf clover mark so it
+  // stays legible at taskbar sizes. The full 見読 icon remains on the
+  // installer and the app shortcuts.
+  const taskbarCandidates = app.isPackaged
+    ? [resourcePath('taskbar-icon.ico'), resourcePath('taskbar-icon.png'), iconPath]
+    : [
+        path.join(app.getAppPath(), 'build', 'taskbar-icon.ico'),
+        path.join(app.getAppPath(), 'build', 'taskbar-icon.png'),
+        iconPath,
+      ];
+  taskbarIconPath = taskbarCandidates.find((p) => p && fs.existsSync(p)) || iconPath;
 }
 
 const LEGACY_PROFILE_NAME = 'Yomu';
@@ -253,7 +265,7 @@ async function createReaderWindow(): Promise<void> {
     fullscreenable: false,
     skipTaskbar: false,
     title: 'Miyo',
-    icon: iconPath || undefined,
+    icon: taskbarIconPath || iconPath || undefined,
     webPreferences: {
       preload: preloadPath('reader'),
       contextIsolation: true,
@@ -265,9 +277,9 @@ async function createReaderWindow(): Promise<void> {
   });
   applyAlwaysOnTop();
   readerWin.setMenuBarVisibility(false);
-  if (iconPath) {
+  if (taskbarIconPath || iconPath) {
     try {
-      readerWin.setIcon(iconPath);
+      readerWin.setIcon(taskbarIconPath || iconPath);
     } catch {
       /* ignore */
     }

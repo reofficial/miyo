@@ -297,7 +297,7 @@ export function HoverCard({
                 {senseiConfigured ? (
                   <>
                     <Sparkles size={12} />
-                    Click this word to see how Sensei explains it in context.
+                    Click a sentence row in Sensei to see how it explains this word in context.
                   </>
                 ) : (
                   <>
