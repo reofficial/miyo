@@ -36,11 +36,11 @@
   display: grid;
   place-items: center;
   border-radius: 11px;
-  color: #f8e7ce;
-  background: linear-gradient(145deg, #3b2c1e 0%, #201a14 100%);
+  color: var(--chip-ink);
+  background: linear-gradient(145deg, var(--chip-grad-1) 0%, var(--chip-grad-2) 100%);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.13),
-    0 3px 8px rgba(35, 22, 8, 0.25);
+    0 3px 8px rgba(10, 34, 23, 0.26);
 }
 
 .sensei-orb::after {
@@ -51,8 +51,8 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #eaa65f;
-  box-shadow: 0 0 9px rgba(234, 166, 95, 0.85);
+  background: var(--clover-bright);
+  box-shadow: 0 0 9px var(--clover-bright);
 }
 
 .sensei-name-block {
@@ -147,9 +147,9 @@
   height: 36px;
   margin-bottom: 13px;
   border-radius: 11px;
-  background: linear-gradient(145deg, #3b2c1e 0%, #201a14 100%);
-  color: #f7cf9d;
-  box-shadow: 0 4px 10px rgba(35, 22, 8, 0.22);
+  background: linear-gradient(145deg, var(--chip-grad-1) 0%, var(--chip-grad-2) 100%);
+  color: var(--chip-ink);
+  box-shadow: 0 4px 10px rgba(10, 34, 23, 0.24);
 }
 
 .offline-card.is-compact .offline-orb {
@@ -200,7 +200,7 @@
   height: 5px;
   margin-top: 6px;
   border-radius: 50%;
-  background: var(--vermilion);
+  background: var(--accent);
   opacity: 0.72;
 }
 
@@ -394,8 +394,8 @@
 }
 
 .sentence-row:hover .sentence-num {
-  background: rgba(195, 71, 46, 0.12);
-  color: var(--vermilion-deep);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent-deep);
 }
 
 .sentence-row-copy {
@@ -443,7 +443,7 @@
 }
 
 .sentence-row:hover .sentence-row-chevron {
-  color: var(--vermilion);
+  color: var(--accent);
   transform: translateX(2px);
 }
 
@@ -512,7 +512,7 @@
 }
 
 .highlight-card:hover:not(:disabled) .highlight-chevron {
-  color: var(--vermilion);
+  color: var(--accent);
   transform: translateX(2px);
 }
 
@@ -543,7 +543,7 @@
 }
 
 .sensei-loading-line .spinner {
-  color: var(--vermilion);
+  color: var(--accent);
 }
 
 .skeleton-box {
@@ -755,7 +755,7 @@
   bottom: 16px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: var(--vermilion);
+  background: var(--accent);
   opacity: 0.82;
 }
 
@@ -797,9 +797,9 @@
   place-items: center;
   margin-top: 1px;
   border-radius: 50%;
-  border: 1px solid rgba(195, 71, 46, 0.28);
-  background: rgba(195, 71, 46, 0.07);
-  color: var(--vermilion-deep);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  color: var(--accent-deep);
   font-size: 9px;
   font-weight: 700;
 }

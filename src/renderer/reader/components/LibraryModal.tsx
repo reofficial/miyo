@@ -60,7 +60,7 @@ export function LibraryModal({ words, onRemove, onClose }: LibraryModalProps) {
   const openJisho = () => {
     if (!selected) return;
     const url = selected.jishoUrl || `https://jisho.org/search/${encodeURIComponent(selected.word)}`;
-    void window.yomu.openExternal(url);
+    void window.miyo.openExternal(url);
   };
 
   const posMeta = selected ? metaForCategory(selected.category) : null;

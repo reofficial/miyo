@@ -1,29 +1,105 @@
 :root {
-  --paper: #f4eee2;
-  --paper-deep: #ece3d2;
-  --paper-card: #fbf7ef;
-  --paper-bright: #fffdf8;
-  --paper-sensei: #eee5d4;
-  --ink: #1e1a15;
-  --ink-2: #4b4339;
-  --ink-3: #7c7264;
-  --ink-4: #a59a8a;
-  --line: rgba(50, 36, 18, 0.1);
-  --line-strong: rgba(50, 36, 18, 0.16);
-  --vermilion: #c3472e;
-  --vermilion-deep: #a73822;
-  --vermilion-soft: rgba(195, 71, 46, 0.1);
-  --indigo: #2e4364;
-  --matcha: #55755a;
-  --gold: #b3832f;
+  --paper: #f2f0e3;
+  --paper-deep: #e8e5d4;
+  --paper-card: #fbfaf2;
+  --paper-bright: #fffef9;
+  --paper-sensei: #eae8d8;
+  --ink: #17231c;
+  --ink-2: #3d4a41;
+  --ink-3: #5f6c62;
+  --ink-4: #7a867c;
+  --line: rgba(25, 46, 34, 0.11);
+  --line-strong: rgba(25, 46, 34, 0.17);
+  --accent: #2f6b4f;
+  --accent-deep: #204d38;
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --clover: #a8d48f;
+  --clover-bright: #dff4ca;
+  --silver: #c3cbc5;
+  --indigo: #31506a;
+  --matcha: #5f7c59;
+  --gold: #b38745;
   --ok: #3f7a57;
-  --warn: #b07222;
+  --warn: #a76e22;
   --danger: #b33a2b;
+  /* Themeable brand surfaces (default: Clover) */
+  --accent-grad-1: #3a7b5b;
+  --accent-grad-2: #2a5e46;
+  --accent-shadow: rgba(12, 42, 30, 0.24);
+  --accent-ink: #fffdf5;
+  --seal-grad-1: #3d785c;
+  --seal-grad-2: #2b5c45;
+  --seal-grad-3: #1c4534;
+  --seal-ink: #f8f4e4;
+  --seal-shadow-rgb: 10, 36, 25;
+  --chip-grad-1: #315f48;
+  --chip-grad-2: #17392a;
+  --chip-ink: #f8f3df;
+  --shell-border: rgba(58, 41, 19, 0.16);
+  --shell-pattern: rgba(105, 80, 45, 0.035);
+  --shell-glow: rgba(255, 252, 246, 0.6);
+  --shell-inset: rgba(255, 255, 255, 0.65);
+  --titlebar-from: #fdfaf3;
+  --titlebar-to: #f8f2e7;
+  --splash-glow: rgba(255, 251, 241, 0.92);
+  --welcome-bg-glow: rgba(250, 253, 240, 0.82);
+  --welcome-bg-from: #f4f2e6;
+  --welcome-bg-to: #ebeade;
+  --visual-panel-1: #eef2e3;
+  --visual-panel-2: #dfe8d2;
+  --visual-panel-3: #cddcc0;
+  --visual-sun-1: #f2f7d9;
+  --visual-sun-2: #c3e2a5;
+  --visual-sun-3: #96c982;
+  --visual-sun-opacity: 0.72;
+  --visual-clover: rgba(249, 253, 239, 0.72);
+  --visual-glyph: rgba(24, 56, 39, 0.09);
+  --visual-waves: #42654f;
+  --visual-waves-opacity: 0.22;
+  --visual-shadow-rgb: 30, 55, 38;
+  --visual-border: rgba(255, 255, 255, 0.65);
+  --visual-sun-ring: rgba(255, 255, 255, 0.09);
+  --visual-card-border: rgba(255, 255, 255, 0.82);
+  --demo-pos-soft: rgba(193, 70, 46, 0.11);
+  --demo-pos-ink: #a63b26;
+  --demo-page-from: #fffdf8;
+  --demo-page-to: #faf5eb;
+  --demo-card-from: #fffefa;
+  --demo-card-to: #fbf7ee;
+  /* Part-of-speech palette */
+  --pos-noun-color: #3f5d8f;
+  --pos-noun-soft: rgba(63, 93, 143, 0.12);
+  --pos-verb-color: #c1462e;
+  --pos-verb-soft: rgba(193, 70, 46, 0.11);
+  --pos-adjective-color: #b0771f;
+  --pos-adjective-soft: rgba(176, 119, 31, 0.14);
+  --pos-adverb-color: #7b5aa6;
+  --pos-adverb-soft: rgba(123, 90, 166, 0.12);
+  --pos-particle-color: #52795a;
+  --pos-particle-soft: rgba(82, 121, 90, 0.14);
+  --pos-auxiliary-color: #2f8580;
+  --pos-auxiliary-soft: rgba(47, 133, 128, 0.12);
+  --pos-conjunction-color: #946a3d;
+  --pos-conjunction-soft: rgba(148, 106, 61, 0.13);
+  --pos-interjection-color: #b85778;
+  --pos-interjection-soft: rgba(184, 87, 120, 0.12);
+  --pos-determiner-color: #6e695f;
+  --pos-determiner-soft: rgba(110, 105, 95, 0.11);
+  --pos-prefix-color: #7d7466;
+  --pos-prefix-soft: rgba(125, 116, 102, 0.11);
+  --pos-suffix-color: #7d7466;
+  --pos-suffix-soft: rgba(125, 116, 102, 0.11);
+  --pos-symbol-color: #9a9184;
+  --pos-symbol-soft: rgba(154, 145, 132, 0.1);
+  --pos-whitespace-color: #9a9184;
+  --pos-whitespace-soft: rgba(154, 145, 132, 0.1);
+  --pos-other-color: #756e64;
+  --pos-other-soft: rgba(117, 110, 100, 0.11);
   --font-ui: 'Inter Variable', 'Inter', 'Segoe UI Variable', 'Segoe UI', 'Yu Gothic UI', 'Noto Sans JP',
     sans-serif;
   --font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Yu Mincho', serif;
-  --font-jp-serif: 'Yomu JP Serif', 'Noto Serif JP', 'Yu Mincho', 'YuMincho', 'MS PMincho', serif;
-  --font-jp-sans: 'Yomu JP Sans', 'Noto Sans JP', 'Yu Gothic UI', 'Yu Gothic', 'Meiryo', sans-serif;
+  --font-jp-serif: 'Miyo JP Serif', 'Noto Serif JP', 'Yu Mincho', 'YuMincho', 'MS PMincho', serif;
+  --font-jp-sans: 'Miyo JP Sans', 'Noto Sans JP', 'Yu Gothic UI', 'Yu Gothic', 'Meiryo', sans-serif;
   --font-mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
   --window-pad: 14px;
   --reading-size: 25px;
@@ -108,50 +184,55 @@ h4 {
 }
 
 :focus-visible {
-  outline: 2px solid var(--vermilion);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: rgba(195, 71, 46, 0.2);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 kbd {
   font-family: var(--font-mono);
 }
 
-/* Part-of-speech accent colours (shared by the reader and welcome preview) */
+.jp-nowrap {
+  white-space: nowrap;
+}
+
+/* Part-of-speech accent colours (shared by the reader, overlay chips and
+   welcome preview; POS_META in lib/pos.ts consumes the same variables). */
 .pos-noun {
-  --pos-color: #3f5d8f;
-  --pos-soft: rgba(63, 93, 143, 0.12);
+  --pos-color: var(--pos-noun-color);
+  --pos-soft: var(--pos-noun-soft);
 }
 .pos-verb {
-  --pos-color: #c1462e;
-  --pos-soft: rgba(193, 70, 46, 0.11);
+  --pos-color: var(--pos-verb-color);
+  --pos-soft: var(--pos-verb-soft);
 }
 .pos-adjective {
-  --pos-color: #b0771f;
-  --pos-soft: rgba(176, 119, 31, 0.14);
+  --pos-color: var(--pos-adjective-color);
+  --pos-soft: var(--pos-adjective-soft);
 }
 .pos-adverb {
-  --pos-color: #7b5aa6;
-  --pos-soft: rgba(123, 90, 166, 0.12);
+  --pos-color: var(--pos-adverb-color);
+  --pos-soft: var(--pos-adverb-soft);
 }
 .pos-particle {
-  --pos-color: #52795a;
-  --pos-soft: rgba(82, 121, 90, 0.14);
+  --pos-color: var(--pos-particle-color);
+  --pos-soft: var(--pos-particle-soft);
 }
 .pos-auxiliary {
-  --pos-color: #2f8580;
-  --pos-soft: rgba(47, 133, 128, 0.12);
+  --pos-color: var(--pos-auxiliary-color);
+  --pos-soft: var(--pos-auxiliary-soft);
 }
 .pos-conjunction {
-  --pos-color: #946a3d;
-  --pos-soft: rgba(148, 106, 61, 0.13);
+  --pos-color: var(--pos-conjunction-color);
+  --pos-soft: var(--pos-conjunction-soft);
 }
 .pos-interjection {
-  --pos-color: #b85778;
-  --pos-soft: rgba(184, 87, 120, 0.12);
+  --pos-color: var(--pos-interjection-color);
+  --pos-soft: var(--pos-interjection-soft);
 }
 .pos-determiner,
 .pos-prefix,

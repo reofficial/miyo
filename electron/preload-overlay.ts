@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
-contextBridge.exposeInMainWorld('yomuOverlay', {
+contextBridge.exposeInMainWorld('miyoOverlay', {
   getDisplayInfo: () =>
     ipcRenderer.invoke('overlay:info') as Promise<{
       id: number;

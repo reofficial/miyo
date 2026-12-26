@@ -1,0 +1,843 @@
+/* --------------------------------------------------------------------------
+   Miyo colour themes
+   Default (:root) is Clover, defined in base.css. Each theme overrides the
+   core palette plus the brand surfaces (seal, primary buttons, welcome art).
+   Sumi is the low-light theme; its component overrides are at the bottom.
+   -------------------------------------------------------------------------- */
+
+/* Swatch previews used by Settings → Reading */
+[data-theme-preview='clover'] {
+  --sw-paper: #f2f0e3;
+  --sw-card: #fbfaf2;
+  --sw-ink: #17231c;
+  --sw-accent: #2f6b4f;
+}
+
+[data-theme-preview='washi'] {
+  --sw-paper: #f4eee2;
+  --sw-card: #fbf7ef;
+  --sw-ink: #1e1a15;
+  --sw-accent: #bd3f28;
+}
+
+[data-theme-preview='indigo'] {
+  --sw-paper: #eef1ef;
+  --sw-card: #fafbf8;
+  --sw-ink: #17212b;
+  --sw-accent: #355d87;
+}
+
+[data-theme-preview='sumi'] {
+  --sw-paper: #141a17;
+  --sw-card: #1d2520;
+  --sw-ink: #f1eee2;
+  --sw-accent: #8fcaa3;
+}
+
+/* ------------------------------- Washi ----------------------------------- */
+:root[data-theme='washi'] {
+  --paper: #f4eee2;
+  --paper-deep: #ece3d2;
+  --paper-card: #fbf7ef;
+  --paper-bright: #fffdf8;
+  --paper-sensei: #eee5d4;
+  --ink: #1e1a15;
+  --ink-2: #4b4339;
+  --ink-3: #655b4d;
+  --ink-4: #807565;
+  --line: rgba(50, 36, 18, 0.1);
+  --line-strong: rgba(50, 36, 18, 0.16);
+  --accent: #bd3f28;
+  --accent-deep: #9f331f;
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --clover: #e3bd82;
+  --clover-bright: #f0d5a4;
+  --silver: #cbbfae;
+  --indigo: #2e4364;
+  --matcha: #55755a;
+  --gold: #b3832f;
+  --ok: #3f7a57;
+  --warn: #b07222;
+  --danger: #b33a2b;
+  --accent-grad-1: #c44b32;
+  --accent-grad-2: #ae3823;
+  --accent-shadow: rgba(116, 34, 17, 0.24);
+  --accent-ink: #fff9f0;
+  --seal-grad-1: #d5543a;
+  --seal-grad-2: #bf432b;
+  --seal-grad-3: #a63520;
+  --seal-ink: #fff8eb;
+  --seal-shadow-rgb: 92, 23, 10;
+  --chip-grad-1: #3b2c1e;
+  --chip-grad-2: #201a14;
+  --chip-ink: #f7d7b1;
+  --shell-border: rgba(58, 41, 19, 0.16);
+  --shell-pattern: rgba(105, 80, 45, 0.035);
+  --shell-glow: rgba(255, 252, 246, 0.6);
+  --shell-inset: rgba(255, 255, 255, 0.65);
+  --titlebar-from: #fdfaf3;
+  --titlebar-to: #f8f2e7;
+  --splash-glow: rgba(255, 251, 241, 0.92);
+  --welcome-bg-glow: rgba(255, 247, 231, 0.78);
+  --welcome-bg-from: #f6f0e5;
+  --welcome-bg-to: #f1e8da;
+  --visual-panel-1: #efe4cf;
+  --visual-panel-2: #e6d6bd;
+  --visual-panel-3: #dcc9ad;
+  --visual-sun-1: #e9a862;
+  --visual-sun-2: #d98545;
+  --visual-sun-3: #c9703a;
+  --visual-sun-opacity: 0.6;
+  --visual-clover: rgba(255, 249, 236, 0.58);
+  --visual-glyph: rgba(74, 48, 20, 0.08);
+  --visual-waves: #745431;
+  --visual-waves-opacity: 0.2;
+  --visual-shadow-rgb: 73, 45, 14;
+  --visual-border: rgba(255, 255, 255, 0.65);
+  --visual-sun-ring: rgba(255, 255, 255, 0.07);
+  --visual-card-border: rgba(255, 255, 255, 0.82);
+  --demo-page-from: #fffdf8;
+  --demo-page-to: #faf5eb;
+  --demo-card-from: #fffefa;
+  --demo-card-to: #fbf7ee;
+  --demo-pos-soft: rgba(193, 70, 46, 0.11);
+  --demo-pos-ink: #a63b26;
+}
+
+/* ------------------------------- Indigo ---------------------------------- */
+:root[data-theme='indigo'] {
+  --paper: #eef1ef;
+  --paper-deep: #e2e6e4;
+  --paper-card: #fafbf8;
+  --paper-bright: #fffffc;
+  --paper-sensei: #e7ebe9;
+  --ink: #17212b;
+  --ink-2: #3c4956;
+  --ink-3: #566370;
+  --ink-4: #788491;
+  --line: rgba(23, 42, 62, 0.11);
+  --line-strong: rgba(23, 42, 62, 0.17);
+  --accent: #355d87;
+  --accent-deep: #244566;
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --clover: #a9c4d8;
+  --clover-bright: #d3e2ef;
+  --silver: #c3ccd4;
+  --indigo: #355d87;
+  --matcha: #5f7a78;
+  --gold: #b08a52;
+  --ok: #3f7a6f;
+  --warn: #a8722b;
+  --danger: #b33f35;
+  --accent-grad-1: #42698f;
+  --accent-grad-2: #2c4e70;
+  --accent-shadow: rgba(16, 36, 58, 0.24);
+  --accent-ink: #fbfcff;
+  --seal-grad-1: #456d96;
+  --seal-grad-2: #2e5177;
+  --seal-grad-3: #1f3b59;
+  --seal-ink: #f8f9f4;
+  --seal-shadow-rgb: 12, 29, 47;
+  --chip-grad-1: #34557a;
+  --chip-grad-2: #1d334c;
+  --chip-ink: #f4f7fb;
+  --shell-border: rgba(30, 45, 65, 0.16);
+  --shell-pattern: rgba(60, 80, 100, 0.035);
+  --shell-glow: rgba(255, 255, 252, 0.68);
+  --shell-inset: rgba(255, 255, 255, 0.65);
+  --titlebar-from: #fbfcf8;
+  --titlebar-to: #f1f4f1;
+  --splash-glow: rgba(252, 253, 248, 0.92);
+  --welcome-bg-glow: rgba(251, 253, 252, 0.85);
+  --welcome-bg-from: #f2f4f1;
+  --welcome-bg-to: #e8edf0;
+  --visual-panel-1: #e9eff3;
+  --visual-panel-2: #d9e3ea;
+  --visual-panel-3: #c5d3de;
+  --visual-sun-1: #f4f8fb;
+  --visual-sun-2: #c9dcec;
+  --visual-sun-3: #9cbbd5;
+  --visual-sun-opacity: 0.72;
+  --visual-clover: rgba(248, 253, 255, 0.72);
+  --visual-glyph: rgba(24, 44, 64, 0.09);
+  --visual-waves: #46627d;
+  --visual-waves-opacity: 0.22;
+  --visual-shadow-rgb: 26, 44, 62;
+  --visual-border: rgba(255, 255, 255, 0.65);
+  --visual-sun-ring: rgba(255, 255, 255, 0.09);
+  --visual-card-border: rgba(255, 255, 255, 0.82);
+  --demo-page-from: #fbfcf9;
+  --demo-page-to: #f5f8f5;
+  --demo-card-from: #fefefb;
+  --demo-card-to: #f8faf7;
+  --demo-pos-soft: rgba(193, 70, 46, 0.11);
+  --demo-pos-ink: #a63b26;
+  --shadow-shell: 0 22px 50px rgba(15, 29, 44, 0.34), 0 5px 14px rgba(15, 29, 44, 0.18);
+}
+
+/* -------------------------------- Sumi ----------------------------------- */
+:root[data-theme='sumi'] {
+  color-scheme: dark;
+  --paper: #141a17;
+  --paper-deep: #0d1210;
+  --paper-card: #1b231f;
+  --paper-bright: #222c26;
+  --paper-sensei: #161d19;
+  --ink: #f1eee2;
+  --ink-2: #c6c2b5;
+  --ink-3: #a3a297;
+  --ink-4: #8b8c82;
+  --line: rgba(238, 233, 216, 0.12);
+  --line-strong: rgba(238, 233, 216, 0.21);
+  --accent: #8fcaa3;
+  --accent-deep: #b8e3c6;
+  --accent-soft: color-mix(in srgb, var(--accent) 11%, transparent);
+  --clover: #9bc98a;
+  --clover-bright: #bfe3ac;
+  --silver: #9aa7a0;
+  --indigo: #9db6d8;
+  --matcha: #9bb48e;
+  --gold: #d6b278;
+  --ok: #8cc79a;
+  --warn: #e0b36e;
+  --danger: #e58c7c;
+  --accent-grad-1: #367456;
+  --accent-grad-2: #26573f;
+  --accent-shadow: rgba(0, 0, 0, 0.42);
+  --accent-ink: #f6f3e7;
+  --seal-grad-1: #2f5d47;
+  --seal-grad-2: #224634;
+  --seal-grad-3: #173327;
+  --seal-ink: #f4efdf;
+  --seal-shadow-rgb: 0, 0, 0;
+  --chip-grad-1: #2d5742;
+  --chip-grad-2: #152e23;
+  --chip-ink: #eef1df;
+  --shell-border: rgba(238, 233, 216, 0.14);
+  --shell-pattern: rgba(238, 233, 216, 0.035);
+  --shell-glow: rgba(255, 255, 255, 0.035);
+  --shell-inset: rgba(255, 255, 255, 0.06);
+  --titlebar-from: #1a211d;
+  --titlebar-to: #151b18;
+  --splash-glow: rgba(143, 202, 163, 0.08);
+  --welcome-bg-glow: rgba(143, 202, 163, 0.08);
+  --welcome-bg-from: #161d19;
+  --welcome-bg-to: #101512;
+  --visual-panel-1: #1b2721;
+  --visual-panel-2: #16211c;
+  --visual-panel-3: #111914;
+  --visual-sun-1: #3a5c48;
+  --visual-sun-2: #284735;
+  --visual-sun-3: #1c3628;
+  --visual-sun-opacity: 0.7;
+  --visual-clover: rgba(229, 244, 214, 0.32);
+  --visual-glyph: rgba(240, 236, 219, 0.06);
+  --visual-waves: #97b3a0;
+  --visual-waves-opacity: 0.16;
+  --visual-shadow-rgb: 0, 0, 0;
+  --visual-border: rgba(238, 233, 216, 0.12);
+  --visual-sun-ring: rgba(255, 255, 255, 0.05);
+  --visual-card-border: rgba(238, 233, 216, 0.12);
+  --demo-page-from: #1e2923;
+  --demo-page-to: #18211c;
+  --demo-card-from: #232f28;
+  --demo-card-to: #1c2620;
+  --demo-pos-soft: rgba(224, 131, 105, 0.16);
+  --demo-pos-ink: #f0a48d;
+  --shadow-shell: 0 22px 50px rgba(0, 0, 0, 0.5), 0 5px 14px rgba(0, 0, 0, 0.3);
+  /* Brighter POS colours for dark backgrounds */
+  --pos-noun-color: #8fb3e6;
+  --pos-noun-soft: rgba(143, 179, 230, 0.14);
+  --pos-verb-color: #e88e74;
+  --pos-verb-soft: rgba(232, 142, 116, 0.14);
+  --pos-adjective-color: #ddb568;
+  --pos-adjective-soft: rgba(221, 181, 104, 0.15);
+  --pos-adverb-color: #bda2e3;
+  --pos-adverb-soft: rgba(189, 162, 227, 0.14);
+  --pos-particle-color: #9cc7a3;
+  --pos-particle-soft: rgba(156, 199, 163, 0.14);
+  --pos-auxiliary-color: #7cc9c3;
+  --pos-auxiliary-soft: rgba(124, 201, 195, 0.13);
+  --pos-conjunction-color: #c9a67e;
+  --pos-conjunction-soft: rgba(201, 166, 126, 0.14);
+  --pos-interjection-color: #e39ab2;
+  --pos-interjection-soft: rgba(227, 154, 178, 0.13);
+  --pos-determiner-color: #c5c0b4;
+  --pos-determiner-soft: rgba(197, 192, 180, 0.13);
+  --pos-prefix-color: #c9c0af;
+  --pos-prefix-soft: rgba(201, 192, 175, 0.12);
+  --pos-suffix-color: #c9c0af;
+  --pos-suffix-soft: rgba(201, 192, 175, 0.12);
+  --pos-symbol-color: #b9b3a6;
+  --pos-symbol-soft: rgba(185, 179, 166, 0.12);
+  --pos-whitespace-color: #b9b3a6;
+  --pos-whitespace-soft: rgba(185, 179, 166, 0.12);
+  --pos-other-color: #c3bcae;
+  --pos-other-soft: rgba(195, 188, 174, 0.12);
+}
+/* --------------------------------------------------------------------------
+   Sumi component overrides
+   The variables above flip the base palette; these rules put the remaining
+   light-first details (inputs, cards, modals, hover cards, demo art) on dark
+   surfaces with readable contrast.
+   -------------------------------------------------------------------------- */
+
+/* Controls ---------------------------------------------------------------- */
+:root[data-theme='sumi'] .btn-secondary {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: var(--line-strong);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+:root[data-theme='sumi'] .btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(238, 233, 216, 0.3);
+}
+:root[data-theme='sumi'] :is(.btn-ghost, .icon-btn, .tb-btn, .hc-close, .library-search-clear):hover {
+  background: rgba(238, 233, 216, 0.09);
+}
+:root[data-theme='sumi'] .input-group .input-affix:hover {
+  background: rgba(238, 233, 216, 0.09);
+}
+:root[data-theme='sumi'] :is(.text-input, .text-area, .library-search) {
+  background: rgba(0, 0, 0, 0.24);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+:root[data-theme='sumi'] .text-input:hover {
+  border-color: rgba(238, 233, 216, 0.32);
+}
+:root[data-theme='sumi'] :is(.text-input, .text-area):focus {
+  background: rgba(0, 0, 0, 0.34);
+}
+:root[data-theme='sumi'] .segmented {
+  background: rgba(238, 233, 216, 0.08);
+}
+:root[data-theme='sumi'] .segmented button {
+  color: var(--ink-2);
+}
+:root[data-theme='sumi'] .segmented button:hover {
+  color: var(--ink);
+}
+:root[data-theme='sumi'] .segmented button.is-active {
+  background: #2b3a31;
+  color: var(--ink);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+:root[data-theme='sumi'] .switch {
+  background: rgba(238, 233, 216, 0.18);
+}
+:root[data-theme='sumi'] .switch::after {
+  background: #f1ecdd;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+:root[data-theme='sumi'] .theme-option,
+:root[data-theme='sumi'] .theme-option:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+:root[data-theme='sumi'] .theme-option:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+:root[data-theme='sumi'] .theme-option.is-active {
+  background: rgba(255, 255, 255, 0.075);
+}
+:root[data-theme='sumi'] .keycap,
+:root[data-theme='sumi'] .about-shortcuts kbd {
+  background: linear-gradient(180deg, #2b3731 0%, #1c2620 100%);
+  border-color: rgba(238, 233, 216, 0.18);
+  box-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+}
+:root[data-theme='sumi'] .tb-badge {
+  border-color: #1a211d;
+  color: #10241a;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+:root[data-theme='sumi'] .hotkey-band,
+:root[data-theme='sumi'] .status-chip {
+  background: rgba(255, 255, 255, 0.045);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 5px 16px rgba(0, 0, 0, 0.22);
+}
+:root[data-theme='sumi'] .status-chip:hover {
+  background: rgba(255, 255, 255, 0.085);
+  border-color: var(--line-strong);
+}
+:root[data-theme='sumi'] .status-pill.is-on,
+:root[data-theme='sumi'] .callout.is-ok {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+  border-color: color-mix(in srgb, var(--ok) 24%, transparent);
+}
+:root[data-theme='sumi'] .status-pill.is-off {
+  background: rgba(238, 233, 216, 0.08);
+}
+:root[data-theme='sumi'] .status-pill.is-warn,
+:root[data-theme='sumi'] .callout.is-warn {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+  border-color: color-mix(in srgb, var(--warn) 24%, transparent);
+}
+:root[data-theme='sumi'] .status-pill.is-error,
+:root[data-theme='sumi'] .callout.is-error {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 24%, transparent);
+}
+:root[data-theme='sumi'] .callout.is-info {
+  color: var(--indigo);
+  background: color-mix(in srgb, var(--indigo) 14%, transparent);
+  border-color: color-mix(in srgb, var(--indigo) 24%, transparent);
+}
+:root[data-theme='sumi'] .welcome-note.is-warn {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+  border-color: color-mix(in srgb, var(--warn) 24%, transparent);
+}
+:root[data-theme='sumi'] .welcome-note.is-error {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 24%, transparent);
+}
+
+/* Modals, settings and library ------------------------------------------- */
+:root[data-theme='sumi'] .modal-layer {
+  background: rgba(2, 5, 4, 0.68);
+}
+:root[data-theme='sumi'] .modal-panel {
+  background: var(--paper-card);
+  border-color: var(--line-strong);
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, 0.6),
+    0 6px 16px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+:root[data-theme='sumi'] .modal-head {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0));
+}
+:root[data-theme='sumi'] .settings-nav,
+:root[data-theme='sumi'] .library-side {
+  background: rgba(0, 0, 0, 0.18);
+}
+:root[data-theme='sumi'] .settings-nav-item:hover {
+  background: rgba(238, 233, 216, 0.07);
+}
+:root[data-theme='sumi'] .settings-nav-item.is-active {
+  background: #27342c;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+:root[data-theme='sumi'] .settings-content {
+  background:
+    radial-gradient(440px 250px at 100% 0%, rgba(143, 202, 163, 0.08), transparent 75%),
+    var(--paper-card);
+}
+:root[data-theme='sumi'] :is(.provider-card, .capture-card, .ocr-card, .offline-card, .highlight-card, .sentence-row) {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+:root[data-theme='sumi'] :is(.settings-advanced-body, .reading-sample) {
+  background: rgba(255, 255, 255, 0.035);
+}
+:root[data-theme='sumi'] :is(.settings-callout code, .ocr-lang-chip, .about-version, .text-editor-meta kbd, .library-meanings li > span, .hc-sense-num) {
+  background: rgba(238, 233, 216, 0.09);
+}
+:root[data-theme='sumi'] .provider-card.is-online .provider-icon,
+:root[data-theme='sumi'] .ocr-icon.is-ok {
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+  color: var(--ok);
+}
+:root[data-theme='sumi'] .provider-card.is-offline .provider-icon {
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+  color: var(--warn);
+}
+:root[data-theme='sumi'] .ocr-icon.is-error {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
+}
+:root[data-theme='sumi'] :is(.test-result.is-ok, .test-result.is-error, .test-result.is-testing, .settings-form-error, .text-editor-error, .hc-dict-error) {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--line);
+  color: var(--ink-2);
+}
+:root[data-theme='sumi'] .test-result.is-ok {
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  border-color: color-mix(in srgb, var(--ok) 24%, transparent);
+  color: var(--ok);
+}
+:root[data-theme='sumi'] :is(.test-result.is-error, .settings-form-error, .text-editor-error, .hc-dict-error) {
+  background: color-mix(in srgb, var(--danger) 13%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 24%, transparent);
+  color: var(--danger);
+}
+:root[data-theme='sumi'] :is(.library-empty) {
+  background:
+    radial-gradient(380px 220px at 50% 20%, rgba(143, 202, 163, 0.08), transparent 75%),
+    var(--paper-card);
+}
+:root[data-theme='sumi'] .library-empty-orb {
+  background: linear-gradient(150deg, #26372e, #1b2821);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 8px 20px rgba(0, 0, 0, 0.38);
+}
+:root[data-theme='sumi'] .library-item:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+:root[data-theme='sumi'] .library-item.is-active {
+  background: #27342c;
+  border-color: var(--line);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+:root[data-theme='sumi'] .library-detail {
+  background: #18211c;
+}
+:root[data-theme='sumi'] .library-context-quote {
+  background: rgba(255, 255, 255, 0.04);
+}
+:root[data-theme='sumi'] :is(.library-jlpt-chip, .hc-jlpt-chip) {
+  background: color-mix(in srgb, var(--indigo) 16%, transparent);
+  color: var(--indigo);
+}
+:root[data-theme='sumi'] :is(.library-remove-btn, .about-quit):hover {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+:root[data-theme='sumi'] .text-modal-body {
+  background: var(--paper-card);
+}
+:root[data-theme='sumi'] :is(.text-reference-image, .scan-image-wrap, .error-image-wrap) {
+  background:
+    radial-gradient(rgba(238, 233, 216, 0.07) 0.7px, transparent 0.7px) 0 0 / 6px 6px,
+    repeating-linear-gradient(135deg, #202a24 0 12px, #1b241f 12px 24px);
+}
+
+/* Welcome and demo art ----------------------------------------------------- */
+:root[data-theme='sumi'] .demo-page,
+:root[data-theme='sumi'] .demo-card.word-demo {
+  box-shadow:
+    0 22px 44px rgba(0, 0, 0, 0.42),
+    0 4px 10px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+:root[data-theme='sumi'] .demo-save {
+  background: rgba(238, 233, 216, 0.08);
+}
+:root[data-theme='sumi'] .demo-page-foot {
+  border-top-color: var(--line-strong);
+}
+:root[data-theme='sumi'] .demo-floating-label {
+  background: rgba(8, 14, 11, 0.9);
+  border: 1px solid rgba(238, 233, 216, 0.1);
+}
+:root[data-theme='sumi'] .demo-card.word-demo .demo-pos-chip {
+  background: var(--demo-pos-soft);
+  color: var(--demo-pos-ink);
+}
+
+/* Reading pane ------------------------------------------------------------- */
+:root[data-theme='sumi'] .reading-pane {
+  background:
+    radial-gradient(760px 380px at 16% 0%, rgba(143, 202, 163, 0.06), transparent 72%),
+    var(--paper);
+}
+:root[data-theme='sumi'] .sentence:hover {
+  background: rgba(238, 233, 216, 0.05);
+  box-shadow: 0 0 0 5px rgba(238, 233, 216, 0.05);
+}
+:root[data-theme='sumi'] .reading-foot {
+  background: rgba(13, 18, 16, 0.72);
+}
+
+/* Sensei ------------------------------------------------------------------- */
+:root[data-theme='sumi'] .sensei-pane {
+  background:
+    radial-gradient(440px 260px at 100% 0%, rgba(143, 202, 163, 0.07), transparent 75%),
+    linear-gradient(180deg, #161d19 0%, #121814 100%);
+}
+:root[data-theme='sumi'] .sensei-head {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent);
+}
+:root[data-theme='sumi'] .offline-card {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--line);
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+:root[data-theme='sumi'] .offline-card::before {
+  background: radial-gradient(circle, rgba(143, 202, 163, 0.16), transparent 68%);
+}
+:root[data-theme='sumi'] .translation-card {
+  background: linear-gradient(180deg, #222d27 0%, #1e2722 100%);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.32),
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+:root[data-theme='sumi'] .sentence-focus {
+  background: linear-gradient(180deg, #222d27 0%, #1c2620 100%);
+}
+:root[data-theme='sumi'] :is(.sentence-row, .highlight-card):hover {
+  background: rgba(255, 255, 255, 0.075);
+}
+:root[data-theme='sumi'] .wb-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Hover card --------------------------------------------------------------- */
+:root[data-theme='sumi'] .hover-card {
+  background: var(--paper-card);
+  border-color: var(--line-strong);
+  box-shadow:
+    0 26px 60px rgba(0, 0, 0, 0.58),
+    0 8px 18px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+:root[data-theme='sumi'] .hc-arrow {
+  background: var(--paper-card);
+}
+:root[data-theme='sumi'] .hover-card.is-below .hc-arrow {
+  border-top-color: var(--line-strong);
+  border-left-color: var(--line-strong);
+}
+:root[data-theme='sumi'] .hover-card.is-above .hc-arrow {
+  background: #18201c;
+  border-right-color: var(--line-strong);
+  border-bottom-color: var(--line-strong);
+}
+:root[data-theme='sumi'] .hc-head {
+  background: linear-gradient(180deg, #222c26 0%, #1b231f 100%);
+}
+:root[data-theme='sumi'] .hc-foot {
+  background: #18201c;
+}
+:root[data-theme='sumi'] .hc-save-btn:hover {
+  background: rgba(238, 233, 216, 0.08);
+}
+:root[data-theme='sumi'] :is(.hc-correction, .hc-highlight, .hc-dict-nearest) {
+  background: rgba(238, 233, 216, 0.055);
+  border-color: rgba(238, 233, 216, 0.075);
+}
+:root[data-theme='sumi'] :is(.skeleton, .hc-skel, .skeleton-box, .skeleton-row) {
+  background: linear-gradient(
+    90deg,
+    rgba(238, 233, 216, 0.06) 0%,
+    rgba(238, 233, 216, 0.11) 22%,
+    rgba(238, 233, 216, 0.06) 45%,
+    rgba(238, 233, 216, 0.06) 100%
+  );
+  background-size: 200% 100%;
+}
+
+/* Loading and error flows -------------------------------------------------- */
+:root[data-theme='sumi'] :is(.loading-view, .error-view) {
+  background:
+    radial-gradient(680px 460px at 20% 40%, rgba(143, 202, 163, 0.06), transparent 70%),
+    var(--paper);
+}
+:root[data-theme='sumi'] .scan-card {
+  background: linear-gradient(180deg, #222d27 0%, #1b241f 100%);
+  border-color: var(--line);
+  box-shadow:
+    0 20px 46px rgba(0, 0, 0, 0.42),
+    0 2px 5px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+:root[data-theme='sumi'] .scan-placeholder {
+  background: radial-gradient(circle at 50% 42%, #25342c, #18221d);
+}
+:root[data-theme='sumi'] .loading-tip,
+:root[data-theme='sumi'] .error-card {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--line);
+}
+:root[data-theme='sumi'] .error-art {
+  background: radial-gradient(circle at 50% 44%, #25342c, #18221d);
+}
+/* --------------------------------------------------------------------------
+   Indigo surface tinting
+   Indigo keeps the light layout but shifts the remaining warm-paper surfaces
+   to cooler ivory so the indigo accent and panels read as one palette.
+   -------------------------------------------------------------------------- */
+:root[data-theme='indigo'] .modal-layer {
+  background: rgba(12, 20, 28, 0.46);
+}
+:root[data-theme='indigo'] .modal-panel {
+  background: #f4f6f4;
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 30px 70px rgba(12, 24, 36, 0.36),
+    0 6px 16px rgba(12, 24, 36, 0.18),
+    inset 0 1px 0 #ffffff;
+}
+:root[data-theme='indigo'] .modal-head {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(247, 250, 248, 0.55));
+}
+:root[data-theme='indigo'] .settings-nav,
+:root[data-theme='indigo'] .library-side {
+  background: rgba(223, 231, 233, 0.55);
+}
+:root[data-theme='indigo'] .settings-nav-item:hover {
+  background: rgba(23, 42, 62, 0.055);
+}
+:root[data-theme='indigo'] .settings-nav-item.is-active {
+  background: #fcfdfc;
+  box-shadow:
+    0 1px 3px rgba(20, 34, 48, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+:root[data-theme='indigo'] .settings-content {
+  background:
+    radial-gradient(440px 250px at 100% 0%, rgba(255, 255, 255, 0.72), transparent 75%),
+    #f4f6f4;
+}
+:root[data-theme='indigo'] :is(.provider-card, .capture-card, .ocr-card, .offline-card, .highlight-card, .sentence-row, .translation-card) {
+  background: rgba(255, 255, 255, 0.64);
+  border-color: var(--line);
+}
+:root[data-theme='indigo'] .translation-card {
+  background: linear-gradient(180deg, #fbfcfb 0%, #f3f6f5 100%);
+  border-color: rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 10px 26px rgba(18, 32, 44, 0.08),
+    0 1px 2px rgba(18, 32, 44, 0.05),
+    inset 0 1px 0 #ffffff;
+}
+:root[data-theme='indigo'] :is(.settings-advanced-body, .reading-sample) {
+  background: rgba(23, 42, 62, 0.035);
+}
+:root[data-theme='indigo'] .library-empty {
+  background:
+    radial-gradient(380px 220px at 50% 20%, rgba(255, 255, 255, 0.8), transparent 75%),
+    #f4f6f4;
+}
+:root[data-theme='indigo'] .library-empty-orb {
+  background: linear-gradient(150deg, #e5edf0, #cfdce3);
+}
+:root[data-theme='indigo'] .library-search {
+  background: rgba(255, 255, 255, 0.82);
+}
+:root[data-theme='indigo'] .library-item:hover {
+  background: rgba(255, 255, 255, 0.64);
+}
+:root[data-theme='indigo'] .library-item.is-active {
+  background: #fcfdfc;
+  box-shadow: 0 2px 8px rgba(20, 34, 48, 0.08);
+}
+:root[data-theme='indigo'] .library-detail {
+  background: #f8faf9;
+}
+:root[data-theme='indigo'] .library-context-quote {
+  background: rgba(255, 255, 255, 0.76);
+}
+:root[data-theme='indigo'] .text-modal-body {
+  background: #f4f6f4;
+}
+:root[data-theme='indigo'] :is(.text-reference-image, .scan-image-wrap, .error-image-wrap) {
+  background:
+    radial-gradient(rgba(23, 42, 62, 0.055) 0.7px, transparent 0.7px) 0 0 / 6px 6px,
+    repeating-linear-gradient(135deg, #e7eef0 0 12px, #e0e9eb 12px 24px);
+}
+:root[data-theme='indigo'] :is(.keycap, .about-shortcuts kbd) {
+  background: linear-gradient(180deg, #fffffd 0%, #eef2f1 100%);
+  border-color: rgba(23, 42, 62, 0.2);
+  box-shadow:
+    0 2px 0 rgba(23, 42, 62, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+:root[data-theme='indigo'] .hotkey-band,
+:root[data-theme='indigo'] .status-chip {
+  background: rgba(255, 255, 255, 0.66);
+}
+:root[data-theme='indigo'] .status-chip:hover {
+  background: #fcfdfc;
+}
+:root[data-theme='indigo'] .reading-pane {
+  background:
+    radial-gradient(760px 380px at 16% 0%, rgba(255, 255, 255, 0.72), transparent 72%),
+    var(--paper);
+}
+:root[data-theme='indigo'] .reading-foot {
+  background: rgba(247, 249, 248, 0.66);
+}
+:root[data-theme='indigo'] .sensei-pane {
+  background:
+    radial-gradient(440px 260px at 100% 0%, rgba(255, 255, 255, 0.56), transparent 75%),
+    linear-gradient(180deg, #e9edec 0%, #e3e9e8 100%);
+}
+:root[data-theme='indigo'] .sensei-head {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), transparent);
+}
+:root[data-theme='indigo'] .sentence-focus {
+  background: linear-gradient(180deg, #fbfcfb 0%, #f2f5f4 100%);
+}
+:root[data-theme='indigo'] :is(.sentence-row, .highlight-card):hover,
+:root[data-theme='indigo'] .wb-row:hover {
+  background: #fbfcfb;
+}
+:root[data-theme='indigo'] .hover-card {
+  background: #fbfcf9;
+  border-color: rgba(23, 42, 62, 0.18);
+  box-shadow:
+    0 26px 60px rgba(14, 26, 38, 0.26),
+    0 8px 18px rgba(14, 26, 38, 0.13),
+    inset 0 1px 0 #ffffff;
+}
+:root[data-theme='indigo'] .hc-arrow {
+  background: #fbfcf9;
+}
+:root[data-theme='indigo'] .hover-card.is-below .hc-arrow {
+  border-top-color: rgba(23, 42, 62, 0.18);
+  border-left-color: rgba(23, 42, 62, 0.18);
+}
+:root[data-theme='indigo'] .hover-card.is-above .hc-arrow {
+  background: #f5f8f6;
+  border-right-color: rgba(23, 42, 62, 0.18);
+  border-bottom-color: rgba(23, 42, 62, 0.18);
+}
+:root[data-theme='indigo'] .hc-head {
+  background: linear-gradient(180deg, #fcfdfb 0%, #fbfcf9 100%);
+}
+:root[data-theme='indigo'] .hc-foot {
+  background: #f5f8f6;
+}
+:root[data-theme='indigo'] :is(.loading-view, .error-view) {
+  background:
+    radial-gradient(680px 460px at 20% 40%, rgba(255, 255, 255, 0.72), transparent 70%),
+    linear-gradient(180deg, #f0f3f2 0%, #e9eeed 100%);
+}
+:root[data-theme='indigo'] .scan-card {
+  background: linear-gradient(180deg, #fbfcfb 0%, #f3f6f5 100%);
+  border-color: rgba(255, 255, 255, 0.86);
+}
+:root[data-theme='indigo'] .scan-placeholder {
+  background: radial-gradient(circle at 50% 42%, #e5edee, #d6e1e3);
+}
+:root[data-theme='indigo'] .loading-tip,
+:root[data-theme='indigo'] .error-card {
+  background: rgba(255, 255, 255, 0.66);
+}
+:root[data-theme='indigo'] .error-art {
+  background: radial-gradient(circle at 50% 44%, #e5edee, #d6e1e3);
+}
+/* Sumi: readable Sensei error panels */
+:root[data-theme='sumi'] .sensei-error {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 24%, transparent);
+}
+:root[data-theme='sumi'] .sensei-error-head {
+  color: var(--danger);
+}
+:root[data-theme='sumi'] .sensei-error p {
+  color: var(--ink-2);
+}

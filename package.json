@@ -1,18 +1,18 @@
 {
-  "name": "yomu",
-  "productName": "Yomu",
+  "name": "miyo",
+  "productName": "Miyo",
   "version": "1.0.0",
-  "description": "A free, open-source Japanese reading companion for Windows: OCR Japanese from games, manga, websites and PDFs, hover words for meanings, get optional AI context breakdowns, and save vocabulary.",
+  "description": "Miyo (見読) — see it, read it. A free, open-source Japanese reading companion for Windows: OCR Japanese from games, manga, websites and PDFs, hover words for meanings, get optional AI context breakdowns, and save vocabulary.",
   "author": "reofficial",
   "license": "MIT",
   "private": true,
-  "homepage": "https://github.com/reofficial/yomu#readme",
+  "homepage": "https://github.com/reofficial/miyo#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/reofficial/yomu.git"
+    "url": "https://github.com/reofficial/miyo.git"
   },
   "bugs": {
-    "url": "https://github.com/reofficial/yomu/issues"
+    "url": "https://github.com/reofficial/miyo/issues"
   },
   "main": "dist/main/main.cjs",
   "scripts": {
@@ -26,8 +26,8 @@
     "pack": "npm run build && electron-builder --win --dir"
   },
   "build": {
-    "appId": "com.yomu.reader",
-    "productName": "Yomu",
+    "appId": "com.miyo.reader",
+    "productName": "Miyo",
     "copyright": "Copyright © 2026 reofficial",
     "directories": {
       "output": "release",
@@ -49,6 +49,10 @@
       {
         "from": "build/icon.png",
         "to": "icon.png"
+      },
+      {
+        "from": "build/tray-32.png",
+        "to": "tray-32.png"
       },
       {
         "from": "THIRD_PARTY_NOTICES.md",
@@ -74,7 +78,7 @@
         }
       ],
       "icon": "build/icon.ico",
-      "artifactName": "Yomu-Setup-${version}.${ext}"
+      "artifactName": "Miyo-Setup-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -83,11 +87,11 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Yomu",
+      "shortcutName": "Miyo",
       "runAfterFinish": true,
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
-      "artifactName": "Yomu-Setup-${version}.${ext}"
+      "artifactName": "Miyo-Setup-${version}.${ext}"
     }
   },
   "dependencies": {

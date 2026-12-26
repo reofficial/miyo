@@ -20,7 +20,7 @@ fs.rmSync(profileDir, { recursive: true, force: true });
 const env = { ...process.env };
 delete env.ELECTRON_RUN_AS_NODE;
 delete env.ELECTRON_ENABLE_LOGGING;
-env.YOMU_OCR_DEBUG_DIR = path.join(root, '.scratch', 'ocr-debug-manga');
+env.MIYO_OCR_DEBUG_DIR = path.join(root, '.scratch', 'ocr-debug-manga');
 
 const imgPath = path.join(root, 'docs', 'evaluation', 'wikipetan-manga-2.jpg');
 const imgB64 = fs.readFileSync(imgPath).toString('base64');

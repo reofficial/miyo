@@ -141,7 +141,7 @@ export async function recognizeImageFile(imagePath: string, language = 'ja'): Pr
       'OCR_LANGUAGE_MISSING',
     );
   }
-  const outputPath = path.join(os.tmpdir(), `yomu-ocr-${crypto.randomUUID()}.json`);
+  const outputPath = path.join(os.tmpdir(), `miyo-ocr-${crypto.randomUUID()}.json`);
   try {
     const { code, stderr } = await runPowerShell(
       ['-ImagePath', imagePath, '-Language', language, '-OutputPath', outputPath],

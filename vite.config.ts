@@ -18,11 +18,11 @@ const CONTENT_SECURITY_POLICY = [
 /** Only added to production builds; Vite's dev server needs its HMR websocket. */
 function contentSecurityPolicy(): Plugin {
   return {
-    name: 'yomu-csp',
+    name: 'miyo-csp',
     apply: 'build',
     transformIndexHtml(html) {
       return html.replace(
-        '<!--YOMU_CSP-->',
+        '<!--MIYO_CSP-->',
         `<meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}" />`,
       );
     },

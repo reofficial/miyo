@@ -52,7 +52,7 @@
 }
 
 .reading-source svg {
-  color: var(--vermilion);
+  color: var(--accent);
 }
 
 .reading-stats {
@@ -136,13 +136,13 @@
 }
 
 .sentence.is-selected {
-  background: rgba(195, 71, 46, 0.075);
-  box-shadow: 0 0 0 5px rgba(195, 71, 46, 0.075);
+  background: color-mix(in srgb, var(--accent) 7.5%, transparent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 7.5%, transparent);
 }
 
 .sentence.is-selected:hover {
-  background: rgba(195, 71, 46, 0.09);
-  box-shadow: 0 0 0 5px rgba(195, 71, 46, 0.09);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 9%, transparent);
 }
 
 .raw-text {
@@ -201,7 +201,7 @@
 }
 
 .token:focus-visible {
-  outline: 2px solid var(--pos-color, var(--vermilion));
+  outline: 2px solid var(--pos-color, var(--accent));
   outline-offset: 2px;
   background: var(--pos-soft);
 }

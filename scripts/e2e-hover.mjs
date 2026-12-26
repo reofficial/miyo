@@ -30,8 +30,8 @@ try {
   await page.waitForSelector('.welcome', { timeout: 30000 });
   await page.waitForTimeout(500);
   await page.evaluate(async () => {
-    await window.yomu.setApiKey('sk-mock-key');
-    await window.yomu.updateSettings({ baseUrl: 'http://127.0.0.1:8787', model: 'deepseek-chat' });
+    await window.miyo.setApiKey('sk-mock-key');
+    await window.miyo.updateSettings({ baseUrl: 'http://127.0.0.1:8787', model: 'deepseek-chat' });
   });
   await page.waitForSelector('.status-chip.is-on', { timeout: 5000 });
   await page.getByRole('button', { name: /Try a sample passage/i }).click();
@@ -110,7 +110,7 @@ try {
   }
   await page.getByRole('button', { name: 'Relaxed (700 ms)' }).click();
   await page.waitForTimeout(250);
-  const storedPrefs = await page.evaluate(() => JSON.parse(localStorage.getItem('yomu.prefs.v1') || '{}'));
+  const storedPrefs = await page.evaluate(() => JSON.parse(localStorage.getItem('miyo.prefs.v1') || '{}'));
   console.log('Stored prefs after choosing Relaxed:', storedPrefs);
   if (storedPrefs.hoverDelayMs !== 700) throw new Error('Hover delay setting did not persist');
   await page.screenshot({ path: path.join(outDir, '97-hover-delay-setting.png') });

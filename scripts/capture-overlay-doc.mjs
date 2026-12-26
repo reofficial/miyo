@@ -50,7 +50,7 @@ try {
     .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#c3472e 0%,#e3a05a 34%,rgba(255,255,255,.1) 34%,rgba(255,255,255,.05) 100%);}
   </style></head><body>
     <div class="halo"></div><div class="ring r1"></div><div class="ring r2"></div>
-    <div class="topbar"><i></i> VISUAL NOVEL DEMO · YOMU OVERLAY</div>
+    <div class="topbar"><i></i> VISUAL NOVEL DEMO · MIYO OVERLAY</div>
     <div class="chapter">第一話　放課後の待ち合わせ</div>
     <div id="panel" class="panel">
       <div class="speaker">MIKA · CAFÉ, AFTER SCHOOL</div>

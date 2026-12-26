@@ -13,6 +13,7 @@ import type { OcrStatus, PublicSettings } from '@shared/types';
 import type { LastSessionData } from '../hooks/useReadingSession';
 import type { SettingsTab } from '../types';
 import { compactHotkey, spokenHotkey } from '../lib/hotkey';
+import { CloverMark } from '../../shared/CloverMark';
 
 interface WelcomeViewProps {
   settings: PublicSettings;
@@ -99,7 +100,7 @@ export function WelcomeView({
       <section className="welcome-copy">
         <div className="overline welcome-overline">
           <span className="overline-rule" />
-          読む — read what you find
+          見読 — see it, read it
         </div>
 
         <h1 className="welcome-title">
@@ -109,7 +110,7 @@ export function WelcomeView({
         </h1>
 
         <p className="welcome-lead">
-          Point Yomu at any Japanese on your screen — a game line, a manga panel, a post, a menu. Hover
+          Point Miyo at any Japanese on your screen — a game line, a manga panel, a post, a menu. Hover
           words for meanings, and click a sentence to have Sensei unpack the grammar, slang and nuance.
         </p>
 
@@ -151,7 +152,7 @@ export function WelcomeView({
             <span>
               {hotkey
                 ? 'Drag over a word, sentence, or whole paragraph.'
-                : 'Use the Capture button, or free Alt+J and restart Yomu.'}
+                : 'Use the Capture button, or free Alt+J and restart Miyo.'}
             </span>
           </div>
           {hotkey && (
@@ -172,7 +173,7 @@ export function WelcomeView({
           <div className="welcome-note is-warn">
             <AlertTriangle size={13} />
             <span>
-              Alt+J is already taken by another app. Yomu is using{' '}
+              Alt+J is already taken by another app. Miyo is using{' '}
               <strong>{spokenHotkey(hotkey)}</strong> instead.
             </span>
           </div>
@@ -227,10 +228,11 @@ export function WelcomeView({
 
       <aside className="welcome-visual" aria-hidden="true">
         <div className="visual-sun" />
-        <span className="visual-glyph">読</span>
+        <CloverMark className="visual-clover" />
+        <span className="visual-glyph">見読</span>
         <svg className="visual-waves" viewBox="0 0 480 220" preserveAspectRatio="xMidYMax slice">
           <defs>
-            <pattern id="yomu-seigaiha" width="52" height="26" patternUnits="userSpaceOnUse">
+            <pattern id="miyo-seigaiha" width="52" height="26" patternUnits="userSpaceOnUse">
               <g fill="none" stroke="currentColor" strokeWidth="1">
                 <circle cx="26" cy="26" r="25" />
                 <circle cx="26" cy="26" r="18" />
@@ -244,7 +246,7 @@ export function WelcomeView({
               </g>
             </pattern>
           </defs>
-          <rect width="480" height="220" fill="url(#yomu-seigaiha)" />
+          <rect width="480" height="220" fill="url(#miyo-seigaiha)" />
         </svg>
 
         <div className="demo-page">

@@ -16,7 +16,7 @@ await server.listen();
 const address = server.httpServer?.address();
 const port = typeof address === 'object' && address ? address.port : 5173;
 const devUrl = `http://localhost:${port}`;
-console.log(`\nYomu renderer dev server: ${devUrl}`);
+console.log(`\nMiyo renderer dev server: ${devUrl}`);
 
 // Build the Electron main + preload bundles once. Restart this script after
 // changing files under electron/ (renderer changes hot-reload instantly).
@@ -25,7 +25,7 @@ execFileSync(process.execPath, [path.join(root, 'scripts', 'build-electron.mjs')
   stdio: 'inherit',
 });
 
-const env = { ...process.env, YOMU_DEV_URL: devUrl };
+const env = { ...process.env, MIYO_DEV_URL: devUrl };
 delete env.ELECTRON_RUN_AS_NODE;
 
 const child = spawn(electronPath, ['.'], { cwd: root, env, stdio: 'inherit' });

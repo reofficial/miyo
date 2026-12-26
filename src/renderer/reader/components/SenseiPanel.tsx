@@ -44,7 +44,7 @@ interface SenseiPanelProps {
 
 function copyWithToast(text: string, label: string, notify: SenseiPanelProps['notify']) {
   if (!text.trim()) return;
-  void window.yomu.copyText(text);
+  void window.miyo.copyText(text);
   notify(label, 'info');
 }
 

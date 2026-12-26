@@ -20,12 +20,13 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  SunMoon,
   Timer,
   Type,
   X,
 } from 'lucide-react';
 import type { OcrStatus, PublicSettings, SettingsPatch } from '@shared/types';
-import { HOVER_DELAY_PRESETS, type ReaderPrefs, type TextSize } from '../lib/storage';
+import { HOVER_DELAY_PRESETS, THEME_PRESETS, type ReaderPrefs, type TextSize } from '../lib/storage';
 import type { SettingsTab } from '../types';
 import { cleanError } from '../lib/errors';
 import { compactHotkey, spokenHotkey } from '../lib/hotkey';
@@ -93,7 +94,7 @@ function Switch({
 }
 
 function openExternal(url: string): void {
-  void window.yomu.openExternal(url);
+  void window.miyo.openExternal(url);
 }
 
 export function SettingsModal({
@@ -117,6 +118,7 @@ export function SettingsModal({
   const [testState, setTestState] = useState<TestState>({ status: 'idle' });
   const [notice, setNotice] = useState('');
   const [formError, setFormError] = useState('');
+  const activeTheme = THEME_PRESETS.find((preset) => preset.id === prefs.theme) ?? THEME_PRESETS[0];
 
   useEffect(() => {
     setTab(initialTab ?? 'sensei');
@@ -141,13 +143,13 @@ export function SettingsModal({
   const persistConnection = async (): Promise<PublicSettings> => {
     let next = settings;
     if (keyInput.trim()) {
-      next = await window.yomu.setApiKey(keyInput.trim());
+      next = await window.miyo.setApiKey(keyInput.trim());
     }
     const patch: SettingsPatch = {};
     if (baseUrl.trim() !== next.baseUrl) patch.baseUrl = baseUrl.trim();
     if (model.trim() !== next.model) patch.model = model.trim();
     if (Object.keys(patch).length) {
-      next = await window.yomu.updateSettings(patch);
+      next = await window.miyo.updateSettings(patch);
     }
     onSettingsChanged(next);
     setBaseUrl(next.baseUrl);
@@ -181,7 +183,7 @@ export function SettingsModal({
     try {
       await persistConnection();
       setTestState({ status: 'testing', message: 'Talking to DeepSeek…' });
-      const result = await window.yomu.testDeepSeek();
+      const result = await window.miyo.testDeepSeek();
       if (result.ok) {
         setTestState({
           status: 'ok',
@@ -204,7 +206,7 @@ export function SettingsModal({
     setNotice('');
     setTestState({ status: 'idle' });
     try {
-      const next = await window.yomu.clearApiKey();
+      const next = await window.miyo.clearApiKey();
       onSettingsChanged(next);
       setKeyInput('');
       setNotice(next.hasApiKey ? 'Stored key removed — using the environment key.' : 'Stored key removed.');
@@ -218,7 +220,7 @@ export function SettingsModal({
   const applyPatch = async (patch: SettingsPatch) => {
     setFormError('');
     try {
-      const next = await window.yomu.updateSettings(patch);
+      const next = await window.miyo.updateSettings(patch);
       onSettingsChanged(next);
     } catch (error) {
       setFormError(cleanError(error, 'Could not update that setting.'));
@@ -243,7 +245,7 @@ export function SettingsModal({
   ) : null;
 
   return (
-    <Modal onClose={onClose} width="xl" className="settings-modal" ariaLabel="Yomu settings">
+    <Modal onClose={onClose} width="xl" className="settings-modal" ariaLabel="Miyo settings">
       <div className="modal-head">
         <div className="modal-head-copy">
           <div className="modal-head-icon">
@@ -455,7 +457,7 @@ export function SettingsModal({
                         spellCheck={false}
                       />
                       <div className="field-hint">
-                        Default is https://api.deepseek.com. Yomu appends /chat/completions.
+                        Default is https://api.deepseek.com. Miyo appends /chat/completions.
                       </div>
                     </div>
                     <div className="advanced-field">
@@ -495,6 +497,41 @@ export function SettingsModal({
               <div className="settings-tab-head">
                 <h3>Reading</h3>
                 <p>Make the reading pane feel right for your eyes.</p>
+              </div>
+
+              <div className="theme-block">
+                <div className="setting-copy">
+                  <div className="setting-title-row">
+                    <SunMoon size={14} />
+                    <span className="setting-title">Theme</span>
+                  </div>
+                  <div className="setting-desc">
+                    {activeTheme.description} Changes apply instantly and are remembered on this PC.
+                  </div>
+                </div>
+                <div className="theme-picker" role="group" aria-label="Colour theme">
+                  {THEME_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className={`theme-option ${prefs.theme === preset.id ? 'is-active' : ''}`}
+                      onClick={() => onPrefsChange({ theme: preset.id })}
+                      aria-pressed={prefs.theme === preset.id}
+                      aria-label={`${preset.label} theme — ${preset.tone}`}
+                      title={preset.description}
+                    >
+                      <span className="theme-preview" data-theme-preview={preset.id} aria-hidden="true">
+                        <span className="theme-preview-bar" />
+                        <span className="theme-preview-bar is-short" />
+                        <span className="theme-preview-dot" />
+                      </span>
+                      <span className="theme-option-meta">
+                        <span className="theme-option-name">{preset.label}</span>
+                        <span className="theme-option-tone">{preset.tone}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className="setting-row">
@@ -576,7 +613,7 @@ export function SettingsModal({
                 <div className="setting-copy">
                   <div className="setting-title-row">
                     <Pin size={14} />
-                    <span className="setting-title">Always keep Yomu on top</span>
+                    <span className="setting-title">Always keep Miyo on top</span>
                   </div>
                   <div className="setting-desc">
                     Keep the reader floating above your game or browser so it stays within reach. You can also
@@ -586,7 +623,7 @@ export function SettingsModal({
                 <Switch
                   checked={settings.alwaysOnTop}
                   onChange={(next) => void applyPatch({ alwaysOnTop: next })}
-                  label="Always keep Yomu on top"
+                  label="Always keep Miyo on top"
                 />
               </div>
 
@@ -607,7 +644,7 @@ export function SettingsModal({
             <div className="settings-tab">
               <div className="settings-tab-head">
                 <h3>Capture &amp; OCR</h3>
-                <p>Yomu reads text straight off your screen using the OCR engine built into Windows.</p>
+                <p>Miyo reads text straight off your screen using the OCR engine built into Windows.</p>
               </div>
 
               <div className="capture-card">
@@ -641,8 +678,8 @@ export function SettingsModal({
                 <div className="callout is-warn settings-callout">
                   <AlertTriangle size={15} />
                   <span>
-                    Alt+J is being used by another app, so Yomu registered <strong>{hotkeyLabel}</strong>{' '}
-                    instead. Close or reconfigure the app holding Alt+J, then restart Yomu to get it back.
+                    Alt+J is being used by another app, so Miyo registered <strong>{hotkeyLabel}</strong>{' '}
+                    instead. Close or reconfigure the app holding Alt+J, then restart Miyo to get it back.
                   </span>
                 </div>
               )}
@@ -650,8 +687,8 @@ export function SettingsModal({
                 <div className="callout is-error settings-callout">
                   <AlertTriangle size={15} />
                   <span>
-                    Yomu could not register any global shortcut. Another app may be holding Alt+J, Ctrl+Alt+J
-                    and Ctrl+Shift+J. Use the Capture button, or close the conflicting app and restart Yomu.
+                    Miyo could not register any global shortcut. Another app may be holding Alt+J, Ctrl+Alt+J
+                    and Ctrl+Shift+J. Use the Capture button, or close the conflicting app and restart Miyo.
                   </span>
                 </div>
               )}
@@ -673,7 +710,7 @@ export function SettingsModal({
                       {japaneseOcr
                         ? 'Windows OCR can recognise Japanese on this PC. Text stays local and is read in well under a second.'
                         : ocrStatus.error ||
-                          'The Japanese OCR language feature is not installed. Add 日本語 in Windows language settings, then restart Yomu.'}
+                          'The Japanese OCR language feature is not installed. Add 日本語 in Windows language settings, then restart Miyo.'}
                     </p>
                   </div>
                 </div>
@@ -693,7 +730,7 @@ export function SettingsModal({
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm ocr-fix-btn"
-                    onClick={() => void window.yomu.openLanguageSettings()}
+                    onClick={() => void window.miyo.openLanguageSettings()}
                   >
                     <ExternalLink size={13} />
                     Open Windows language settings
@@ -715,18 +752,18 @@ export function SettingsModal({
                   <div className="setting-copy">
                     <div className="setting-title-row">
                       <Rocket size={14} />
-                      <span className="setting-title">Launch Yomu when Windows starts</span>
+                      <span className="setting-title">Launch Miyo when Windows starts</span>
                     </div>
                     <div className="setting-desc">
                       {isPackaged
-                        ? 'Yomu waits quietly in the tray so Alt+J is ready whenever you need it.'
+                        ? 'Miyo waits quietly in the tray so Alt+J is ready whenever you need it.'
                         : 'Available in the installed app. During development, Windows login items are left untouched.'}
                     </div>
                   </div>
                   <Switch
                     checked={settings.launchAtLogin}
                     onChange={(next) => void applyPatch({ launchAtLogin: next })}
-                    label="Launch Yomu when Windows starts"
+                    label="Launch Miyo when Windows starts"
                     disabled={!isPackaged}
                   />
                 </div>
@@ -737,7 +774,7 @@ export function SettingsModal({
                       <span className="setting-title">Start in the system tray</span>
                     </div>
                     <div className="setting-desc">
-                      Open Yomu without popping the window up. The tray icon and your global shortcut still work.
+                      Open Miyo without popping the window up. The tray icon and your global shortcut still work.
                     </div>
                   </div>
                   <Switch
@@ -756,16 +793,22 @@ export function SettingsModal({
                 <Seal size="xl" />
                 <div>
                   <div className="about-name-row">
-                    <h3>Yomu</h3>
+                    <h3>Miyo</h3>
                     <span className="about-version">v{version}</span>
                   </div>
-                  <p className="about-tagline">Read what you find. Understand what you read.</p>
+                  <p className="about-tagline">見読 — see it. read it.</p>
                 </div>
               </div>
               <p className="about-desc">
-                Yomu started as a better Alt+J for Japanese on your screen. Select a word, a sentence, or a whole
-                paragraph — hover words for meanings, then click a sentence to let Sensei unpack the grammar,
-                slang and nuance.
+                Miyo is a floating Japanese reading companion for anything on your screen. Select a word, a
+                sentence, or a whole paragraph — hover words for meanings, then click a sentence to let Sensei
+                unpack the grammar, slang and nuance. The name is a small{' '}
+                <span className="jp-nowrap">見る</span> (see) + <span className="jp-nowrap">読む</span> (read)
+                wordplay.
+              </p>
+              <p className="about-credit-note">
+                Name and clover-halo mark are an original homage to Miyo from Blue Archive. Not affiliated with
+                NEXON Games; no official artwork is used.
               </p>
 
               <div className="about-section">
@@ -842,11 +885,11 @@ export function SettingsModal({
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm about-quit"
-                  onClick={() => void window.yomu.quitApp()}
-                  title="Quit Yomu completely. The global shortcut stops until you reopen it."
+                  onClick={() => void window.miyo.quitApp()}
+                  title="Quit Miyo completely. The global shortcut stops until you reopen it."
                 >
                   <Power size={13} />
-                  Quit Yomu
+                  Quit Miyo
                 </button>
               </div>
             </div>

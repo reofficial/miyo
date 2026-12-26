@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CloverMark } from '../shared/CloverMark';
 
 interface Point {
   x: number;
@@ -49,7 +50,7 @@ export function OverlayApp() {
 
   useEffect(() => {
     let cancelled = false;
-    void window.yomuOverlay
+    void window.miyoOverlay
       .getDisplayInfo()
       .then((info) => {
         if (!cancelled) setIsCursorDisplay(info.isCursorDisplay);
@@ -64,7 +65,7 @@ export function OverlayApp() {
     if (doneRef.current) return;
     doneRef.current = true;
     dragRef.current = false;
-    window.yomuOverlay.cancel();
+    window.miyoOverlay.cancel();
   }, []);
 
   useEffect(() => {
@@ -145,7 +146,7 @@ export function OverlayApp() {
     doneRef.current = true;
     setCompleting(true);
     window.setTimeout(() => {
-      window.yomuOverlay.complete({
+      window.miyoOverlay.complete({
         x: Math.round(rect.x),
         y: Math.round(rect.y),
         width: Math.round(rect.width),
@@ -233,11 +234,11 @@ export function OverlayApp() {
       {showHint && !completing && (
         <div className={`hint ${active ? 'hint-active' : ''}`}>
           <span className="hint-seal" aria-hidden="true">
-            読
+            <CloverMark className="hint-seal-mark" />
           </span>
           <span className="hint-copy">
             <strong>{active ? 'Release to read' : 'Select Japanese text'}</strong>
-            <span>{active ? 'Yomu is framing your selection' : 'Drag over a word, sentence, or paragraph'}</span>
+            <span>{active ? 'Miyo is framing your selection' : 'Drag over a word, sentence, or paragraph'}</span>
           </span>
           <span className="hint-rule" />
           <span className="hint-key">

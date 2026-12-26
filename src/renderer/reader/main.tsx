@@ -13,7 +13,13 @@ import './reader.css';
 import './sensei.css';
 import './hovercard.css';
 import './modals.css';
+import './themes.css';
 import App from './App';
+import { applyTheme, loadPrefs } from './lib/storage';
+
+// Apply the saved theme before the first paint so a dark-theme user never
+// gets a flash of the default cream palette.
+applyTheme(loadPrefs().theme);
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

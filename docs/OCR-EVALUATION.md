@@ -1,6 +1,6 @@
 # OCR evaluation — real game and manga images
 
-This note records how Yomu's OCR pipeline was checked against Japanese text that
+This note records how Miyo's OCR pipeline was checked against Japanese text that
 was **not** designed for OCR: in-game dialogue screenshots and vertical manga.
 Evaluation was run on 2026-12-26 on Windows 11 with the Japanese OCR language
 feature, 1920×1080 primary display at 100% scale, using the built app.
@@ -24,7 +24,7 @@ The images are small (436×220) and have white Japanese text over a dark gradien
 overlay on a colorful scene. Both full screenshots and tighter crops around the
 dialogue box were tried.
 
-| # | Expected dialogue | What Yomu read | Notes |
+| # | Expected dialogue | What Miyo read | Notes |
 | --- | --- | --- | --- |
 | 1 | …そんなポーションで大丈夫？ | ・・・そんなポーションで大丈夫？ | Correct words; ellipsis becomes ・・ |
 | 2 | 問題ありません！たぶん… | 問題ありません！たぶん・・ | Correct; trailing ellipsis shortened |
@@ -70,7 +70,7 @@ Result (Windows OCR lines are tall columns with words ordered top-to-bottom):
 - Right-to-left column order is correct for all four blocks.
 - The three speech-bubble lines are correct, including マジ and 待ち合わせ.
 - Windows OCR split the caption into two overlapping lines (and read 後 as
-  彳/麦 in the process). Yomu merges overlapping same-column lines, eliminating
+  彳/麦 in the process). Miyo merges overlapping same-column lines, eliminating
   the duplicated glyph and the scrambled order; the caption still ends up with
   one wrong kanji. This is an OCR-engine limitation, not an ordering bug.
 
@@ -97,7 +97,7 @@ via Wikimedia Commons. Unmodified.*
   workflow for manga.
 - **Top-right speech bubble selected** (a six-column bubble):
   - Expected: あーあ せっかくここから「みんな知ってるけど名前は知らない物」の話がふくらむとこだったのにさあ
-  - Yomu read: あーあせつかくここから第、.,.『みんな知ってるけど名前は知らない物」のノ言がふくらむとこだったのにさあ
+  - Miyo read: あーあせつかくここから第、.,.『みんな知ってるけど名前は知らない物」のノ言がふくらむとこだったのにさあ
   - The columns were assembled right-to-left in the right order. Errors were
     small-kana (`っ` → `つ`), `話` → `ノ言`, and stray noise from the bubble
     edge/art. The gist remained readable.
@@ -107,7 +107,7 @@ via Wikimedia Commons. Unmodified.*
   furigana) performed poorly and slowly; that is beyond what Windows OCR can
   reliably read.
 
-**Takeaway:** Yomu detects tall vertical columns, reads them top-to-bottom,
+**Takeaway:** Miyo detects tall vertical columns, reads them top-to-bottom,
 groups wrapped columns, orders blocks right-to-left and separates caption-like
 gaps. For manga, **select one speech bubble at a time**. Stylised lettering,
 small kana and very small print can still be misread; **Edit text** shows the
@@ -128,6 +128,6 @@ Two open-source engines were tested as potential additions for manga:
   large model and a second OCR stack for a modest gain over the current
   Windows OCR pipeline. Deferred rather than shipped in 1.0.
 
-If you have a game or manga page that Yomu struggles with, the most useful
+If you have a game or manga page that Miyo struggles with, the most useful
 workaround today is a tight selection + **Edit text**. The test scripts make it
 easy to add new fixtures when tuning the pipeline.

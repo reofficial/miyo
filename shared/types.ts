@@ -270,6 +270,7 @@ export interface ReaderBridge {
   copyText(text: string): Promise<void>;
   showReader(): Promise<void>;
   hideReader(): Promise<void>;
+  minimizeReader(): Promise<void>;
   quitApp(): Promise<void>;
   openLanguageSettings(): Promise<void>;
   onCaptureProcessing(callback: (payload: { info: CaptureInfo; imageDataUrl?: string }) => void): () => void;
@@ -288,7 +289,7 @@ export interface OverlayBridge {
 
 declare global {
   interface Window {
-    yomu: ReaderBridge;
-    yomuOverlay: OverlayBridge;
+    miyo: ReaderBridge;
+    miyoOverlay: OverlayBridge;
   }
 }

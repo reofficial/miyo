@@ -30,7 +30,7 @@ export function LoadingView({ info, imageDataUrl }: LoadingViewProps) {
             </div>
           ) : (
             <div className="scan-placeholder">
-              <span className="scan-placeholder-jp">読</span>
+              <span className="scan-placeholder-jp">見読</span>
               <span className="scan-placeholder-en">Capturing your selection</span>
             </div>
           )}
@@ -47,7 +47,7 @@ export function LoadingView({ info, imageDataUrl }: LoadingViewProps) {
         <div className="overline loading-overline">One moment</div>
         <h2 className="loading-title">Reading your selection</h2>
         <p className="loading-lead">
-          Yomu is finding the characters, working out where the words begin and end, and getting your
+          Miyo is finding the characters, working out where the words begin and end, and getting your
           passage ready to explore.
         </p>
 

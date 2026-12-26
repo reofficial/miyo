@@ -37,7 +37,8 @@ export interface LoadResult {
   cancelled?: boolean;
 }
 
-const LAST_KEY = 'yomu.lastSession.v1';
+const LAST_KEY = 'miyo.lastSession.v1';
+const LEGACY_LAST_KEY = 'yomu.lastSession.v1';
 
 function stripCaptureImage(info: CaptureInfo | undefined): CaptureInfo | undefined {
   if (!info) return undefined;
@@ -70,7 +71,17 @@ function sanitizeSavedDetails(raw: unknown, sentenceCount: number): Record<numbe
 
 function readLastSession(): LastSessionData | null {
   try {
-    const raw = localStorage.getItem(LAST_KEY);
+    let raw = localStorage.getItem(LAST_KEY);
+    if (!raw) {
+      raw = localStorage.getItem(LEGACY_LAST_KEY);
+      if (raw) {
+        try {
+          localStorage.setItem(LAST_KEY, raw);
+        } catch {
+          /* storage is best effort */
+        }
+      }
+    }
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<LastSessionData>;
     if (!parsed || parsed.v !== 1 || typeof parsed.text !== 'string' || !parsed.text.trim()) return null;
@@ -135,7 +146,7 @@ export function useReadingSession(settings: PublicSettings | null) {
     setOverviewState('loading');
     setOverviewError('');
     try {
-      const response = await window.yomu.deepseekOverview({
+      const response = await window.miyo.deepseekOverview({
         text: sess.tokenized.text,
         sentences: sess.tokenized.sentences.map((s) => s.text),
       });
@@ -175,7 +186,7 @@ export function useReadingSession(settings: PublicSettings | null) {
       return copy;
     });
     try {
-      const response = await window.yomu.deepseekSentence({
+      const response = await window.miyo.deepseekSentence({
         passage: sess.tokenized.text,
         sentenceIndex: index,
         sentence: sentence.text,
@@ -229,9 +240,9 @@ export function useReadingSession(settings: PublicSettings | null) {
       const loadId = ++loadCounterRef.current;
       let tokenized: TokenizedText;
       try {
-        tokenized = await window.yomu.tokenize(text.slice(0, 60000));
+        tokenized = await window.miyo.tokenize(text.slice(0, 60000));
       } catch {
-        return { ok: false, error: 'Yomu could not prepare that text. Please try again.' };
+        return { ok: false, error: 'Miyo could not prepare that text. Please try again.' };
       }
       if (loadCounterRef.current !== loadId) return { ok: false, cancelled: true };
       if (!tokenized.sentences.length || tokenized.tokenCount === 0) {
@@ -275,7 +286,7 @@ export function useReadingSession(settings: PublicSettings | null) {
       setSelectedSentence(savedSelected);
 
       const prefetch = collectPrefetchTerms(tokenized);
-      if (prefetch.length) window.yomu.prefetchJisho(prefetch);
+      if (prefetch.length) window.miyo.prefetchJisho(prefetch);
 
       if (!savedOverview && configured) void fetchOverview(sess);
       if (savedSelected !== null && configured && !savedDetails[savedSelected]) {

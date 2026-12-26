@@ -348,7 +348,7 @@ export function ReaderView({
   const hasPinned = !!hover?.pinned;
 
   const handleCopyPassage = () => {
-    void window.yomu.copyText(session.tokenized.text);
+    void window.miyo.copyText(session.tokenized.text);
     notify('Passage copied', 'info');
   };
 

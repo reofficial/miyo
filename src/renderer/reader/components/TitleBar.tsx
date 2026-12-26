@@ -1,4 +1,4 @@
-import { BookMarked, ScanText, Settings2, X } from 'lucide-react';
+import { BookMarked, Minus, ScanText, Settings2, X } from 'lucide-react';
 import { compactHotkey, spokenHotkey } from '../lib/hotkey';
 import { Seal } from './Seal';
 
@@ -10,6 +10,7 @@ interface TitleBarProps {
   onLibrary: () => void;
   onSettings: () => void;
   onCapture: () => void;
+  onMinimize: () => void;
   onHide: () => void;
 }
 
@@ -21,6 +22,7 @@ export function TitleBar({
   onLibrary,
   onSettings,
   onCapture,
+  onMinimize,
   onHide,
 }: TitleBarProps) {
   const compact = compactHotkey(hotkey);
@@ -28,7 +30,7 @@ export function TitleBar({
   const captureTip = !hotkey
     ? 'Capture Japanese text (global shortcut unavailable)'
     : hotkeyFallback
-      ? `Capture Japanese text — Alt+J was taken, so Yomu is using ${spoken}`
+      ? `Capture Japanese text — Alt+J was taken, so Miyo is using ${spoken}`
       : `Capture Japanese text (${spoken})`;
   const hideTip = hotkey ? `Hide to tray — ${spoken} keeps working` : 'Hide to tray';
 
@@ -36,8 +38,8 @@ export function TitleBar({
     <header className="titlebar">
       <div className="brand">
         <Seal size="md" />
-        <span className="brand-name">Yomu</span>
-        <span className="brand-sub">Japanese reader</span>
+        <span className="brand-name">Miyo</span>
+        <span className="brand-sub">見読 · Japanese reader</span>
       </div>
 
       <div className="titlebar-tools">
@@ -79,9 +81,19 @@ export function TitleBar({
         <span className="tb-sep" />
         <button
           type="button"
+          className="tb-btn tb-minimize"
+          onClick={onMinimize}
+          aria-label="Minimize Miyo"
+          data-tip="Minimize"
+          data-tip-align="right"
+        >
+          <Minus size={17} strokeWidth={2.2} />
+        </button>
+        <button
+          type="button"
           className="tb-btn tb-close"
           onClick={onHide}
-          aria-label="Hide Yomu to the tray"
+          aria-label="Hide Miyo to the tray"
           data-tip={hideTip}
           data-tip-align="right"
         >

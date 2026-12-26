@@ -22,7 +22,7 @@ function dictionaryPath(): string {
   for (const candidate of candidates) {
     if (fs.existsSync(path.join(candidate, 'base.dat.gz'))) return candidate;
   }
-  throw new Error('Kuromoji dictionary files are missing. Try reinstalling Yomu.');
+  throw new Error('Kuromoji dictionary files are missing. Try reinstalling Miyo.');
 }
 
 export function initTokenizer(): Promise<KuroTokenizer> {

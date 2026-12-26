@@ -1,8 +1,18 @@
 # Third-party notices & credits
 
-Yomu's own source code is released under the MIT License (see [LICENSE](LICENSE)).
-Yomu bundles, links to, or talks to the following third-party projects and
+Miyo's own source code is released under the MIT License (see [LICENSE](LICENSE)).
+Miyo bundles, links to, or talks to the following third-party projects and
 services. They remain under their own licenses.
+
+## Name & icon
+
+Miyo's name and clover-halo emblem are an original homage to **Miyo**
+(Sakurai Miyo) from *Blue Archive*. The forest-green/cream palette and
+four-leaf-clover halo are inspired by her design; the app icon, clover mark,
+welcome art and UI are original work created for this project. No official
+game artwork, logos or other *Blue Archive* assets are included or
+redistributed. *Blue Archive* and its characters are © NEXON Games / Yostar;
+Miyo is not affiliated with or endorsed by them.
 
 ## Fonts — SIL Open Font License 1.1
 
@@ -39,22 +49,22 @@ shipped with each font package are in `licenses/inter-LICENSE.txt` and
 
 - **Jisho.org** — hover-card dictionary definitions come from the public
   Jisho.org word search endpoint (`https://jisho.org/api/v1/search/words`).
-  Jisho is not affiliated with Yomu. Lookups are cached locally, and each word
+  Jisho is not affiliated with Miyo. Lookups are cached locally, and each word
   card credits "Jisho · JMdict".
 - **JMdict** — © Electronic Dictionary Research and Development Group (EDRDG),
   licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
   See [edrdg.org/edrdg/licence.html](https://www.edrdg.org/edrdg/licence.html).
-  Jisho.org is built on JMdict and Kanjidic2; Yomu only displays the subset of
+  Jisho.org is built on JMdict and Kanjidic2; Miyo only displays the subset of
   fields returned by the public API.
 
 ## Optional services
 
-- **Windows OCR** (`Windows.Media.Ocr`) — a built-in Windows feature. Yomu calls
+- **Windows OCR** (`Windows.Media.Ocr`) — a built-in Windows feature. Miyo calls
   it locally through a PowerShell helper; no third-party OCR engine is bundled.
 - **DeepSeek** — optional AI explanations are requested from the user's own
   DeepSeek account through an OpenAI-compatible endpoint. DeepSeek's terms and
   privacy policy apply to those requests. No DeepSeek model or API key is
-  bundled with Yomu.
+  bundled with Miyo.
 
 ## Evaluation assets
 
@@ -65,7 +75,7 @@ shipped with each font package are in `licenses/inter-LICENSE.txt` and
   [`scripts/e2e-manga.mjs`](scripts/e2e-manga.mjs). Source:
   [File:Wikipe-tan manga page2.jpg](https://commons.wikimedia.org/wiki/File:Wikipe-tan_manga_page2.jpg).
   Full license text: [`licenses/CC-BY-SA-3.0.txt`](licenses/CC-BY-SA-3.0.txt).
-  This image is **not** covered by Yomu's MIT license; its CC BY-SA license
+  This image is **not** covered by Miyo's MIT license; its CC BY-SA license
   applies to the image (and any adaptation of it) independently.
 - Genshin Impact dialogue screenshots from Game8 were used only for local
   evaluation and are not redistributed in this repository.

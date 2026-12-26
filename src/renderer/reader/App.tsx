@@ -8,6 +8,7 @@ import type {
 } from '@shared/types';
 import { useReadingSession } from './hooks/useReadingSession';
 import {
+  applyTheme,
   loadPrefs,
   loadSavedWords,
   persistPrefs,
@@ -70,6 +71,10 @@ export default function App() {
   const [prefs, setPrefs] = useState<ReaderPrefs>(() => loadPrefs());
   const [savedWords, setSavedWords] = useState<SavedWord[]>(() => loadSavedWords());
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  useEffect(() => {
+    applyTheme(prefs.theme);
+  }, [prefs.theme]);
 
   const savedRef = useRef(savedWords);
   useEffect(() => {
@@ -144,7 +149,7 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
-    window.yomu
+    window.miyo
       .getBootstrap()
       .then((info) => {
         if (cancelled) return;
@@ -154,7 +159,7 @@ export default function App() {
       })
       .catch((error) => {
         if (cancelled) return;
-        setBootError(cleanError(error, 'Yomu could not start properly.'));
+        setBootError(cleanError(error, 'Miyo could not start properly.'));
       });
     return () => {
       cancelled = true;
@@ -175,7 +180,7 @@ export default function App() {
           setLoadingState(null);
           setErrorState({
             title: 'That text wouldn’t open',
-            message: result.error || 'Yomu could not prepare that text. Please try again.',
+            message: result.error || 'Miyo could not prepare that text. Please try again.',
             info: payload.info,
             imageDataUrl: payload.info.imageDataUrl,
           });
@@ -193,7 +198,7 @@ export default function App() {
       setLoadingState(null);
       setErrorState({
         title,
-        message: payload.error || 'Yomu could not read that selection. Please try again.',
+        message: payload.error || 'Miyo could not read that selection. Please try again.',
         code,
         info: payload.info,
         imageDataUrl: payload.info?.imageDataUrl,
@@ -204,25 +209,25 @@ export default function App() {
   );
 
   useEffect(() => {
-    const offProcessing = window.yomu.onCaptureProcessing((payload) => {
+    const offProcessing = window.miyo.onCaptureProcessing((payload) => {
       setModal(null);
       setErrorState(null);
       setLoadingState({ info: payload.info, imageDataUrl: payload.imageDataUrl || payload.info.imageDataUrl });
       setStage('loading');
     });
-    const offResult = window.yomu.onCaptureResult((payload) => {
+    const offResult = window.miyo.onCaptureResult((payload) => {
       void handleCaptureResult(payload);
     });
-    const offCancelled = window.yomu.onCaptureCancelled(() => {
+    const offCancelled = window.miyo.onCaptureCancelled(() => {
       /* The previous view stays mounted when a selection is cancelled. */
     });
-    const offSettings = window.yomu.onSettingsChanged((next) => {
+    const offSettings = window.miyo.onSettingsChanged((next) => {
       setSettings(next);
     });
-    const offJisho = window.yomu.onJishoResult((payload) => {
+    const offJisho = window.miyo.onJishoResult((payload) => {
       primeJisho(payload.query, payload.result);
     });
-    const offMenu = window.yomu.onMenuAction((action) => {
+    const offMenu = window.miyo.onMenuAction((action) => {
       if (action === 'open-settings') setModal({ type: 'settings', tab: 'sensei' });
     });
     return () => {
@@ -241,7 +246,7 @@ export default function App() {
 
   const startCapture = useCallback(() => {
     if (stage === 'loading') return;
-    void window.yomu.startCapture();
+    void window.miyo.startCapture();
   }, [stage]);
 
   const handleSample = async () => {
@@ -285,7 +290,7 @@ export default function App() {
         setStage('reader');
         return { ok: true };
       }
-      return { ok: false, error: result.error || 'Yomu could not open that text.' };
+      return { ok: false, error: result.error || 'Miyo could not open that text.' };
     },
     [loadText, modal?.type, session],
   );
@@ -312,7 +317,8 @@ export default function App() {
               onLibrary={() => setModal({ type: 'library' })}
               onSettings={() => setModal({ type: 'settings', tab: 'sensei' })}
               onCapture={startCapture}
-              onHide={() => void window.yomu.hideReader()}
+              onMinimize={() => void window.miyo.minimizeReader()}
+              onHide={() => void window.miyo.hideReader()}
             />
           )}
 
@@ -320,7 +326,7 @@ export default function App() {
             {bootError ? (
               <div className="splash">
                 <Seal size="xl" />
-                <div className="splash-title">Yomu</div>
+                <div className="splash-title">Miyo</div>
                 <div className="splash-error">
                   <span>{bootError}</span>
                   <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
@@ -331,7 +337,7 @@ export default function App() {
             ) : !settings || !ocrStatus ? (
               <div className="splash">
                 <Seal size="xl" />
-                <div className="splash-title">Yomu</div>
+                <div className="splash-title">Miyo</div>
                 <div className="splash-sub">
                   <span className="spinner" />
                   Preparing your reading desk…
@@ -350,7 +356,7 @@ export default function App() {
                 onRetryCapture={startCapture}
                 onManual={() => setModal({ type: 'paste' })}
                 onBack={handleBackToReading}
-                onLanguageSettings={() => void window.yomu.openLanguageSettings()}
+                onLanguageSettings={() => void window.miyo.openLanguageSettings()}
               />
             ) : stage === 'reader' && session ? (
               <ReaderView

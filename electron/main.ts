@@ -47,6 +47,7 @@ let deepseek: DeepSeekService;
 let readerWin: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let iconPath = '';
+let trayIconPath = '';
 let readerRendererReady = false;
 let readerLoadPromise: Promise<void> = Promise.resolve();
 let queuedRendererMessages: Array<{ channel: string; payload: unknown }> = [];
@@ -73,7 +74,7 @@ function rendererFile(name: string): string {
 }
 
 function devServerUrl(): string | null {
-  const url = process.env.YOMU_DEV_URL;
+  const url = process.env.MIYO_DEV_URL;
   return url && /^https?:\/\//.test(url) ? url.replace(/\/+$/, '') : null;
 }
 
@@ -86,6 +87,45 @@ function setupIconPath(): void {
     ? [resourcePath('icon.png'), resourcePath('icon.ico')]
     : [path.join(app.getAppPath(), 'build', 'icon.png'), path.join(app.getAppPath(), 'build', 'icon.ico')];
   iconPath = candidates.find((p) => fs.existsSync(p)) || '';
+  // The tray uses a simpler clover-only mark so it stays legible at 32 px.
+  const trayCandidates = app.isPackaged
+    ? [resourcePath('tray-32.png'), iconPath]
+    : [path.join(app.getAppPath(), 'build', 'tray-32.png'), iconPath];
+  trayIconPath = trayCandidates.find((p) => p && fs.existsSync(p)) || iconPath;
+}
+
+const LEGACY_PROFILE_NAME = 'Yomu';
+
+/**
+ * Carry the old Yomu profile (settings, encrypted key, saved readings, Jisho
+ * cache) into Miyo's profile on first launch after the rename. A custom
+ * --user-data-dir (used by tests and portable diagnostics) is left untouched.
+ */
+function migrateLegacyProfile(): void {
+  try {
+    if (
+      app.commandLine.hasSwitch('user-data-dir') ||
+      process.argv.some((arg) => arg.startsWith('--user-data-dir'))
+    ) {
+      return;
+    }
+    const legacy = path.join(app.getPath('appData'), LEGACY_PROFILE_NAME);
+    const current = app.getPath('userData');
+    if (path.resolve(legacy) === path.resolve(current)) return;
+    if (!fs.existsSync(legacy) || fs.existsSync(path.join(current, 'config.json'))) return;
+    fs.mkdirSync(current, { recursive: true });
+    // Local Storage carries the library, reading prefs and last-session text.
+    for (const item of ['config.json', 'jisho-cache.json', 'Local Storage']) {
+      const src = path.join(legacy, item);
+      const dest = path.join(current, item);
+      if (fs.existsSync(src) && !fs.existsSync(dest)) {
+        fs.cpSync(src, dest, { recursive: true, force: false, errorOnExist: false });
+      }
+    }
+    console.log('[main] Migrated legacy profile data from', legacy, 'to', current);
+  } catch (err) {
+    console.warn('[main] Could not migrate legacy profile data:', err);
+  }
 }
 
 /* ------------------------------- Settings --------------------------------- */
@@ -207,7 +247,7 @@ async function createReaderWindow(): Promise<void> {
     maximizable: false,
     fullscreenable: false,
     skipTaskbar: false,
-    title: 'Yomu',
+    title: 'Miyo',
     icon: iconPath || undefined,
     webPreferences: {
       preload: preloadPath('reader'),
@@ -345,7 +385,7 @@ function hideReaderToTray(): void {
     try {
       tray.displayBalloon({
         iconType: 'info',
-        title: 'Yomu is still running',
+        title: 'Miyo is still running',
         content: `Press ${hotkeyLabel()} anywhere to read Japanese. Right-click the tray icon to quit.`,
       });
     } catch {
@@ -387,7 +427,7 @@ function rebuildTrayMenu(): void {
       },
     },
     {
-      label: 'Show Yomu',
+      label: 'Show Miyo',
       click: () => showReaderWindow(),
     },
     {
@@ -406,7 +446,7 @@ function rebuildTrayMenu(): void {
     },
     { type: 'separator' },
     {
-      label: 'Quit Yomu',
+      label: 'Quit Miyo',
       click: () => {
         appIsQuitting = true;
         app.quit();
@@ -416,17 +456,24 @@ function rebuildTrayMenu(): void {
   tray.setContextMenu(menu);
   tray.setToolTip(
     hotkeyInfo.accelerator
-      ? `Yomu — press ${hotkeyLabel()} to read Japanese`
-      : 'Yomu — click to open the reader',
+      ? `Miyo — press ${hotkeyLabel()} to read Japanese`
+      : 'Miyo — click to open the reader',
   );
 }
 
 function createTray(): void {
   if (tray) return;
   try {
-    let image: NativeImage = iconPath ? nativeImage.createFromPath(iconPath) : nativeImage.createEmpty();
+    let image: NativeImage = trayIconPath
+      ? nativeImage.createFromPath(trayIconPath)
+      : iconPath
+        ? nativeImage.createFromPath(iconPath)
+        : nativeImage.createEmpty();
     if (!image.isEmpty()) {
-      image = image.resize({ width: 32, height: 32, quality: 'best' });
+      const size = image.getSize();
+      if (size.width !== 32 || size.height !== 32) {
+        image = image.resize({ width: 32, height: 32, quality: 'best' });
+      }
     }
     tray = new Tray(image);
     rebuildTrayMenu();
@@ -510,7 +557,7 @@ async function startSelection(): Promise<void> {
       focusable: true,
       alwaysOnTop: true,
       enableLargerThanScreen: false,
-      title: 'Yomu — Select Japanese text',
+      title: 'Miyo — Select Japanese text',
       webPreferences: {
         preload: preloadPath('overlay'),
         contextIsolation: true,
@@ -759,7 +806,7 @@ async function captureScreenRegion(
   }
   const cropped = full.crop({ x: cropX, y: cropY, width: cropW, height: cropH });
   const prepared = prepareImageForOcr(cropped);
-  const debugDir = process.env.YOMU_OCR_DEBUG_DIR;
+  const debugDir = process.env.MIYO_OCR_DEBUG_DIR;
   if (debugDir) {
     try {
       fs.mkdirSync(debugDir, { recursive: true });
@@ -840,7 +887,7 @@ async function beginCapture(display: Display, selection: { x: number; y: number;
   if (sequence !== captureSequence || appIsQuitting) return;
   sendToReader('capture:processing', { info: loadingInfo, imageDataUrl: shot.preview });
 
-  const tempPath = path.join(app.getPath('temp'), `yomu-capture-${crypto.randomUUID()}.png`);
+  const tempPath = path.join(app.getPath('temp'), `miyo-capture-${crypto.randomUUID()}.png`);
   let raw: Awaited<ReturnType<typeof recognizeImageFile>>;
   try {
     fs.writeFileSync(tempPath, shot.prepared.image.toPNG());
@@ -1050,6 +1097,11 @@ function registerIpc(): void {
     hideReaderToTray();
   });
 
+  ipcMain.handle('reader:minimize', async (event) => {
+    if (!isReaderSender(event)) throw new Error('Unauthorized');
+    if (readerWin && !readerWin.isDestroyed()) readerWin.minimize();
+  });
+
   ipcMain.handle('reader:quit', async (event) => {
     if (!isReaderSender(event)) throw new Error('Unauthorized');
     appIsQuitting = true;
@@ -1102,6 +1154,9 @@ function registerIpc(): void {
 
 /* ---------------------------------- Startup ------------------------------- */
 
+// Run before the single-instance lock/profile initialises so the copied
+// Local Storage directory is in place when Chromium opens the profile.
+migrateLegacyProfile();
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
@@ -1112,7 +1167,7 @@ if (!gotLock) {
   });
 
   app.whenReady().then(async () => {
-    app.setAppUserModelId('com.yomu.reader');
+    app.setAppUserModelId('com.miyo.reader');
     setupIconPath();
     config = new ConfigStore();
     jisho = new JishoService();
@@ -1149,6 +1204,6 @@ if (!gotLock) {
   });
 
   app.on('window-all-closed', () => {
-    // Stay alive in the tray; Alt+J (or the tray icon) brings Yomu back.
+    // Stay alive in the tray; Alt+J (or the tray icon) brings Miyo back.
   });
 }

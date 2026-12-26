@@ -180,13 +180,13 @@ export function HoverCard({
   };
 
   const handleCopy = () => {
-    void window.yomu.copyText(effective.word);
+    void window.miyo.copyText(effective.word);
     notify(`Copied 「${effective.word}」`, 'info');
   };
 
   const handleOpenJisho = () => {
     const url = jishoResult?.jishoUrl || (term ? `https://jisho.org/search/${encodeURIComponent(term)}` : '');
-    if (url) void window.yomu.openExternal(url);
+    if (url) void window.miyo.openExternal(url);
   };
 
   const jlpt = jishoResult?.jlpt?.[0];

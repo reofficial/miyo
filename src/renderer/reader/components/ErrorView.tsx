@@ -47,7 +47,7 @@ export function ErrorView({
         {preview ? (
           <div className="error-preview">
             <div className="error-preview-head">
-              <span className="overline">What Yomu saw</span>
+              <span className="overline">What Miyo saw</span>
               {dims && <span className="scan-dims">{dims}</span>}
             </div>
             <div className="error-image-wrap">

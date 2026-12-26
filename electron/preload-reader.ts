@@ -49,6 +49,7 @@ const bridge: ReaderBridge = {
   copyText: (text: string) => ipcRenderer.invoke('clipboard:write', text) as Promise<void>,
   showReader: () => ipcRenderer.invoke('reader:show') as Promise<void>,
   hideReader: () => ipcRenderer.invoke('reader:hide') as Promise<void>,
+  minimizeReader: () => ipcRenderer.invoke('reader:minimize') as Promise<void>,
   quitApp: () => ipcRenderer.invoke('reader:quit') as Promise<void>,
   openLanguageSettings: () => ipcRenderer.invoke('shell:language-settings') as Promise<void>,
   onCaptureProcessing: (callback: (payload: { info: CaptureInfo; imageDataUrl?: string }) => void) =>
@@ -62,4 +63,4 @@ const bridge: ReaderBridge = {
   onMenuAction: (callback: (action: string) => void) => subscribe('menu:action', callback),
 };
 
-contextBridge.exposeInMainWorld('yomu', bridge);
+contextBridge.exposeInMainWorld('miyo', bridge);

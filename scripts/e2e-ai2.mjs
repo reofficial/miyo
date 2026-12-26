@@ -56,7 +56,7 @@ try {
 
   // Swap to a bad key, then open the sample: Sensei should show an auth error.
   await readerPage.evaluate(async () => {
-    await window.yomu.setApiKey('sk-bad');
+    await window.miyo.setApiKey('sk-bad');
   });
   await readerPage.waitForTimeout(200);
   await readerPage.getByRole('button', { name: /Try a sample passage/i }).click();

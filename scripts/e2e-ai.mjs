@@ -35,8 +35,8 @@ try {
 
   // Configure the mock endpoint via the renderer bridge.
   const configured = await readerPage.evaluate(async () => {
-    await window.yomu.setApiKey('sk-mock-key');
-    return window.yomu.updateSettings({ baseUrl: 'http://127.0.0.1:8787', model: 'deepseek-chat' });
+    await window.miyo.setApiKey('sk-mock-key');
+    return window.miyo.updateSettings({ baseUrl: 'http://127.0.0.1:8787', model: 'deepseek-chat' });
   });
   console.log('Configured:', { hasApiKey: configured.hasApiKey, baseUrl: configured.baseUrl, model: configured.model });
   await readerPage.waitForSelector('.status-chip.is-on', { timeout: 5000 });

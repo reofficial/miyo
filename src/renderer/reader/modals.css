@@ -69,11 +69,11 @@
   display: grid;
   place-items: center;
   border-radius: 11px;
-  background: linear-gradient(145deg, #3b2c1e 0%, #201a14 100%);
-  color: #f7d7b1;
+  background: linear-gradient(145deg, var(--chip-grad-1) 0%, var(--chip-grad-2) 100%);
+  color: var(--chip-ink);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-    0 3px 8px rgba(35, 22, 8, 0.2);
+    0 3px 8px rgba(10, 34, 23, 0.22);
 }
 
 .modal-title {
@@ -156,7 +156,7 @@
 }
 
 .settings-nav-item.is-active svg {
-  color: var(--vermilion);
+  color: var(--accent);
 }
 
 .settings-nav-item svg {
@@ -750,6 +750,13 @@
   color: var(--ink-2);
 }
 
+.about-credit-note {
+  margin-top: 8px;
+  font-size: 10.2px;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
 .about-section {
   margin-top: 16px;
 }
@@ -899,7 +906,7 @@
 }
 
 .library-empty .overline {
-  color: var(--vermilion-deep);
+  color: var(--accent-deep);
 }
 
 .library-empty h3 {
@@ -953,8 +960,8 @@
 }
 
 .library-search:focus-within {
-  border-color: rgba(195, 71, 46, 0.5);
-  box-shadow: 0 0 0 3px rgba(195, 71, 46, 0.1);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
 .library-search > svg {
@@ -1168,8 +1175,8 @@
   margin-top: 14px;
   padding: 12px 13px;
   border-radius: 14px;
-  background: linear-gradient(180deg, rgba(195, 71, 46, 0.065), rgba(195, 71, 46, 0.03));
-  border: 1px solid rgba(195, 71, 46, 0.12);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 6.5%, transparent), color-mix(in srgb, var(--accent) 3%, transparent));
+  border: 1px solid color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .library-section-label {
@@ -1180,7 +1187,7 @@
   font-weight: 700;
   letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: var(--vermilion-deep);
+  color: var(--accent-deep);
 }
 
 .library-gloss {
@@ -1250,7 +1257,7 @@
   border-radius: 12px;
   background: rgba(255, 253, 248, 0.78);
   border: 1px solid var(--line);
-  border-left: 3px solid var(--vermilion);
+  border-left: 3px solid var(--accent);
 }
 
 .library-context-quote .jp {

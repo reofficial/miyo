@@ -14,7 +14,7 @@ fs.rmSync(profileDir, { recursive: true, force: true });
 const env = { ...process.env };
 delete env.ELECTRON_RUN_AS_NODE;
 delete env.ELECTRON_ENABLE_LOGGING;
-env.YOMU_OCR_DEBUG_DIR = path.join(root, '.scratch', 'ocr-debug-small');
+env.MIYO_OCR_DEBUG_DIR = path.join(root, '.scratch', 'ocr-debug-small');
 
 const app = await electron.launch({
   executablePath: electronPath,

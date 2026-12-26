@@ -15,13 +15,13 @@
   overflow: hidden;
   background-color: var(--paper);
   background-image:
-    radial-gradient(rgba(105, 80, 45, 0.035) 0.65px, transparent 0.65px),
-    linear-gradient(180deg, rgba(255, 252, 246, 0.6), rgba(244, 238, 226, 0) 34%);
+    radial-gradient(var(--shell-pattern) 0.65px, transparent 0.65px),
+    linear-gradient(180deg, var(--shell-glow), transparent 34%);
   background-size: 5px 5px, 100% 100%;
-  border: 1px solid rgba(58, 41, 19, 0.16);
+  border: 1px solid var(--shell-border);
   box-shadow:
     var(--shadow-shell),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    inset 0 1px 0 var(--shell-inset);
   isolation: isolate;
 }
 
@@ -34,57 +34,53 @@
   flex-direction: column;
 }
 
-/* Brand seal */
+/* Brand seal — Miyo's clover mark on forest green */
 .seal {
   display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
-  background: linear-gradient(145deg, #d5543a 0%, #bf432b 48%, #a63520 100%);
-  color: #fff8eb;
-  font-family: var(--font-jp-serif);
-  font-weight: 700;
-  line-height: 1;
+  background: linear-gradient(145deg, var(--seal-grad-1) 0%, var(--seal-grad-2) 48%, var(--seal-grad-3) 100%);
+  color: var(--seal-ink);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.26),
-    inset 0 -2px 4px rgba(92, 23, 10, 0.24),
-    0 2px 5px rgba(80, 25, 10, 0.25);
+    inset 0 -2px 4px rgba(var(--seal-shadow-rgb), 0.3),
+    0 2px 5px rgba(var(--seal-shadow-rgb), 0.28);
   user-select: none;
+}
+
+.seal-mark {
+  display: block;
+  width: 82%;
+  height: 82%;
+  filter: drop-shadow(0 1px 2px rgba(7, 26, 18, 0.35));
 }
 
 .seal-sm {
   width: 24px;
   height: 24px;
   border-radius: 7px;
-  font-size: 14px;
-  padding-bottom: 1px;
 }
 
 .seal-md {
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  font-size: 18px;
-  padding-bottom: 1px;
 }
 
 .seal-lg {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  font-size: 27px;
-  padding-bottom: 2px;
 }
 
 .seal-xl {
   width: 68px;
   height: 68px;
   border-radius: 18px;
-  font-size: 41px;
-  padding-bottom: 3px;
   box-shadow:
     inset 0 0 0 1.5px rgba(255, 255, 255, 0.28),
-    inset 0 -3px 7px rgba(92, 23, 10, 0.24),
-    0 8px 20px rgba(92, 30, 15, 0.28);
+    inset 0 -3px 7px rgba(var(--seal-shadow-rgb), 0.3),
+    0 8px 20px rgba(var(--seal-shadow-rgb), 0.3);
 }
 
 /* Title bar */
@@ -97,7 +93,7 @@
   align-items: center;
   gap: 12px;
   padding: 0 12px 0 16px;
-  background: linear-gradient(180deg, #fdfaf3 0%, #f8f2e7 100%);
+  background: linear-gradient(180deg, var(--titlebar-from) 0%, var(--titlebar-to) 100%);
   border-bottom: 1px solid var(--line);
   -webkit-app-region: drag;
   app-region: drag;
@@ -164,8 +160,8 @@
 }
 
 .tb-btn.tb-close:hover {
-  background: rgba(195, 71, 46, 0.12);
-  color: var(--vermilion-deep);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent-deep);
 }
 
 .tb-badge {
@@ -178,7 +174,7 @@
   display: grid;
   place-items: center;
   border-radius: 99px;
-  background: var(--vermilion);
+  background: var(--accent);
   color: #fff8ed;
   font-size: 9px;
   font-weight: 700;
@@ -202,14 +198,14 @@
   height: 34px;
   padding: 0 9px 0 11px;
   border-radius: 10px;
-  background: linear-gradient(180deg, #cb5037 0%, #b83f28 100%);
-  color: #fff9f0;
+  background: linear-gradient(180deg, var(--accent-grad-1) 0%, var(--accent-grad-2) 100%);
+  color: var(--accent-ink);
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.005em;
   white-space: nowrap;
   box-shadow:
-    0 3px 8px rgba(140, 40, 20, 0.24),
+    0 3px 8px var(--accent-shadow),
     inset 0 1px 0 rgba(255, 255, 255, 0.18);
   transition: filter 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
 }
@@ -259,7 +255,7 @@
   justify-content: center;
   gap: 16px;
   background:
-    radial-gradient(680px 360px at 50% 32%, rgba(255, 251, 241, 0.92), transparent 70%),
+    radial-gradient(680px 360px at 50% 32%, var(--splash-glow), transparent 70%),
     var(--paper);
 }
 
@@ -273,8 +269,8 @@
     transform: translateY(0);
     box-shadow:
       inset 0 0 0 1.5px rgba(255, 255, 255, 0.28),
-      inset 0 -3px 7px rgba(92, 23, 10, 0.24),
-      0 8px 20px rgba(92, 30, 15, 0.24);
+      inset 0 -3px 7px rgba(var(--seal-shadow-rgb), 0.3),
+      0 8px 20px rgba(var(--seal-shadow-rgb), 0.28);
   }
   50% {
     transform: translateY(-3px);

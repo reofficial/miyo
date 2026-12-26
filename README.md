@@ -1,25 +1,30 @@
 <div align="center">
-  <img src="build/icon.png" alt="Yomu app icon" width="112" />
-  <h1>Yomu</h1>
-  <p><strong>Japanese, in the wild.</strong></p>
-  <p>Press <kbd>Alt</kbd>+<kbd>J</kbd> over any Japanese on your screen, drag a selection, then hover words and click sentences to understand them.</p>
+  <img src="build/icon.png" alt="Miyo app icon" width="112" />
+  <h1>Miyo</h1>
+  <p><strong>見読 — see it. read it.</strong></p>
+  <p>Japanese, in the wild. Press <kbd>Alt</kbd>+<kbd>J</kbd> over any Japanese on your screen, drag a selection, then hover words and click sentences to understand them.</p>
   <p>
-    <a href="https://github.com/reofficial/yomu/releases/latest"><img src="https://img.shields.io/github/v/release/reofficial/yomu?style=flat-square&color=c3472e&label=download" alt="Latest release" /></a>
-    <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-2e4364?style=flat-square" alt="Windows 10 and 11" />
-    <a href="LICENSE"><img src="https://img.shields.io/github/license/reofficial/yomu?style=flat-square&color=55755a" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/UI-Electron%20%2B%20React-c3472e?style=flat-square" alt="Electron and React" />
+    <a href="https://github.com/reofficial/miyo/releases/latest"><img src="https://img.shields.io/github/v/release/reofficial/miyo?style=flat-square&color=2f6b4f&label=download" alt="Latest release" /></a>
+    <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-1c4534?style=flat-square" alt="Windows 10 and 11" />
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/reofficial/miyo?style=flat-square&color=55755a" alt="MIT License" /></a>
+    <img src="https://img.shields.io/badge/UI-Electron%20%2B%20React-31506a?style=flat-square" alt="Electron and React" />
   </p>
 </div>
 
-![Yomu welcome screen](docs/screenshots/welcome.png)
+![Miyo welcome screen](docs/screenshots/welcome.png)
 
-Yomu (読む, “to read”) is a floating Japanese reading companion for anything you can see on your screen — game dialogue, a manga panel, a post, a menu, a PDF. Press `Alt+J`, drag over the Japanese, then hover words for readings and definitions, click sentences for grammar and nuance, and keep the words you want in a vocabulary library.
+Miyo (見読, a small wordplay on 見る “to see” and 読む “to read”) is a floating Japanese reading companion for anything you can see on your screen — game dialogue, a manga panel, a post, a menu, a PDF. Press `Alt+J`, drag over the Japanese, then hover words for readings and definitions, click sentences for grammar and nuance, and keep the words you want in a vocabulary library.
+
+### The name &amp; icon
+
+The name **Miyo** comes from **見読** — 見る (to see) + 読む (to read), read *miyo*. The name and the clover-halo emblem are an original homage to **Miyo** from *Blue Archive*: her forest-green and cream palette and four-leaf-clover halo inspired the icon, seal and new colour scheme. The artwork is original — no official game art is used, and Miyo is not affiliated with or endorsed by NEXON Games or Yostar.
 
 ## Highlights
 
 - **Select anything** — `Alt+J` opens a selection overlay on every monitor. Drag over a word, a line, a sentence, or a whole paragraph. Text is captured and recognised locally with Windows OCR.
 - **Hover words, not just look them up** — a floating card shows the dictionary form, hiragana reading, romaji, part of speech, JLPT level and Jisho/JMdict senses. Particles and endings get built-in grammar notes even before Sensei says a word.
 - **Calm, configurable hover cards** — word cards wait 400 ms by default before opening; choose **Fast (150 ms)**, **Balanced (400 ms)** or **Relaxed (700 ms)** in **Settings → Reading**. Cards never pop open while you are scrolling, and scrolling over a hover card moves the word-by-word list behind it. Clicking any word opens its card immediately.
+- **Four reading themes** — **Clover** (forest green on warm cream, default), **Washi** (vermilion on warm paper), **Indigo** (indigo on cool ivory) and **Sumi** (ink-dark surfaces with cream text for low light). Every theme keeps the same hierarchy, part-of-speech colours and readable contrast, and switches live from **Settings → Reading**.
 - **Click for Sensei** — click any word (or sentence) to pin its card and open a full sentence breakdown: natural translation, literal reading, tone, grammar and nuance notes, and a word-by-word gloss for every token.
 - **Context-aware corrections** — internet slang and game terms are where tokenizers stumble. Sensei can correct a mis-segmented word (for example 推し read as a verb form of 推す) and the hover card, underline colour and Jisho lookup immediately follow the corrected lemma.
 - **Whole-passage understanding** — natural translation, level estimate, tone, gist, a sentence-by-sentence list and “Worth noticing” cards for slang, idioms, keigo and tricky grammar.
@@ -28,13 +33,13 @@ Yomu (読む, “to read”) is a floating Japanese reading companion for anythi
 - **Open dictionary by default** — dictionary meanings come from the public [Jisho API](https://jisho.org/api/v1/search/words), with local prefetching and caching. A DeepSeek key is optional.
 - **Vocabulary library** — save words with their reading, meanings, the sentence you found them in and Sensei’s note. Search, browse and prune your collection.
 - **Local-first and private** — OCR and tokenization run on your PC. Your DeepSeek key is encrypted with Windows DPAPI via Electron’s `safeStorage`; screenshots are temporary files that are deleted after OCR.
-- **Made to live on top of your game** — frameless always-on-top reader, tray icon, optional launch-at-login and start-in-tray, adaptive shortcut fallback, and a proper selection overlay that works across mixed-DPI multi-monitor setups.
+- **Made to live on top of your game** — frameless always-on-top reader with minimize and hide-to-tray window controls, tray icon, optional launch-at-login and start-in-tray, adaptive shortcut fallback, and a proper selection overlay that works across mixed-DPI multi-monitor setups.
 
 ## Screenshots
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/overview.png" alt="Passage overview in the Yomu reader" /></td>
+<td width="50%"><img src="docs/screenshots/overview.png" alt="Passage overview in the Miyo reader" /></td>
 <td width="50%"><img src="docs/screenshots/sentence-breakdown.png" alt="Sentence breakdown with a pinned word card" /></td>
 </tr>
 <tr>
@@ -43,24 +48,36 @@ Yomu (読む, “to read”) is a floating Japanese reading companion for anythi
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/library.png" alt="Vocabulary library" /></td>
-<td width="50%"><img src="docs/screenshots/settings-capture.png" alt="Yomu settings — Capture and OCR" /></td>
+<td width="50%"><img src="docs/screenshots/settings-reading.png" alt="Miyo settings — Reading" /></td>
 </tr>
 <tr>
 <td align="center"><em>Saved words keep their reading, meanings, source sentence and Sensei’s note.</em></td>
+<td align="center"><em>Reading settings: theme, text size, colour coding and word-card delay.</em></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/settings-capture.png" alt="Miyo settings — Capture and OCR" /></td>
+<td width="50%"><img src="docs/screenshots/settings-about.png" alt="Miyo About screen with the 見読 wordplay and clover emblem" /></td>
+</tr>
+<tr>
 <td align="center"><em>Capture and OCR settings, with OCR driven by Windows’ built-in engine.</em></td>
+<td align="center"><em>About Miyo: the 見読 wordplay, original clover-halo emblem and credits.</em></td>
 </tr>
 </table>
 
-![Yomu selection overlay framing a line of game dialogue](docs/screenshots/overlay.png)
+![Miyo selection overlay framing a line of game dialogue](docs/screenshots/overlay.png)
 
 <sub><em>Pressing <code>Alt+J</code> over a visual novel: the overlay dims the screen while you frame the line. (Demo scene rendered for this screenshot.)</em></sub>
 
+![Miyo using the Sumi dark theme](docs/screenshots/theme-sumi.png)
+
+<sub><em>The Sumi theme: the same reader in a low-light ink palette. Clover, Washi and Indigo keep the light paper look with their own accent and surface tints.</em></sub>
+
 ## Download &amp; install
 
-1. Open the [latest release](https://github.com/reofficial/yomu/releases/latest) and download `Yomu-Setup-<version>.exe`.
+1. Open the [latest release](https://github.com/reofficial/miyo/releases/latest) and download `Miyo-Setup-<version>.exe`.
 2. Run the installer. It installs per-user by default, so administrator rights are not required.
-3. Start **Yomu** from the Start menu or desktop shortcut.
-4. Make sure the **Japanese OCR** feature is installed in Windows (see [Requirements](#requirements)). Yomu shows the status on its welcome screen and in **Settings → Capture &amp; OCR**.
+3. Start **Miyo** from the Start menu or desktop shortcut.
+4. Make sure the **Japanese OCR** feature is installed in Windows (see [Requirements](#requirements)). Miyo shows the status on its welcome screen and in **Settings → Capture &amp; OCR**.
 5. Press `Alt+J` anywhere, or click **Capture** in the title bar.
 
 > [!NOTE]
@@ -68,20 +85,20 @@ Yomu (読む, “to read”) is a floating Japanese reading companion for anythi
 
 ### If `Alt+J` is already taken
 
-If another app already uses `Alt+J`, Yomu automatically falls back to `Ctrl+Alt+J` and tells you on the welcome screen, in Settings, and on the Capture button. Close or reconfigure the conflicting app, then restart Yomu to get `Alt+J` back. The tray menu's **Read Japanese text** item always works.
+If another app already uses `Alt+J`, Miyo automatically falls back to `Ctrl+Alt+J` and tells you on the welcome screen, in Settings, and on the Capture button. Close or reconfigure the conflicting app, then restart Miyo to get `Alt+J` back. The tray menu's **Read Japanese text** item always works.
 
 ## Requirements
 
-- **Windows 10 or Windows 11 (x64)**. Windows OCR is a Windows feature; Yomu does not currently run on macOS or Linux.
-- **Japanese OCR language data** — Settings → Time &amp; language → Language &amp; region → Add a language → **日本語 (Japanese)** → Optional features → **Optical character recognition**. Yomu checks for it and links you to the right settings page if it is missing.
+- **Windows 10 or Windows 11 (x64)**. Windows OCR is a Windows feature; Miyo does not currently run on macOS or Linux.
+- **Japanese OCR language data** — Settings → Time &amp; language → Language &amp; region → Add a language → **日本語 (Japanese)** → Optional features → **Optical character recognition**. Miyo checks for it and links you to the right settings page if it is missing.
 - **Internet access** for Jisho lookups (hover cards) and, if configured, DeepSeek (Sensei).
-- For games: use **borderless windowed** mode. Exclusive fullscreen games can prevent the overlay from appearing; some anti-cheat systems may also block overlays. Yomu does not inject into or modify games.
+- For games: use **borderless windowed** mode. Exclusive fullscreen games can prevent the overlay from appearing; some anti-cheat systems may also block overlays. Miyo does not inject into or modify games.
 
-## Using Yomu
+## Using Miyo
 
 1. **Press `Alt+J`** (or **Capture**). The reader hides and a dimmed overlay appears on every display.
 2. **Drag** over the Japanese text. Press `Esc` (or right-click / press `Alt+J` again) to cancel.
-3. Yomu captures the rectangle, reads it locally and opens the reader. The original capture stays available under **Edit text** so you can fix any OCR slips and re-read the passage.
+3. Miyo captures the rectangle, reads it locally and opens the reader. The original capture stays available under **Edit text** so you can fix any OCR slips and re-read the passage.
 4. **Hover a word** for its card after a short, configurable delay; **click a word** to open its card instantly and pin it. Move the pointer into a pinned card to scroll its content or click its buttons. Scrolling never opens a new card, and wheel-scrolling over a hover card lets the list behind it scroll.
 5. **Click a sentence** (in the reading pane, a sentence row, or a highlight) to see Sensei’s line-by-line breakdown. **Full passage** returns to the overview.
 6. **Save word** collects a word in the library. Copy puts the dictionary form on your clipboard; **Jisho** opens the search page in your browser.
@@ -89,7 +106,7 @@ If another app already uses `Alt+J`, Yomu automatically falls back to `Ctrl+Alt+
 
 ### Capture tips
 
-- Yomu upscales the capture toward the OCR engine’s 2600 px limit, so **tight selections** around small game or browser text produce the sharpest reads. Selecting half a screen of 12 px text leaves less upscale budget per glyph.
+- Miyo upscales the capture toward the OCR engine’s 2600 px limit, so **tight selections** around small game or browser text produce the sharpest reads. Selecting half a screen of 12 px text leaves less upscale budget per glyph.
 - **Vertical Japanese (tategaki)** is supported: columns are read top-to-bottom and reordered right-to-left. For manga, select **one speech bubble at a time** — whole pages mix panels, artwork and sound effects, which confuse OCR.
 - Crisp, high-contrast text on a clean background is ideal. Busy backgrounds and very stylised lettering may need a tighter selection or editing.
 - If a character is still misread, use **Edit text** — the editor shows the original pixels so fixing one kana is quick.
@@ -100,9 +117,9 @@ Without an API key you still get tokenization, hover cards with Jisho definition
 
 1. Create a key at [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys).
 2. Open **Settings → Sensei**, paste the key and choose **Save changes**. **Test connection** saves the key/base URL/model and performs a small live request.
-3. Alternative: set the `DEEPSEEK_API_KEY` environment variable before launching Yomu. A key entered in Settings is stored encrypted and takes precedence.
+3. Alternative: set the `DEEPSEEK_API_KEY` environment variable before launching Miyo. A key entered in Settings is stored encrypted and takes precedence.
 
-Defaults: base URL `https://api.deepseek.com`, model `deepseek-chat`. **Advanced connection** lets you point Yomu at another OpenAI-compatible endpoint and model; the endpoint must support `response_format: { type: "json_object" }`.
+Defaults: base URL `https://api.deepseek.com`, model `deepseek-chat`. **Advanced connection** lets you point Miyo at another OpenAI-compatible endpoint and model; the endpoint must support `response_format: { type: "json_object" }`.
 
 What Sensei does:
 
@@ -114,12 +131,12 @@ Privacy and cost: the passage text is sent to DeepSeek only when Sensei runs. Sc
 
 ## OCR accuracy
 
-Yomu uses the OCR engine built into Windows. The capture pipeline adds a few things that matter a lot for Japanese:
+Miyo uses the OCR engine built into Windows. The capture pipeline adds a few things that matter a lot for Japanese:
 
 - The crop is always resized toward a **2600 px long edge** — small fonts are upscaled (up to 6×), oversized captures are downscaled. This makes a large difference for small UI and game text.
 - Images stay in **RGB** and get a light 5-point unsharp mask. Converting to plain grayscale or leaving small text untouched made Windows OCR more likely to drop dakuten (ジ → シ, ブ → フ). In testing, the current pipeline read 11–18 px Japanese text — including マジ, 待ち合わせ and 準備 — correctly.
-- OCR lines are rebuilt from word geometry. Windows OCR splits Japanese into single-character “words” with artificial spaces and often ASCII `?`/`!`; Yomu removes those spaces, restores full-width punctuation next to Japanese, joins soft-wrapped lines and keeps paragraph gaps.
-- **Vertical text** is detected from tall, narrow OCR lines. Yomu rebuilds each column top-to-bottom, merges overlapping fragments of the same column, concatenates wrapped columns within a bubble, and orders blocks right-to-left. This works on clean tategaki and on individual manga speech bubbles; selecting a whole manga page can still mix panels and artwork.
+- OCR lines are rebuilt from word geometry. Windows OCR splits Japanese into single-character “words” with artificial spaces and often ASCII `?`/`!`; Miyo removes those spaces, restores full-width punctuation next to Japanese, joins soft-wrapped lines and keeps paragraph gaps.
+- **Vertical text** is detected from tall, narrow OCR lines. Miyo rebuilds each column top-to-bottom, merges overlapping fragments of the same column, concatenates wrapped columns within a bubble, and orders blocks right-to-left. This works on clean tategaki and on individual manga speech bubbles; selecting a whole manga page can still mix panels and artwork.
 - **Real game text** was part of tuning. Ten Japanese dialogue screenshots from Genshin Impact (small 436×220 captures with white text over a dark gradient) were checked; all ten dialogue lines came back with the right words. The main errors were shortened ellipses/long dashes (`…` → `・・`, `——` → `ー`) and a noisy background prefix on one untight selection.
 - OCR is still OCR. Similar-looking kana, small print, stylised manga lettering, art-heavy backgrounds and very old scans can be misread. For manga, select one speech bubble at a time and use **Edit text** — it always shows the original capture for comparison.
 
@@ -134,8 +151,8 @@ The test images, exact outputs and alternatives evaluated (Tesseract.js `jpn_ver
 | DeepSeek API key | Stored encrypted for your Windows account via Electron `safeStorage` (DPAPI). An environment variable can be used instead. |
 | Passage text | Sent to your configured DeepSeek endpoint only when you have a key and Sensei analyses/refreshes it. |
 | Hovered words | Looked up on `jisho.org` (the query word only). Results are cached locally in `jisho-cache.json`. |
-| Library, prefs, last reading | `localStorage` inside Yomu's Electron profile on this PC. Last-reading storage omits the screenshot. |
-| Config | `%APPDATA%\Yomu\config.json` (contains base URL/model and the encrypted key, not the plaintext key). |
+| Library, prefs, last reading | `localStorage` inside Miyo's Electron profile on this PC. Last-reading storage omits the screenshot. |
+| Config | `%APPDATA%\Miyo\config.json` (contains base URL/model and the encrypted key, not the plaintext key). |
 
 There is no analytics, telemetry, auto-update check or account system.
 
@@ -183,8 +200,10 @@ electron/               main process, preload scripts and services
 resources/ocr.ps1       Windows OCR helper (WinRT + PowerShell)
 shared/types.ts         contracts shared by main, preload and renderer
 src/renderer/
+  shared/               shared brand mark (CloverMark) used by the reader and overlay
   overlay/              the Alt+J selection overlay
   reader/               reader app: welcome, reading pane, Sensei, hover cards, library, settings
+  reader/themes.css     Washi, Indigo and Sumi palettes plus the Sumi surface overrides
   fonts/                bundled Japanese variable fonts (WOFF2)
 scripts/                build/dev helpers, mock DeepSeek server, Playwright E2E tests
 docs/screenshots/       README screenshots
@@ -229,6 +248,7 @@ node scripts/e2e-smoke.mjs         # offline welcome → sample → hover → pi
 node scripts/e2e-ocr.mjs           # synthetic screen window → overlay drag → OCR → edit → cancel → empty error
 node scripts/e2e-smallfont.mjs     # 11–18 px Japanese text through the OCR pipeline
 node scripts/e2e-hover.mjs         # hover delay setting, instant click, wheel-scrolling over a card
+node scripts/e2e-themes.mjs        # theme picker, contrast, persistence, legacy prefs, minimize/restore
 node scripts/e2e-vertical.mjs      # synthetic tategaki: right-to-left columns, wrapped bubbles, merged fragments
 node scripts/e2e-manga.mjs         # real vertical manga speech bubble (CC BY-SA fixture in docs/evaluation)
 TARGET_SCALE=2 node scripts/e2e-multi.mjs  # capture on a 200% DPI secondary monitor
@@ -236,7 +256,7 @@ TARGET_SCALE=2 node scripts/e2e-multi.mjs  # capture on a 200% DPI secondary mon
 
 The UI tests use `playwright-core` against the local Electron binary; no browser download is needed. The AI tests never call the real DeepSeek API. Add a real key in Settings for live use.
 
-To refresh the README assets, start the mock server and run `node scripts/capture-docs.mjs` (reader/settings/library screenshots), and `node scripts/capture-overlay-doc.mjs` (the visual-novel overlay demo).
+To refresh the README assets, start the mock server and run `node scripts/capture-docs.mjs` (reader, settings, library and Sumi-theme screenshots), and `node scripts/capture-overlay-doc.mjs` (the visual-novel overlay demo).
 
 The GitHub Actions workflow runs `npm ci`, typecheck and the production build on `windows-latest`.
 
@@ -248,10 +268,10 @@ The GitHub Actions workflow runs `npm ci`, typecheck and the production build on
 - **Some OCR punctuation is approximate.** Ellipses and long dashes may come back shorter (`…` → `・・`, `——` → `ー`), and a selection that includes artwork can pick up stray characters.
 - **Stylised or busy backgrounds** can still fool OCR; edit and re-read.
 - **Exclusive fullscreen games** may hide the overlay; use borderless windowed.
-- **`Alt+J` conflict** with another app triggers the `Ctrl+Alt+J` fallback (shown prominently). Free the shortcut and restart Yomu to reclaim `Alt+J`.
+- **`Alt+J` conflict** with another app triggers the `Ctrl+Alt+J` fallback (shown prominently). Free the shortcut and restart Miyo to reclaim `Alt+J`.
 - **Jisho API** is a public, unofficial endpoint. The client uses a descriptive User-Agent, concurrency limits and caching, but the endpoint could rate-limit or change.
 - **DeepSeek** may make mistakes, especially with obscure slang; treat Sensei's answers as a study aid and trust your own reading for anything important. Model names and JSON-mode support are the provider's responsibility when using a custom endpoint.
-- **Mixing DPI displays** is handled for window placement and capture coordinates, but if a window is dragged across monitors and looks unusually sized, restart Yomu to reset its geometry. (The app re-applies bounds after cross-monitor placement to avoid a known Electron/Windows scaling quirk.)
+- **Mixing DPI displays** is handled for window placement and capture coordinates, but if a window is dragged across monitors and looks unusually sized, restart Miyo to reset its geometry. (The app re-applies bounds after cross-monitor placement to avoid a known Electron/Windows scaling quirk.)
 - **No auto-update**; download new releases manually.
 - **No mobile version.**
 
@@ -263,6 +283,7 @@ The GitHub Actions workflow runs `npm ci`, typecheck and the production build on
 - Icons: [Lucide](https://lucide.dev).
 - Optional AI explanations: [DeepSeek](https://platform.deepseek.com).
 - OCR evaluation references: [Game8’s Genshin Impact guide](https://game8.jp/genshin/668555) (game screenshots, not redistributed); [Wikipe-tan manga page 2](https://commons.wikimedia.org/wiki/File:Wikipe-tan_manga_page2.jpg) by Kasuga, CC BY-SA 3.0 (included unmodified in [docs/evaluation/](docs/evaluation/)). Details in [docs/OCR-EVALUATION.md](docs/OCR-EVALUATION.md).
+- **Name &amp; icon:** an original homage to **Miyo** from *Blue Archive*. The forest-green/cream palette and four-leaf-clover halo were inspired by her design; all Miyo artwork (icon, clover mark, application UI) is original. *Blue Archive* and its characters are © NEXON Games / Yostar; Miyo is not affiliated with or endorsed by them and ships no official game art.
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [licenses/](licenses/) for the full attributions and license texts.
 

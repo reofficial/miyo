@@ -9,8 +9,8 @@
   padding: clamp(22px, 3vw, 34px) clamp(22px, 3vw, 38px) 24px clamp(26px, 3.2vw, 42px);
   overflow-y: auto;
   background:
-    radial-gradient(700px 480px at 88% 30%, rgba(255, 247, 231, 0.78), transparent 72%),
-    linear-gradient(180deg, #f6f0e5 0%, #f1e8da 100%);
+    radial-gradient(700px 480px at 88% 30%, var(--welcome-bg-glow), transparent 72%),
+    linear-gradient(180deg, var(--welcome-bg-from) 0%, var(--welcome-bg-to) 100%);
 }
 
 .welcome-copy {
@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: var(--vermilion-deep);
+  color: var(--accent-deep);
   letter-spacing: 0.15em;
   font-size: 9.5px;
 }
@@ -54,7 +54,7 @@
 .welcome-title em {
   font-style: italic;
   font-weight: 470;
-  color: var(--vermilion-deep);
+  color: var(--accent-deep);
   letter-spacing: -0.032em;
   padding-right: 0.05em;
 }
@@ -176,7 +176,7 @@
 .hotkey-try {
   margin-left: auto;
   flex: 0 0 auto;
-  color: var(--vermilion-deep);
+  color: var(--accent-deep);
 }
 
 .hotkey-missing {
@@ -318,39 +318,55 @@
   border-radius: 26px;
   overflow: hidden;
   isolation: isolate;
-  background: linear-gradient(148deg, #efe4cf 0%, #e6d6bd 55%, #dcc9ad 100%);
-  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: linear-gradient(148deg, var(--visual-panel-1) 0%, var(--visual-panel-2) 55%, var(--visual-panel-3) 100%);
+  border: 1px solid var(--visual-border);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 22px 46px rgba(73, 45, 14, 0.15),
-    0 2px 4px rgba(73, 45, 14, 0.08);
+    inset 0 1px 0 var(--visual-border),
+    0 22px 46px rgba(var(--visual-shadow-rgb), 0.16),
+    0 2px 4px rgba(var(--visual-shadow-rgb), 0.08);
 }
 
 .visual-sun {
   position: absolute;
-  top: -70px;
-  right: -64px;
+  top: -78px;
+  right: -70px;
+  width: 264px;
+  height: 264px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, var(--visual-sun-1) 0%, var(--visual-sun-2) 58%, var(--visual-sun-3) 100%);
+  opacity: var(--visual-sun-opacity);
+  box-shadow:
+    0 0 0 24px var(--visual-sun-ring),
+    0 0 0 48px color-mix(in srgb, var(--visual-sun-ring) 55%, transparent);
+  z-index: 0;
+}
+
+.visual-clover {
+  position: absolute;
+  top: -58px;
+  right: -48px;
   width: 250px;
   height: 250px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 35%, #e9a862 0%, #d98545 62%, #c9703a 100%);
-  opacity: 0.6;
-  box-shadow:
-    0 0 0 24px rgba(255, 255, 255, 0.07),
-    0 0 0 48px rgba(255, 255, 255, 0.04);
+  color: var(--visual-clover);
+  transform: rotate(9deg);
+  filter: drop-shadow(0 10px 22px rgba(var(--visual-shadow-rgb), 0.2));
   z-index: 0;
+  pointer-events: none;
 }
 
 .visual-glyph {
   position: absolute;
-  right: -12px;
-  bottom: 24px;
+  right: 12px;
+  bottom: 18px;
   font-family: var(--font-jp-serif);
   font-weight: 800;
-  font-size: 290px;
-  line-height: 1;
-  color: rgba(74, 48, 20, 0.08);
-  transform: rotate(-5deg);
+  font-size: 174px;
+  line-height: 0.94;
+  letter-spacing: 0.01em;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  color: var(--visual-glyph);
+  transform: rotate(-2deg);
   z-index: 0;
   pointer-events: none;
   user-select: none;
@@ -363,8 +379,8 @@
   bottom: 0;
   width: 100%;
   height: 190px;
-  color: #745431;
-  opacity: 0.2;
+  color: var(--visual-waves);
+  opacity: var(--visual-waves-opacity);
   z-index: 0;
   -webkit-mask-image: linear-gradient(to top, black 22%, transparent 100%);
   mask-image: linear-gradient(to top, black 22%, transparent 100%);
@@ -379,11 +395,11 @@
   z-index: 2;
   padding: 16px 18px 14px;
   border-radius: 17px;
-  background: linear-gradient(180deg, #fffdf8 0%, #faf5eb 100%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  background: linear-gradient(180deg, var(--demo-page-from) 0%, var(--demo-page-to) 100%);
+  border: 1px solid var(--visual-card-border);
   box-shadow:
-    0 16px 34px rgba(70, 42, 12, 0.16),
-    0 2px 4px rgba(70, 42, 12, 0.08),
+    0 16px 34px rgba(var(--visual-shadow-rgb), 0.17),
+    0 2px 4px rgba(var(--visual-shadow-rgb), 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.92);
   transform: rotate(-1.4deg);
 }
@@ -420,8 +436,8 @@
 }
 
 .demo-sentence.is-selected {
-  background: rgba(195, 71, 46, 0.085);
-  box-shadow: 0 0 0 4px rgba(195, 71, 46, 0.085);
+  background: color-mix(in srgb, var(--accent) 8.5%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 8.5%, transparent);
 }
 
 .demo-tok {
@@ -487,12 +503,12 @@
   width: min(68%, 304px);
   padding: 15px 16px 14px;
   border-radius: 17px;
-  background: linear-gradient(180deg, #fffefa 0%, #fbf7ee 100%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(180deg, var(--demo-card-from) 0%, var(--demo-card-to) 100%);
+  border: 1px solid var(--visual-card-border);
   box-shadow:
-    0 22px 44px rgba(58, 33, 8, 0.24),
-    0 4px 10px rgba(58, 33, 8, 0.1),
-    inset 0 1px 0 #ffffff;
+    0 22px 44px rgba(var(--visual-shadow-rgb), 0.24),
+    0 4px 10px rgba(var(--visual-shadow-rgb), 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   transform: rotate(1.8deg);
 }
 
@@ -503,8 +519,8 @@
 }
 
 .demo-pos-chip {
-  background: rgba(193, 70, 46, 0.11);
-  color: #a63b26;
+  background: var(--demo-pos-soft);
+  color: var(--demo-pos-ink);
   letter-spacing: 0.06em;
 }
 
@@ -552,7 +568,7 @@
   flex-direction: column;
   gap: 3px;
   padding-left: 9px;
-  border-left: 2px solid var(--vermilion);
+  border-left: 2px solid var(--accent);
   font-size: 11.5px;
   line-height: 1.5;
   color: var(--ink-2);
@@ -564,7 +580,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--vermilion-deep);
+  color: var(--accent-deep);
 }
 
 .demo-note {
@@ -573,7 +589,7 @@
   margin-top: 10px;
   padding: 8px 9px;
   border-radius: 9px;
-  background: rgba(195, 71, 46, 0.065);
+  background: color-mix(in srgb, var(--accent) 6.5%, transparent);
   font-size: 11px;
   line-height: 1.48;
   color: var(--ink-2);
@@ -582,7 +598,7 @@
 .demo-note svg {
   flex: 0 0 auto;
   margin-top: 1px;
-  color: var(--vermilion);
+  color: var(--accent);
 }
 
 .demo-dict {
@@ -626,7 +642,7 @@
 }
 
 .demo-floating-label svg {
-  color: #f0b16a;
+  color: #dcebbf;
   flex: 0 0 auto;
 }
 

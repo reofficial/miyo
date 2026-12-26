@@ -33,8 +33,8 @@ try {
   first = await launch();
   await first.page.waitForSelector('.welcome', { timeout: 30000 });
   await first.page.evaluate(async () => {
-    await window.yomu.setApiKey('sk-mock-key');
-    await window.yomu.updateSettings({ baseUrl: 'http://127.0.0.1:8787' });
+    await window.miyo.setApiKey('sk-mock-key');
+    await window.miyo.updateSettings({ baseUrl: 'http://127.0.0.1:8787' });
   });
   await first.page.waitForTimeout(250);
   await first.page.getByRole('button', { name: /Try a sample passage/i }).click();
@@ -43,7 +43,7 @@ try {
   await first.page.waitForSelector('.wb-row', { timeout: 15000 });
   await first.page.waitForTimeout(1000);
   const saved = await first.page.evaluate(() => {
-    const raw = localStorage.getItem('yomu.lastSession.v1');
+    const raw = localStorage.getItem('miyo.lastSession.v1');
     if (!raw) return null;
     const data = JSON.parse(raw);
     return { text: data.text, hasOverview: !!data.overview, detailKeys: Object.keys(data.details || {}), selected: data.selectedSentence };

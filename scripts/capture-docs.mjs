@@ -26,8 +26,8 @@ try {
   page = await app.firstWindow();
   await page.waitForSelector('.welcome', { timeout: 30000 });
   await page.evaluate(async () => {
-    await window.yomu.setApiKey('sk-mock-key');
-    await window.yomu.updateSettings({ baseUrl: 'http://127.0.0.1:8787', model: 'deepseek-chat' });
+    await window.miyo.setApiKey('sk-mock-key');
+    await window.miyo.updateSettings({ baseUrl: 'http://127.0.0.1:8787', model: 'deepseek-chat' });
   });
   await page.waitForSelector('.status-chip.is-on', { timeout: 5000 });
   await page.waitForTimeout(400);
@@ -101,14 +101,38 @@ try {
   await page.getByRole('button', { name: 'Close library' }).click();
   await page.waitForTimeout(300);
 
-  // Settings → Capture & OCR.
+  // Settings → Reading, Capture & OCR, About.
   await page.getByRole('button', { name: 'Open settings' }).click();
   await page.waitForSelector('.settings-modal');
+  await page.getByRole('button', { name: 'Reading', exact: true }).click();
+  await page.waitForTimeout(450);
+  await page.mouse.move(35, 35);
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(shots, 'settings-reading.png') });
   await page.getByRole('button', { name: /Capture & OCR/i }).click();
   await page.waitForTimeout(450);
   await page.screenshot({ path: path.join(shots, 'settings-capture.png') });
+  await page.getByRole('button', { name: 'About' }).click();
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: path.join(shots, 'settings-about.png') });
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(350);
+
+  // Sumi theme: switch from Reading and capture the reader in low light.
+  await page.getByRole('button', { name: 'Open settings' }).click();
+  await page.waitForSelector('.settings-modal');
+  await page.getByRole('button', { name: 'Reading', exact: true }).click();
+  await page.waitForTimeout(350);
+  await page.getByRole('button', { name: /Sumi theme/i }).click();
+  await page.waitForTimeout(500);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(450);
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  });
+  await page.mouse.move(330, 610);
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: path.join(shots, 'theme-sumi.png') });
 
   console.log('Docs screenshots captured in', shots);
 } catch (error) {

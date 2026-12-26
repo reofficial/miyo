@@ -60,7 +60,7 @@ const cases = [
 const results = [];
 for (const c of cases) {
   const r = await page.evaluate(async (text) => {
-    const t = await window.yomu.tokenize(text);
+    const t = await window.miyo.tokenize(text);
     return {
       sentences: t.sentences.map((s) => s.text),
       paragraphs: t.paragraphs.map((p) => p.sentenceIndexes),

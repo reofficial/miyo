@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { JishoLookupResponse, JishoResult, JishoSense } from '../shared/types';
 
 const JISHO_ENDPOINT = 'https://jisho.org/api/v1/search/words?keyword=';
-const USER_AGENT = 'Yomu/1.0 (Japanese reader; local desktop app)';
+const USER_AGENT = 'Miyo/1.0 (Japanese reader; local desktop app)';
 const MAX_CACHE_ENTRIES = 2500;
 
 interface RawJapanese {

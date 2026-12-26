@@ -54,7 +54,7 @@ export function requestJisho(term: string): void {
   if (existing && (existing.status === 'loading' || existing.status === 'ok')) return;
   cache.set(key, { status: 'loading' });
   emit();
-  window.yomu
+  window.miyo
     .lookupJisho(key)
     .then((response) => {
       if (response.ok && response.result) {

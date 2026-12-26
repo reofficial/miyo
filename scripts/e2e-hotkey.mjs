@@ -60,13 +60,13 @@ console.log('Reader visible after Esc:', await page.locator('.reader-split, .wel
 console.log('Overlay pages after Esc:', app.windows().filter((w) => w.url().includes('overlay.html')).length);
 
 // Hide to tray with the title bar button, then restore through the bridge.
-await page.getByRole('button', { name: 'Hide Yomu to the tray' }).click();
+await page.getByRole('button', { name: 'Hide Miyo to the tray' }).click();
 await page.waitForTimeout(300);
 console.log('Window hidden to tray:', await app.evaluate(({ BrowserWindow }) => {
   const win = BrowserWindow.getAllWindows().find((w) => w.getTitle().includes('Japanese Reader'));
   return win ? win.isVisible() : null;
 }));
-await page.evaluate(() => window.yomu.showReader());
+await page.evaluate(() => window.miyo.showReader());
 await page.waitForTimeout(300);
 console.log('Window visible after showReader:', await app.evaluate(({ BrowserWindow }) => {
   const win = BrowserWindow.getAllWindows().find((w) => w.getTitle().includes('Japanese Reader'));

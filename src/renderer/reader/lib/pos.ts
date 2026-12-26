@@ -7,20 +7,20 @@ export interface PosMeta {
 }
 
 export const POS_META: Record<PosCategory, PosMeta> = {
-  noun: { name: 'Noun', color: '#3F5D8F', soft: 'rgba(63, 93, 143, 0.11)' },
-  verb: { name: 'Verb', color: '#C1462E', soft: 'rgba(193, 70, 46, 0.10)' },
-  adjective: { name: 'Adjective', color: '#B0771F', soft: 'rgba(176, 119, 31, 0.13)' },
-  adverb: { name: 'Adverb', color: '#7B5AA6', soft: 'rgba(123, 90, 166, 0.11)' },
-  particle: { name: 'Particle', color: '#52795A', soft: 'rgba(82, 121, 90, 0.13)' },
-  auxiliary: { name: 'Auxiliary', color: '#2F8580', soft: 'rgba(47, 133, 128, 0.11)' },
-  conjunction: { name: 'Conjunction', color: '#946A3D', soft: 'rgba(148, 106, 61, 0.12)' },
-  interjection: { name: 'Interjection', color: '#B85778', soft: 'rgba(184, 87, 120, 0.11)' },
-  determiner: { name: 'Determiner', color: '#6E695F', soft: 'rgba(110, 105, 95, 0.11)' },
-  prefix: { name: 'Prefix', color: '#7D7466', soft: 'rgba(125, 116, 102, 0.11)' },
-  suffix: { name: 'Suffix', color: '#7D7466', soft: 'rgba(125, 116, 102, 0.11)' },
-  symbol: { name: 'Symbol', color: '#9A9184', soft: 'rgba(154, 145, 132, 0.10)' },
-  whitespace: { name: 'Space', color: '#9A9184', soft: 'rgba(154, 145, 132, 0.10)' },
-  other: { name: 'Word', color: '#756E64', soft: 'rgba(117, 110, 100, 0.11)' },
+  noun: { name: 'Noun', color: 'var(--pos-noun-color)', soft: 'var(--pos-noun-soft)' },
+  verb: { name: 'Verb', color: 'var(--pos-verb-color)', soft: 'var(--pos-verb-soft)' },
+  adjective: { name: 'Adjective', color: 'var(--pos-adjective-color)', soft: 'var(--pos-adjective-soft)' },
+  adverb: { name: 'Adverb', color: 'var(--pos-adverb-color)', soft: 'var(--pos-adverb-soft)' },
+  particle: { name: 'Particle', color: 'var(--pos-particle-color)', soft: 'var(--pos-particle-soft)' },
+  auxiliary: { name: 'Auxiliary', color: 'var(--pos-auxiliary-color)', soft: 'var(--pos-auxiliary-soft)' },
+  conjunction: { name: 'Conjunction', color: 'var(--pos-conjunction-color)', soft: 'var(--pos-conjunction-soft)' },
+  interjection: { name: 'Interjection', color: 'var(--pos-interjection-color)', soft: 'var(--pos-interjection-soft)' },
+  determiner: { name: 'Determiner', color: 'var(--pos-determiner-color)', soft: 'var(--pos-determiner-soft)' },
+  prefix: { name: 'Prefix', color: 'var(--pos-prefix-color)', soft: 'var(--pos-prefix-soft)' },
+  suffix: { name: 'Suffix', color: 'var(--pos-suffix-color)', soft: 'var(--pos-suffix-soft)' },
+  symbol: { name: 'Symbol', color: 'var(--pos-symbol-color)', soft: 'var(--pos-symbol-soft)' },
+  whitespace: { name: 'Space', color: 'var(--pos-whitespace-color)', soft: 'var(--pos-whitespace-soft)' },
+  other: { name: 'Word', color: 'var(--pos-other-color)', soft: 'var(--pos-other-soft)' },
 };
 
 export const LEGEND_ORDER: PosCategory[] = [
