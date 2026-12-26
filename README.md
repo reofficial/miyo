@@ -1,8 +1,8 @@
 <div align="center">
   <img src="build/icon.png" alt="Miyo app icon" width="112" />
   <h1>Miyo</h1>
-  <p><strong>見読 — see it. read it.</strong></p>
-  <p>Japanese, made readable. Press <kbd>Alt</kbd>+<kbd>J</kbd> over any Japanese on your screen, drag a selection, then hover words and click sentences to understand them.</p>
+  <p><strong>見読 — Japanese reader</strong></p>
+  <p>See Japanese? Read Japanese. Press <kbd>Alt</kbd>+<kbd>J</kbd> over any Japanese on your screen, drag a selection, then hover words and click sentences to understand them.</p>
   <p>
     <a href="https://github.com/reofficial/miyo/releases/latest"><strong>Download for Windows</strong></a>
     &nbsp;·&nbsp;

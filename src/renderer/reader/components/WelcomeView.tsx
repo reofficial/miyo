@@ -100,13 +100,13 @@ export function WelcomeView({
       <section className="welcome-copy">
         <div className="overline welcome-overline">
           <span className="overline-rule" />
-          見読 — see it, read it
+          見読 — Japanese reader
         </div>
 
         <h1 className="welcome-title">
-          Japanese,
+          See Japanese?
           <br />
-          <em>made readable.</em>
+          <em>Read Japanese.</em>
         </h1>
 
         <p className="welcome-lead">
