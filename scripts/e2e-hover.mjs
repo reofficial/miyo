@@ -41,6 +41,32 @@ try {
   await page.mouse.move(6, 6);
   await page.waitForTimeout(350);
 
+  // Jisho can briefly rate-limit during the burst of prefetch lookups. Wait for
+  // the card's dictionary section to settle, using the card's Retry button if
+  // the first attempt fails, so the tall/short card checks are deterministic.
+  const waitForCardDictionary = async (timeoutMs = 15000) => {
+    const deadline = Date.now() + timeoutMs;
+    let retries = 0;
+    while (Date.now() < deadline) {
+      if ((await page.locator('.hover-card .hc-senses').count()) > 0) return;
+      if ((await page.locator('.hover-card .hc-dict-error').count()) > 0) {
+        if (retries >= 2) {
+          const message = (await page.locator('.hover-card .hc-dict-error').innerText()).replace(/\n+/g, ' | ');
+          throw new Error('Jisho dictionary lookup failed: ' + message);
+        }
+        retries++;
+        const retry = page.locator('.hover-card .hc-dict-error button');
+        if ((await retry.count()) > 0) {
+          await retry.click().catch(() => undefined);
+          await page.waitForTimeout(1600);
+          continue;
+        }
+      }
+      await page.waitForTimeout(250);
+    }
+    throw new Error('Timed out waiting for the hover-card dictionary');
+  };
+
   // 1. Default hover delay: should not appear within 180 ms, should appear at ~400 ms.
   const oshi = page.locator('.token', { hasText: /^推し$/ }).first();
   const oshiBox = await oshi.boundingBox();
@@ -58,6 +84,69 @@ try {
   await page.waitForTimeout(500);
   if ((await page.locator('.hover-card').count()) !== 0) throw new Error('Hover card did not close after leaving');
 
+  // 1b. A tall hover card (推し has a long dictionary entry) must scroll its own
+  //     body instead of dismissing. It stays open at the top/bottom edges and
+  //     doesn't scroll the panel behind it.
+  await page.mouse.move(6, 6);
+  await page.waitForTimeout(300);
+  await oshi.hover();
+  await page.waitForSelector('.hover-card.is-ready', { timeout: 3000 });
+  await waitForCardDictionary();
+  await page.waitForTimeout(350);
+  if ((await page.locator('.hover-card.is-pinned').count()) !== 0) throw new Error('Long-card check unexpectedly pinned');
+  const longBody = page.locator('.hover-card .hc-body');
+  const longBefore = await longBody.evaluate((el) => ({
+    scrollTop: el.scrollTop,
+    scrollHeight: el.scrollHeight,
+    clientHeight: el.clientHeight,
+  }));
+  if (longBefore.scrollHeight <= longBefore.clientHeight + 10) {
+    throw new Error('Expected the 推し hover card to overflow and be scrollable');
+  }
+  const senseiLongBefore = await page.locator('.sensei-scroll').evaluate((el) => el.scrollTop);
+  const longBodyBox = await longBody.boundingBox();
+  await page.mouse.move(longBodyBox.x + longBodyBox.width / 2, longBodyBox.y + Math.min(90, longBodyBox.height / 2));
+  await page.waitForTimeout(150);
+  await page.mouse.wheel(0, 170);
+  await page.waitForTimeout(350);
+  const longMid = await longBody.evaluate((el) => ({ scrollTop: el.scrollTop, scrollHeight: el.scrollHeight, clientHeight: el.clientHeight }));
+  const senseiLongMid = await page.locator('.sensei-scroll').evaluate((el) => el.scrollTop);
+  const longCardCount = await page.locator('.hover-card.is-ready').count();
+  console.log('Tall hover card wheel:', { before: longBefore, mid: longMid, sensei: { before: senseiLongBefore, mid: senseiLongMid }, card: longCardCount });
+  if (longMid.scrollTop <= longBefore.scrollTop + 25) {
+    throw new Error('Wheel over a scrollable hover card did not scroll the card body');
+  }
+  if (longCardCount !== 1) throw new Error('Scrollable hover card dismissed while scrolling its body');
+  if (Math.abs(senseiLongMid - senseiLongBefore) > 2) {
+    throw new Error('Wheel over a scrollable hover card scrolled the panel behind it');
+  }
+
+  // Scroll to the bottom, then keep scrolling: the card must stay open.
+  await page.mouse.wheel(0, 2000);
+  await page.waitForTimeout(300);
+  await page.mouse.wheel(0, 500);
+  await page.waitForTimeout(350);
+  const longEnd = await longBody.evaluate((el) => ({ scrollTop: el.scrollTop, scrollHeight: el.scrollHeight, clientHeight: el.clientHeight }));
+  const cardAtBottom = await page.locator('.hover-card.is-ready').count();
+  console.log('Tall hover card at bottom:', { end: longEnd, card: cardAtBottom });
+  if (longEnd.scrollTop + longEnd.clientHeight < longEnd.scrollHeight - 2) {
+    throw new Error('Wheel did not reach the bottom of the hover card body');
+  }
+  if (cardAtBottom !== 1) throw new Error('Hover card dismissed at the bottom scroll edge');
+
+  // Scrolling back up still works and still keeps the card open.
+  await page.mouse.wheel(0, -160);
+  await page.waitForTimeout(300);
+  const longUp = await longBody.evaluate((el) => el.scrollTop);
+  const cardAfterUp = await page.locator('.hover-card.is-ready').count();
+  console.log('Tall hover card after scrolling up:', { up: longUp, card: cardAfterUp });
+  if (longUp >= longEnd.scrollTop - 10) throw new Error('Scrolling up inside the hover card did not work');
+  if (cardAfterUp !== 1) throw new Error('Hover card dismissed while scrolling back up');
+
+  await page.mouse.move(6, 6);
+  await page.waitForTimeout(500);
+  if ((await page.locator('.hover-card').count()) !== 0) throw new Error('Long hover card did not close after leaving');
+
   // 2. Clicking a word opens and pins its card immediately (not after the hover delay).
   await page.mouse.move(6, 6);
   await page.waitForTimeout(300);
@@ -70,23 +159,36 @@ try {
   await page.waitForSelector('.wb-row', { timeout: 15000 });
   await page.waitForTimeout(700);
 
-  // 3. Wheel over a transient hover card scrolls the word-by-word list behind it
-  //    and dismisses the card.
+  // 3. Wheel over a short transient hover card (nothing to scroll internally)
+  //    scrolls the word-by-word list behind it and dismisses the card.
   await page.keyboard.press('Escape');
   await page.waitForTimeout(350);
   await page.mouse.move(6, 6);
   await page.waitForTimeout(300);
   await page.locator('.sensei-scroll').evaluate((el) => { el.scrollTop = 0; });
   await page.waitForTimeout(200);
-  const firstRow = page.locator('.wb-row').first();
-  await firstRow.scrollIntoViewIfNeeded();
+  // 新曲 has a compact card (nothing to scroll internally), so the wheel should
+  // pass through to the word list behind it.
+  const shortRow = page.locator('.wb-row').filter({ hasText: /^新曲/ }).first();
+  await shortRow.scrollIntoViewIfNeeded();
   await page.waitForTimeout(250);
-  await firstRow.hover();
+  await shortRow.hover();
   await page.waitForSelector('.hover-card.is-ready', { timeout: 3000 });
+  await waitForCardDictionary();
+  await page.waitForTimeout(250);
   if ((await page.locator('.hover-card.is-pinned').count()) !== 0) throw new Error('Hover card unexpectedly pinned');
+  const shortBody = await page.locator('.hover-card .hc-body').evaluate((el) => ({
+    scrollHeight: el.scrollHeight,
+    clientHeight: el.clientHeight,
+  }));
+  if (shortBody.scrollHeight > shortBody.clientHeight + 1) {
+    throw new Error('Expected 新曲 hover card to be short; pick another row for the pass-through test');
+  }
   const cardBox = await page.locator('.hover-card').boundingBox();
   const beforeWheel = await page.locator('.sensei-scroll').evaluate((el) => ({ top: el.scrollTop, max: el.scrollHeight - el.clientHeight }));
-  if (beforeWheel.max < 80) throw new Error('Sensei panel is not scrollable; cannot test wheel forwarding');
+  if (beforeWheel.max - beforeWheel.top < 80) {
+    throw new Error('Sensei panel cannot scroll further; cannot test wheel forwarding');
+  }
   await page.mouse.move(cardBox.x + cardBox.width / 2, cardBox.y + cardBox.height / 2);
   await page.waitForTimeout(150);
   if ((await page.locator('.hover-card.is-pinned').count()) !== 0) throw new Error('Transient card turned pinned while entering');

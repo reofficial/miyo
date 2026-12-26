@@ -23,7 +23,7 @@ The name **Miyo** comes from **見読** — 見る (to see) + 読む (to read), 
 
 - **Select anything** — `Alt+J` opens a selection overlay on every monitor, and you can remap it to any Ctrl/Alt/Shift/Win combination (or a function key) under **Settings → Capture & OCR**. Drag over a word, a line, a sentence, or a whole paragraph. Text is captured and recognised locally with Windows OCR.
 - **Hover words, not just look them up** — a floating card shows the dictionary form, hiragana reading, romaji, part of speech, JLPT level and Jisho/JMdict senses. Particles and endings get built-in grammar notes even before Sensei says a word.
-- **Calm, configurable hover cards** — word cards wait 400 ms by default before opening; choose **Fast (150 ms)**, **Balanced (400 ms)** or **Relaxed (700 ms)** in **Settings → Reading**. Cards never pop open while you are scrolling, and scrolling over a hover card moves the word-by-word list behind it. Clicking any word opens its card immediately.
+- **Calm, configurable hover cards** — word cards wait 400 ms by default before opening; choose **Fast (150 ms)**, **Balanced (400 ms)** or **Relaxed (700 ms)** in **Settings → Reading**. Cards never pop open while you are scrolling. A tall hover card scrolls its own content and stays open even at the scroll edge; a short one forwards wheel scrolling to the word-by-word list behind it. Clicking any word opens its card immediately.
 - **Four reading themes** — **Clover** (forest green on warm cream, default), **Washi** (vermilion on warm paper), **Indigo** (indigo on cool ivory) and **Sumi** (ink-dark surfaces with cream text for low light). Every theme keeps the same hierarchy, part-of-speech colours and readable contrast, and switches live from **Settings → Reading**.
 - **Click for Sensei** — click any word (or sentence) to pin its card and open a full sentence breakdown: natural translation, literal reading, tone, grammar and nuance notes, and a word-by-word gloss for every token.
 - **Bring your own AI provider** — Sensei works with your own key from **DeepSeek, OpenAI, OpenRouter, Google Gemini, Groq, Mistral, xAI**, or any OpenAI-compatible endpoint. Choose a **Provider → Model** pair in Settings, with per-provider model lists, an “Other model ID” escape hatch and a custom endpoint option. Keys are encrypted and kept per provider.
@@ -106,7 +106,7 @@ If the shortcut you chose is already held by another app, Miyo falls back to `Al
 1. **Press your capture shortcut** (`Alt+J` by default) or click **Capture**. The reader hides and a dimmed overlay appears on every display.
 2. **Drag** over the Japanese text. Press `Esc` (or right-click / press the shortcut again) to cancel.
 3. Miyo captures the rectangle, reads it locally and opens the reader. The original capture stays available under **Edit text** so you can fix any OCR slips and re-read the passage.
-4. **Hover a word** for its card after a short, configurable delay; **click a word** to open its card instantly and pin it. Move the pointer into a pinned card to scroll its content or click its buttons. Scrolling never opens a new card, and wheel-scrolling over a hover card lets the list behind it scroll.
+4. **Hover a word** for its card after a short, configurable delay; **click a word** to open its card instantly and pin it. If a hover card is taller than the window, scroll inside it to read the rest — it stays open even when you reach the end. Short hover cards have nothing to scroll, so wheel-scrolling over one moves the list behind it. Move the pointer into a pinned card to scroll its content or click its buttons. Scrolling never opens a new card.
 5. **Click a sentence** (in the reading pane, a sentence row, or a highlight) to see Sensei’s line-by-line breakdown. **Full passage** returns to the overview.
 6. **Save word** collects a word in the library. Copy puts the dictionary form on your clipboard; **Jisho** opens the search page in your browser.
 7. **Edit text** lets you correct OCR results or paste a passage from elsewhere. The editor shows the original capture side by side.
@@ -262,7 +262,7 @@ node scripts/e2e-hotkey-remap.mjs  # record Ctrl+Alt+K, suspend during recording
 node scripts/e2e-smoke.mjs         # offline welcome → sample → hover → pin → settings
 node scripts/e2e-ocr.mjs           # synthetic screen window → overlay drag → OCR → edit → cancel → empty error
 node scripts/e2e-smallfont.mjs     # 11–18 px Japanese text through the OCR pipeline
-node scripts/e2e-hover.mjs         # hover delay setting, instant click, wheel-scrolling over a card
+node scripts/e2e-hover.mjs         # hover delay, tall-card internal scroll, short-card wheel forwarding, instant click
 node scripts/e2e-themes.mjs        # theme picker, contrast, persistence, legacy prefs, minimize/restore
 node scripts/e2e-vertical.mjs      # synthetic tategaki: right-to-left columns, wrapped bubbles, merged fragments
 node scripts/e2e-manga.mjs         # real vertical manga speech bubble (CC BY-SA fixture in docs/evaluation)

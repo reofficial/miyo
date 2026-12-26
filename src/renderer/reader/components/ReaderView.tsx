@@ -214,10 +214,16 @@ export function ReaderView({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [modalOpen, closeHover]);
 
-  // Wheel handling keeps the word-by-word list scrollable while a word card is
-  // showing: a transient hover card yields to the content behind it and
-  // dismisses; a pinned card scrolls its own body first, then the page behind
-  // once the card reaches its edge. Scrolling never triggers a new hover card.
+  // Wheel handling keeps hover cards readable and the word-by-word list
+  // scrollable while a card is showing:
+  // - A tall card (its .hc-body overflows) owns the wheel and scrolls its own
+  //   content. A transient tall card stays open even at its scroll edge, so
+  //   reading to the end never dismisses it by accident; move the pointer away
+  //   or press Escape to close it.
+  // - A short transient card has nothing to scroll, so it yields to the content
+  //   behind it and dismisses (scrolling never triggers a new hover card).
+  // - A pinned card scrolls its own body first, then the page behind once the
+  //   card reaches its edge.
   useEffect(() => {
     const onWheel = (event: WheelEvent) => {
       if (event.deltaY === 0) return;
@@ -225,7 +231,28 @@ export function ReaderView({
       const card = target?.closest<HTMLElement>('[data-hover-card]') ?? null;
       const current = hoverRef.current;
       if (card) {
-        if (!current?.pinned) {
+        const body = card.querySelector<HTMLElement>('.hc-body');
+        const bodyOverflow = !!body && body.scrollHeight > body.clientHeight + 1;
+        if (body && bodyOverflow) {
+          const delta = wheelDeltaY(event, body);
+          const atTop = body.scrollTop <= 1;
+          const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
+          const canScroll = (delta < 0 && !atTop) || (delta > 0 && !atBottom);
+          if (canScroll) {
+            event.preventDefault();
+            body.scrollTop += delta;
+            return;
+          }
+          if (!current?.pinned) {
+            // Keep a tall transient card open at its edge. Scrolling can't move
+            // the page behind it while the pointer is over its body.
+            event.preventDefault();
+            return;
+          }
+          // Pinned card at the top/bottom edge: fall through to the page behind.
+        } else if (!current?.pinned) {
+          // Short transient card: forward the wheel to the content behind it
+          // and dismiss, preserving the scroll-the-list-while-hovering flow.
           const scroller = scrollableUnder(card, event.clientX, event.clientY);
           if (scroller) {
             event.preventDefault();
@@ -234,18 +261,6 @@ export function ReaderView({
           hoverSuppressUntilRef.current = performance.now() + SCROLL_HOVER_SUPPRESS_MS;
           closeHover();
           return;
-        }
-        const body = card.querySelector<HTMLElement>('.hc-body');
-        if (body) {
-          const delta = wheelDeltaY(event, body);
-          const canScroll = body.scrollHeight > body.clientHeight + 1;
-          const atTop = body.scrollTop <= 1;
-          const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
-          if (canScroll && ((delta < 0 && !atTop) || (delta > 0 && !atBottom))) {
-            event.preventDefault();
-            body.scrollTop += delta;
-            return;
-          }
         }
         const scroller = scrollableUnder(card, event.clientX, event.clientY);
         if (scroller) {
