@@ -13,7 +13,7 @@
 
 ![Yomu welcome screen](docs/screenshots/welcome.png)
 
-Yomu (読む, “to read”) is a floating Japanese reading companion for anything you can see on your screen — game dialogue, a manga panel, a post, a menu, a PDF. It began as a standalone successor to my [japanese-ocr-search](https://github.com/reofficial/japanese-ocr-search) AutoHotkey script and grew into a full reading desk: local OCR, interactive word cards, sentence breakdowns and a vocabulary library.
+Yomu (読む, “to read”) is a floating Japanese reading companion for anything you can see on your screen — game dialogue, a manga panel, a post, a menu, a PDF. Press `Alt+J`, drag over the Japanese, then hover words for readings and definitions, click sentences for grammar and nuance, and keep the words you want in a vocabulary library.
 
 ## Highlights
 
@@ -65,9 +65,9 @@ Yomu (読む, “to read”) is a floating Japanese reading companion for anythi
 > [!NOTE]
 > The installer is not code-signed yet, so Windows SmartScreen may ask for confirmation the first time. Choose **More info → Run anyway** if you trust the build (or build it yourself with `npm run dist`).
 
-### If you used the old AutoHotkey script
+### If `Alt+J` is already taken
 
-`jisho-j.ahk` also claims `Alt+J`. Remove or disable that line in `Master.ahk` (or exit the script), then restart Yomu so it can register `Alt+J` for itself. If `Alt+J` is unavailable, Yomu automatically falls back to `Ctrl+Alt+J` and tells you on the welcome screen, in Settings, and on the Capture button. The tray menu's **Read Japanese text** item always works.
+If another app already uses `Alt+J`, Yomu automatically falls back to `Ctrl+Alt+J` and tells you on the welcome screen, in Settings, and on the Capture button. Close or reconfigure the conflicting app, then restart Yomu to get `Alt+J` back. The tray menu's **Read Japanese text** item always works.
 
 ## Requirements
 
@@ -113,7 +113,7 @@ Privacy and cost: the passage text is sent to DeepSeek only when Sensei runs. Sc
 
 ## OCR accuracy
 
-Yomu uses the OCR engine built into Windows (the same underlying engine family as the original AHK script, but driven directly). The capture pipeline adds a few things that matter a lot for Japanese:
+Yomu uses the OCR engine built into Windows. The capture pipeline adds a few things that matter a lot for Japanese:
 
 - The crop is always resized toward a **2600 px long edge** — small fonts are upscaled (up to 6×), oversized captures are downscaled. This makes a large difference for small UI and game text.
 - Images stay in **RGB** and get a light 5-point unsharp mask. Converting to plain grayscale or leaving small text untouched made Windows OCR more likely to drop dakuten (ジ → シ, ブ → フ). In testing, the current pipeline read 11–18 px Japanese text — including マジ, 待ち合わせ and 準備 — correctly.
@@ -246,7 +246,7 @@ The GitHub Actions workflow runs `npm ci`, typecheck and the production build on
 - **Some OCR punctuation is approximate.** Ellipses and long dashes may come back shorter (`…` → `・・`, `——` → `ー`), and a selection that includes artwork can pick up stray characters.
 - **Stylised or busy backgrounds** can still fool OCR; edit and re-read.
 - **Exclusive fullscreen games** may hide the overlay; use borderless windowed.
-- **`Alt+J` conflict** with the old AHK script or another app triggers the `Ctrl+Alt+J` fallback (shown prominently). Free the shortcut and restart Yomu to reclaim `Alt+J`.
+- **`Alt+J` conflict** with another app triggers the `Ctrl+Alt+J` fallback (shown prominently). Free the shortcut and restart Yomu to reclaim `Alt+J`.
 - **Jisho API** is a public, unofficial endpoint. The client uses a descriptive User-Agent, concurrency limits and caching, but the endpoint could rate-limit or change.
 - **DeepSeek** may make mistakes, especially with obscure slang; treat Sensei's answers as a study aid and trust your own reading for anything important. Model names and JSON-mode support are the provider's responsibility when using a custom endpoint.
 - **Mixing DPI displays** is handled for window placement and capture coordinates, but if a window is dragged across monitors and looks unusually sized, restart Yomu to reset its geometry. (The app re-applies bounds after cross-monitor placement to avoid a known Electron/Windows scaling quirk.)
@@ -255,7 +255,6 @@ The GitHub Actions workflow runs `npm ci`, typecheck and the production build on
 
 ## Credits
 
-- Inspired by [japanese-ocr-search](https://github.com/reofficial/japanese-ocr-search).
 - Fonts: Noto Sans JP &amp; Noto Serif JP (Google / Noto CJK), Inter, Fraunces, under the SIL Open Font License.
 - Japanese tokenization: [Kuromoji](https://github.com/atilika/kuromoji) + IPADIC.
 - Dictionary data and lookups: [Jisho.org](https://jisho.org) and JMdict (EDRDG, CC BY-SA 4.0).

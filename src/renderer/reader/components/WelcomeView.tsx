@@ -172,7 +172,7 @@ export function WelcomeView({
           <div className="welcome-note is-warn">
             <AlertTriangle size={13} />
             <span>
-              Alt+J is already taken — often by an old AutoHotkey script. Yomu is using{' '}
+              Alt+J is already taken by another app. Yomu is using{' '}
               <strong>{spokenHotkey(hotkey)}</strong> instead.
             </span>
           </div>

@@ -2,7 +2,7 @@
   "name": "yomu",
   "productName": "Yomu",
   "version": "1.0.0",
-  "description": "A beautiful Alt+J Japanese reading companion for anything on your screen.",
+  "description": "A free, open-source Japanese reading companion for Windows: OCR Japanese from games, manga, websites and PDFs, hover words for meanings, get optional AI context breakdowns, and save vocabulary.",
   "author": "reofficial",
   "license": "MIT",
   "private": true,

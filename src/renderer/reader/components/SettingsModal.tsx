@@ -613,8 +613,7 @@ export function SettingsModal({
                   <AlertTriangle size={15} />
                   <span>
                     Alt+J is being used by another app, so Yomu registered <strong>{hotkeyLabel}</strong>{' '}
-                    instead. If you still load <code>jisho-j.ahk</code> through Master.ahk, remove or disable
-                    that hotkey, then restart Yomu to get Alt+J back.
+                    instead. Close or reconfigure the app holding Alt+J, then restart Yomu to get it back.
                   </span>
                 </div>
               )}

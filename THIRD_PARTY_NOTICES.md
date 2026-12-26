@@ -69,9 +69,3 @@ shipped with each font package are in `licenses/inter-LICENSE.txt` and
   applies to the image (and any adaptation of it) independently.
 - Genshin Impact dialogue screenshots from Game8 were used only for local
   evaluation and are not redistributed in this repository.
-
-## Inspiration
-
-Yomu grew out of [japanese-ocr-search](https://github.com/reofficial/japanese-ocr-search),
-an AutoHotkey script that OCRs a highlighted region and opens Jisho. The new
-app keeps the Alt+J spirit and turns it into a full reading companion.
