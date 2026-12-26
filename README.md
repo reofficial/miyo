@@ -2,7 +2,7 @@
   <img src="build/icon.png" alt="Miyo app icon" width="112" />
   <h1>Miyo</h1>
   <p><strong>見読 — Japanese reader</strong></p>
-  <p>See Japanese? Read Japanese. Press <kbd>Alt</kbd>+<kbd>J</kbd> over any Japanese on your screen, drag a selection, then hover words, click sentences, study kanji and hear it read aloud.</p>
+  <p>See Japanese? Read Japanese. Press <kbd>Alt</kbd>+<kbd>J</kbd>, drag over any Japanese on your screen, and read.</p>
   <p>
     <a href="https://github.com/reofficial/miyo/releases/latest"><strong>Download for Windows</strong></a>
     &nbsp;·&nbsp;
@@ -19,23 +19,19 @@
 
 ![Miyo welcome screen](docs/screenshots/welcome.png)
 
-Miyo is a small Windows app for reading Japanese you come across: a line of game dialogue, a manga speech bubble, a menu, a webpage, a PDF. Press `Alt+J`, drag over the text, and it opens in a reader beside whatever you were doing. Hover a word for its reading and meaning, click it to pin the card, click a sentence for a plain-English explanation, open a kanji's stroke order, or hear the word or line read aloud with a local Japanese voice. Save the words you want to remember; move on.
+Miyo is a small Windows app for reading Japanese on your screen — a game line, manga bubble, menu, webpage or PDF. Press `Alt+J`, drag over the text, and it opens in a reader beside what you were doing. Hover words for readings and meanings, click a sentence for a plain-English explanation, study kanji, hear it read aloud, or save words for later.
 
-OCR, the dictionary card, kanji details and the optional voice all run on your PC. Word meanings come from the free [Jisho](https://jisho.org) dictionary (lookups need a connection), kanji readings and stroke order are bundled offline, and a voice model is a one-time download from Hugging Face. For deeper, sentence-level explanations and memory hooks, connect your own key to **Sensei**, Miyo's optional AI reading guide (DeepSeek, OpenAI, Google Gemini, OpenRouter, Groq, Mistral, xAI, or a custom endpoint). Screenshots and OCR text stay on your PC; only the text Sensei is asked about goes to your chosen provider.
+OCR, kanji data and the local voice run on your PC. Word meanings come from [Jisho](https://jisho.org) (lookups need a connection); kanji readings and stroke order are bundled offline; voice models download once from Hugging Face. For sentence-level explanations and AI study sheets, connect your own key to **Sensei**, Miyo's optional AI reading guide — only the text or word you ask it about is sent.
 
 ## Highlights
 
-- **Read from anywhere** — Press `Alt+J` over Japanese in a game, manga, browser or PDF, then drag a box around it. No copy-paste and no switching apps. The overlay works on every monitor, and you can remap the shortcut.
-- **Hover for the word** — See the dictionary form, reading, romaji, part of speech, JLPT level and meanings at a glance. Particles and endings also get short grammar notes. This works without an AI key.
-- **Click for the bigger picture** — Clicking a word pins its card and leaves Sensei’s panel exactly where it is. Click a sentence (or its row in Sensei) to ask Sensei, Miyo's optional AI reading guide, for that sentence's breakdown: a natural translation, tone, grammar and nuance notes, a word-by-word gloss and a summary of the whole passage. With your own key, Sensei can also catch misread slang or names.
-- **Remember it** — Every word card has a **How to recall** panel that works like a standalone study sheet: a usage note, several different mnemonics (parts story, sound-alike, meaning picture), standalone example sentences, a mnemonic for each kanji, related words and space for your own mnemonics. It is built from the word, its reading, its meanings and its kanji — never from the sentence you found it in. Open any kanji for an offline **kanji sheet** — animated stroke order, on/kun readings, JLPT and grade, clickable components, and real example words. Mnemonics are clearly labelled as creative memory aids, not etymology; no WaniKani or other proprietary mnemonic content is used.
-- **Hear it** — Click the speaker on a word card for the word, click the small speaker at the end of the passage to hear the **whole text**, or open a sentence on the right and press **Hear sentence** for that sentence alone. Miyo uses a real neural Japanese voice that runs locally (Supertonic 3 via sherpa-onnx; no Windows SAPI and no AI key). Install a ~139 MB model from Hugging Face in **Settings → Voice**, pick one of 10 voices, adjust speed and test it; the same panel lets you cancel, switch or remove it. Installed models keep their licence, and audio plays offline afterwards.
-- **Save what you're learning** — Keep words with their reading, meanings, the sentence you found them in and Sensei's note. Each saved word has a **Details** view and a **Study** view with the same standalone mnemonics, usage, examples and kanji content; your own mnemonics travel with it. Search and prune your library later.
-- **Make it comfortable** — Choose a theme — green Clover, warm Washi, Indigo or dark Sumi — adjust text size and colour coding, and decide how quickly hover cards open. Wheel scrolling is eased throughout the reader instead of jumping a notch at a time, and tall cards, Sensei and dialogs glide smoothly. Minimize and hide-to-tray keep Miyo out of the way.
-- **Move like a browser** — `Alt+←` or `Backspace` goes back one level and `Alt+→` goes forward again: through kanji parts, Settings tabs, Library Details/Study and sentence breakdowns. Back at the root closes the menu or sheet; typing in a field keeps normal Backspace behavior.
-- **Small text and vertical manga** — OCR is tuned for tiny game UI and right-to-left tategaki. If a character is still misread, **Edit text** shows the original capture so you can fix it in seconds.
-- **Private by default, no account** — OCR, kanji lookup and speech synthesis run locally, screenshots are deleted after reading, and no telemetry is collected. When Sensei is on, only the text being explained or studied goes to your chosen AI provider. Free and open source under MIT.
-- **Stays current** — Installed copies check GitHub Releases, download new versions in the background and install them when you restart or quit, so you don't run the installer every time.
+- **Read anything on screen** — Press `Alt+J` over Japanese in a game, manga, browser or PDF, drag a box, and read. Works on every monitor; remap the shortcut if needed. Small game UI and vertical manga are supported; **Edit text** fixes any OCR slips.
+- **Understand it** — Hover a word for its dictionary form, reading, POS, JLPT and meanings, plus particle/ending notes. Click a sentence for a plain-English breakdown, tone and grammar with **Sensei** (optional AI, your own key).
+- **Study it** — **How to recall** is a standalone study sheet: usage, several mnemonics, examples, per-kanji hooks, related words and your own notes, built from the word — never the sentence. Open any kanji for an offline **kanji sheet** with stroke order and clickable parts.
+- **Hear it** — A local Japanese voice reads a word from its card, the **whole passage** from one small speaker at the end of the left text, or the sentence you opened on the right (**Hear sentence**). Install the ~139 MB voice model once in **Settings → Voice**.
+- **Keep it & make it yours** — Save words for **Library → Details/Study**; choose Clover, Washi, Indigo or Sumi, adjust text size and hover delay, and use smooth scrolling with Backspace / Alt+← / Alt+→ navigation through menus and kanji parts.
+- **Private by default** — OCR, kanji and voice run locally; screenshots are deleted and there is no telemetry or account. Only what you ask Sensei about leaves your PC; free and open source under MIT.
+- **Stays current** — Installed copies update themselves from GitHub Releases in the background.
 
 ## Screenshots
 
