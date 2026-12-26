@@ -4,38 +4,35 @@
   <p><strong>見読 — see it. read it.</strong></p>
   <p>Japanese, in the wild. Press <kbd>Alt</kbd>+<kbd>J</kbd> over any Japanese on your screen, drag a selection, then hover words and click sentences to understand them.</p>
   <p>
-    <a href="https://github.com/reofficial/miyo/releases/latest"><img src="https://img.shields.io/github/v/release/reofficial/miyo?style=flat-square&color=2f6b4f&label=download" alt="Latest release" /></a>
+    <a href="https://github.com/reofficial/miyo/releases/latest"><strong>Download for Windows</strong></a>
+    &nbsp;·&nbsp;
+    <a href="#screenshots">Screenshots</a>
+    &nbsp;·&nbsp;
+    <a href="#using-miyo">How it works</a>
+  </p>
+  <p>
+    <a href="https://github.com/reofficial/miyo/releases/latest"><img src="https://img.shields.io/github/v/release/reofficial/miyo?style=flat-square&color=2f6b4f&label=latest%20release" alt="Latest release" /></a>
     <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-1c4534?style=flat-square" alt="Windows 10 and 11" />
     <a href="LICENSE"><img src="https://img.shields.io/github/license/reofficial/miyo?style=flat-square&color=55755a" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/UI-Electron%20%2B%20React-31506a?style=flat-square" alt="Electron and React" />
   </p>
 </div>
 
 ![Miyo welcome screen](docs/screenshots/welcome.png)
 
-Miyo (見読, a small wordplay on 見る “to see” and 読む “to read”) is a floating Japanese reading companion for anything you can see on your screen — game dialogue, a manga panel, a post, a menu, a PDF. Press `Alt+J` (or your own remapped shortcut), drag over the Japanese, then hover words for readings and definitions, click sentences for grammar and nuance, and keep the words you want in a vocabulary library.
+Miyo is a small Windows app for reading Japanese you come across in the wild: a line of game dialogue, a manga speech bubble, a menu, a webpage, a PDF. Press `Alt+J`, drag over the text, and it opens in a reader beside whatever you were doing. Hover a word for its reading and meaning; save the words you want to remember; move on.
 
-### The name &amp; icon
-
-The name **Miyo** comes from **見読** — 見る (to see) + 読む (to read), read *miyo*. The name and the clover-halo emblem are an original homage to **Miyo** from *Blue Archive*: her forest-green and cream palette and four-leaf-clover halo inspired the icon, seal and new colour scheme. The artwork is original — no official game art is used, and Miyo is not affiliated with or endorsed by NEXON Games or Yostar.
+The essentials need no account and no AI key. Windows' built-in OCR reads the text locally, and word meanings come from the free [Jisho](https://jisho.org) dictionary. For deeper, sentence-level explanations, connect your own key to **Sensei**, Miyo's optional AI reading guide (DeepSeek, OpenAI, Google Gemini, OpenRouter, Groq, Mistral, xAI, or a custom endpoint). Screenshots and OCR text stay on your PC; only the passage Sensei is asked about goes to your chosen provider.
 
 ## Highlights
 
-- **Select anything** — `Alt+J` opens a selection overlay on every monitor, and you can remap it to any Ctrl/Alt/Shift/Win combination (or a function key) under **Settings → Capture & OCR**. Drag over a word, a line, a sentence, or a whole paragraph. Text is captured and recognised locally with Windows OCR.
-- **Hover words, not just look them up** — a floating card shows the dictionary form, hiragana reading, romaji, part of speech, JLPT level and Jisho/JMdict senses. Particles and endings get built-in grammar notes even before Sensei says a word.
-- **Calm, configurable hover cards** — word cards wait 400 ms by default before opening; choose **Fast (150 ms)**, **Balanced (400 ms)** or **Relaxed (700 ms)** in **Settings → Reading**. Cards never pop open while you are scrolling. A tall hover card scrolls its own content and stays open even at the scroll edge; a short one forwards wheel scrolling to the word-by-word list behind it. Clicking any word opens its card immediately.
-- **Four reading themes** — **Clover** (forest green on warm cream, default), **Washi** (vermilion on warm paper), **Indigo** (indigo on cool ivory) and **Sumi** (ink-dark surfaces with cream text for low light). Every theme keeps the same hierarchy, part-of-speech colours and readable contrast, and switches live from **Settings → Reading**.
-- **Click for Sensei** — click any word (or sentence) to pin its card and open a full sentence breakdown: natural translation, literal reading, tone, grammar and nuance notes, and a word-by-word gloss for every token.
-- **Bring your own AI provider** — Sensei works with your own key from **DeepSeek, OpenAI, OpenRouter, Google Gemini, Groq, Mistral, xAI**, or any OpenAI-compatible endpoint. Choose a **Provider → Model** pair in Settings, with per-provider model lists, an “Other model ID” escape hatch and a custom endpoint option. Keys are encrypted and kept per provider.
-- **Context-aware corrections** — internet slang and game terms are where tokenizers stumble. Sensei can correct a mis-segmented word (for example 推し read as a verb form of 推す) and the hover card, underline colour and Jisho lookup immediately follow the corrected lemma.
-- **Whole-passage understanding** — natural translation, level estimate, tone, gist, a sentence-by-sentence list and “Worth noticing” cards for slang, idioms, keigo and tricky grammar.
-- **Small text is treated seriously** — captures are scaled up as far as Windows OCR allows (2600 px long edge), kept in RGB and passed through a light unsharp mask. Small UI text, dakuten and kana confusions like ジ/シ are handled far more reliably.
-- **Vertical text, right-to-left** — tall tategaki columns are detected, read top-to-bottom, grouped when a bubble wraps, and ordered right-to-left. Vertical manga speech bubbles and vertical web text come back in reading order; see the [OCR evaluation](docs/OCR-EVALUATION.md) for real Genshin Impact and manga tests.
-- **Open dictionary by default** — dictionary meanings come from the public [Jisho API](https://jisho.org/api/v1/search/words), with local prefetching and caching. An AI provider key is optional.
-- **Vocabulary library** — save words with their reading, meanings, the sentence you found them in and Sensei’s note. Search, browse and prune your collection.
-- **Local-first and private** — OCR and tokenization run on your PC. Your AI provider key is encrypted with Windows DPAPI via Electron’s `safeStorage`; screenshots are temporary files that are deleted after OCR.
-- **Seamless updates** — installed builds check GitHub Releases in the background, download a newer release silently, and finish installing it when you restart or quit. You can also check from **Settings → About → Updates** or the tray menu.
-- **Made to live on top of your game** — frameless always-on-top reader with minimize and hide-to-tray window controls, tray icon, optional launch-at-login and start-in-tray, adaptive shortcut fallback, and a proper selection overlay that works across mixed-DPI multi-monitor setups.
+- **Read from anywhere** — Press `Alt+J` over Japanese in a game, manga, browser or PDF, then drag a box around it. No copy-paste and no switching apps. The overlay works on every monitor, and you can remap the shortcut.
+- **Hover for the word** — See the dictionary form, reading, romaji, part of speech, JLPT level and meanings at a glance. Particles and endings also get short grammar notes. This works without an AI key.
+- **Click for the bigger picture** — Pin a word or click a sentence to ask Sensei, Miyo's optional AI reading guide. With your own key it returns a natural translation, tone, grammar and nuance notes, a word-by-word gloss and a summary of the whole passage, and can catch misread slang or names.
+- **Save what you're learning** — Keep words with their reading, meanings, the sentence you found them in and Sensei's note. Search and prune your library later.
+- **Make it comfortable** — Choose a theme — green Clover, warm Washi, Indigo or dark Sumi — adjust text size and colour coding, and decide how quickly hover cards open. Tall cards scroll cleanly; minimize and hide-to-tray keep Miyo out of the way.
+- **Small text and vertical manga** — OCR is tuned for tiny game UI and right-to-left tategaki. If a character is still misread, **Edit text** shows the original capture so you can fix it in seconds.
+- **Private by default, no account** — OCR runs locally, screenshots are deleted after reading, and no telemetry is collected. When Sensei is on, only the passage being explained goes to your chosen AI provider. Free and open source under MIT.
+- **Stays current** — Installed copies check GitHub Releases, download new versions in the background and install them when you restart or quit, so you don't run the installer every time.
 
 ## Screenshots
 
@@ -106,7 +103,7 @@ If the shortcut you chose is already held by another app, Miyo falls back to `Al
 1. **Press your capture shortcut** (`Alt+J` by default) or click **Capture**. The reader hides and a dimmed overlay appears on every display.
 2. **Drag** over the Japanese text. Press `Esc` (or right-click / press the shortcut again) to cancel.
 3. Miyo captures the rectangle, reads it locally and opens the reader. The original capture stays available under **Edit text** so you can fix any OCR slips and re-read the passage.
-4. **Hover a word** for its card after a short, configurable delay; **click a word** to open its card instantly and pin it. If a hover card is taller than the window, scroll inside it to read the rest — it stays open even when you reach the end. Short hover cards have nothing to scroll, so wheel-scrolling over one moves the list behind it. Move the pointer into a pinned card to scroll its content or click its buttons. Scrolling never opens a new card.
+4. **Hover a word** for its card after a short, configurable delay (400 ms by default; choose **Fast 150 ms**, **Balanced 400 ms** or **Relaxed 700 ms** in **Settings → Reading**); **click a word** to open its card instantly and pin it. If a hover card is taller than the window, scroll inside it to read the rest — it stays open even when you reach the end. Short hover cards have nothing to scroll, so wheel-scrolling over one moves the list behind it. Move the pointer into a pinned card to scroll its content or click its buttons. Scrolling never opens a new card.
 5. **Click a sentence** (in the reading pane, a sentence row, or a highlight) to see Sensei’s line-by-line breakdown. **Full passage** returns to the overview.
 6. **Save word** collects a word in the library. Copy puts the dictionary form on your clipboard; **Jisho** opens the search page in your browser.
 7. **Edit text** lets you correct OCR results or paste a passage from elsewhere. The editor shows the original capture side by side.
@@ -134,7 +131,7 @@ Miyo calls `{base-url}/chat/completions` using the OpenAI Chat Completions forma
 What Sensei does:
 
 - **Passage overview** — reads the whole selection (up to 80 numbered sentences) and returns a natural translation, level estimate, tone, summary, per-sentence translations and 0–5 high-value highlights.
-- **Sentence breakdown** — on click, receives the target sentence, its surrounding context and the analyzer’s tokens, and returns a translation, literal note, tone, grammar/nuance notes and a gloss/note for every token. It may also correct lemmata, readings or parts of speech for slang, names and mis-segmented phrases.
+- **Sentence breakdown** — on click, receives the target sentence, its surrounding context and the analyzer’s tokens, and returns a translation, literal note, tone, grammar/nuance notes and a gloss/note for every token. It may also correct lemmata, readings or parts of speech for slang, names and mis-segmented phrases (for example 推し read as a verb form of 推す).
 - **No silent failures** — API errors appear inline with **Try again** and (for auth problems) **Check Settings**. A bad key never breaks local reading or the dictionary.
 
 Privacy and cost: the passage text is sent to your selected AI provider only when Sensei runs. Screenshots and OCR text stay local. AI provider usage is billed to your own account. Provider names and model lists are guidance, not endorsements; each provider’s terms and privacy policy apply.
@@ -303,7 +300,7 @@ The GitHub Actions workflow runs `npm ci`, typecheck and the production build on
 - Optional AI explanations: your chosen provider and model (DeepSeek, OpenAI, OpenRouter, Google Gemini, Groq, Mistral, xAI, or a custom OpenAI-compatible endpoint), using your own key.
 - Updates: [electron-updater](https://github.com/electron-userland/electron-builder/tree/master/packages/electron-updater) (MIT) against GitHub Releases.
 - OCR evaluation references: [Game8’s Genshin Impact guide](https://game8.jp/genshin/668555) (game screenshots, not redistributed); [Wikipe-tan manga page 2](https://commons.wikimedia.org/wiki/File:Wikipe-tan_manga_page2.jpg) by Kasuga, CC BY-SA 3.0 (included unmodified in [docs/evaluation/](docs/evaluation/)). Details in [docs/OCR-EVALUATION.md](docs/OCR-EVALUATION.md).
-- **Name &amp; icon:** an original homage to **Miyo** from *Blue Archive*. The forest-green/cream palette and four-leaf-clover halo were inspired by her design; all Miyo artwork (icon, clover mark, application UI) is original. *Blue Archive* and its characters are © NEXON Games / Yostar; Miyo is not affiliated with or endorsed by them and ships no official game art.
+- **Name &amp; icon:** **Miyo** comes from **見読** — 見る (to see) + 読む (to read), read *miyo*. The name, clover-halo emblem and forest-green/cream palette are an original homage to **Miyo** from *Blue Archive*; all Miyo artwork (icon, clover mark, application UI) is original. *Blue Archive* and its characters are © NEXON Games / Yostar; Miyo is not affiliated with or endorsed by them and ships no official game art.
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [licenses/](licenses/) for the full attributions and license texts.
 
