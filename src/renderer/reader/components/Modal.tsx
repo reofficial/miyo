@@ -1,6 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
+const modalStack: symbol[] = [];
+
 interface ModalProps {
   onClose: () => void;
   children: ReactNode;
@@ -20,19 +22,25 @@ export function Modal({
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
+  const modalId = useRef(Symbol('modal')).current;
 
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
 
   useEffect(() => {
+    modalStack.push(modalId);
     const previous = document.activeElement as HTMLElement | null;
     const focusTimer = window.setTimeout(() => {
+      if (modalStack[modalStack.length - 1] !== modalId) return;
       const panel = panelRef.current;
       if (panel && !panel.contains(document.activeElement)) panel.focus({ preventScroll: true });
     }, 30);
 
     const onKeyDown = (event: KeyboardEvent) => {
+      // Only the topmost sheet reacts; nested sheets (e.g. kanji from study or
+      // library) close one level at a time.
+      if (modalStack[modalStack.length - 1] !== modalId) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
@@ -62,11 +70,14 @@ export function Modal({
     return () => {
       window.clearTimeout(focusTimer);
       window.removeEventListener('keydown', onKeyDown);
-      if (previous && document.contains(previous)) {
+      const wasTop = modalStack[modalStack.length - 1] === modalId;
+      const index = modalStack.lastIndexOf(modalId);
+      if (index !== -1) modalStack.splice(index, 1);
+      if (wasTop && previous && document.contains(previous)) {
         previous.focus({ preventScroll: true });
       }
     };
-  }, []);
+  }, [modalId]);
 
   return createPortal(
     <div

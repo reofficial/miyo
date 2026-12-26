@@ -278,6 +278,7 @@ export function HoverCard({
             <SpeakButton
               text={effective.surfaceWord || effective.word}
               label={`Hear ${effective.surfaceWord || effective.word}`}
+              ariaLabel={`Hear ${effective.surfaceWord || effective.word} as a word`}
               cacheSalt={ttsSalt}
               onNeedsVoice={() => onOpenSettings('voice')}
               notify={notify}
@@ -317,9 +318,7 @@ export function HoverCard({
           romaji={effective.romaji}
           posLabel={effective.posLabel}
           meanings={recallMeanings}
-          sentence={sentence.text}
-          contextTranslation={contextTranslation}
-          contextLoading={detailLoading}
+          dictionaryLoading={detailLoading}
           senseiConfigured={senseiConfigured}
           onOpenSettings={() => onOpenSettings('sensei')}
           onPin={onPin}

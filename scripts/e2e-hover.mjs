@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 // Hover-card timing / scrolling UX test. Requires the mock AI server
 // (scripts/mock-ai.mjs) for the word-by-word section.
+// Wheel scrolling is eased (lib/smoothScroll.ts), so tests wait for the glide
+// to settle before measuring instead of assuming an instant scrollTop jump.
 const require = createRequire(import.meta.url);
 const electronPath = require('electron');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -67,6 +69,25 @@ try {
     throw new Error('Timed out waiting for the hover-card dictionary');
   };
 
+  // Smooth wheel scrolling settles ~250-350 ms after the last tick; poll until
+  // the container stops moving so assertions never race the easing animation.
+  const waitForScrollSettle = async (locator, { timeout = 1800, stableFor = 140 } = {}) => {
+    const deadline = Date.now() + timeout;
+    let last = null;
+    let lastChange = Date.now();
+    while (Date.now() < deadline) {
+      const top = await locator.evaluate((el) => el.scrollTop);
+      if (last === null || Math.abs(top - last) > 0.25) {
+        last = top;
+        lastChange = Date.now();
+      } else if (Date.now() - lastChange >= stableFor) {
+        return top;
+      }
+      await page.waitForTimeout(40);
+    }
+    throw new Error(`Scroll did not settle within ${timeout} ms`);
+  };
+
   // 1. Default hover delay: should not appear within 180 ms, should appear at ~400 ms.
   const oshi = page.locator('.token', { hasText: /^推し$/ }).first();
   const oshiBox = await oshi.boundingBox();
@@ -108,7 +129,12 @@ try {
   await page.mouse.move(longBodyBox.x + longBodyBox.width / 2, longBodyBox.y + Math.min(90, longBodyBox.height / 2));
   await page.waitForTimeout(150);
   await page.mouse.wheel(0, 170);
-  await page.waitForTimeout(350);
+  // The card must stay open while its body is gliding, not only after settling.
+  await page.waitForTimeout(90);
+  const longCardDuring = await page.locator('.hover-card.is-ready').count();
+  if (longCardDuring !== 1) throw new Error('Scrollable hover card dismissed mid-glide');
+  await waitForScrollSettle(longBody);
+  await page.waitForTimeout(120);
   const longMid = await longBody.evaluate((el) => ({ scrollTop: el.scrollTop, scrollHeight: el.scrollHeight, clientHeight: el.clientHeight }));
   const senseiLongMid = await page.locator('.sensei-scroll').evaluate((el) => el.scrollTop);
   const longCardCount = await page.locator('.hover-card.is-ready').count();
@@ -123,9 +149,11 @@ try {
 
   // Scroll to the bottom, then keep scrolling: the card must stay open.
   await page.mouse.wheel(0, 2000);
-  await page.waitForTimeout(300);
+  await waitForScrollSettle(longBody);
+  await page.waitForTimeout(120);
   await page.mouse.wheel(0, 500);
-  await page.waitForTimeout(350);
+  await waitForScrollSettle(longBody);
+  await page.waitForTimeout(150);
   const longEnd = await longBody.evaluate((el) => ({ scrollTop: el.scrollTop, scrollHeight: el.scrollHeight, clientHeight: el.clientHeight }));
   const cardAtBottom = await page.locator('.hover-card.is-ready').count();
   console.log('Tall hover card at bottom:', { end: longEnd, card: cardAtBottom });
@@ -136,7 +164,8 @@ try {
 
   // Scrolling back up still works and still keeps the card open.
   await page.mouse.wheel(0, -160);
-  await page.waitForTimeout(300);
+  await waitForScrollSettle(longBody);
+  await page.waitForTimeout(120);
   const longUp = await longBody.evaluate((el) => el.scrollTop);
   const cardAfterUp = await page.locator('.hover-card.is-ready').count();
   console.log('Tall hover card after scrolling up:', { up: longUp, card: cardAfterUp });
@@ -200,7 +229,14 @@ try {
   await page.waitForTimeout(150);
   if ((await page.locator('.hover-card.is-pinned').count()) !== 0) throw new Error('Transient card turned pinned while entering');
   await page.mouse.wheel(0, 300);
-  await page.waitForTimeout(400);
+  // The card dismisses as soon as the wheel is forwarded, while the list glides.
+  await page.waitForTimeout(120);
+  const cardAfterWheelEarly = await page.locator('.hover-card').count();
+  if (cardAfterWheelEarly !== 0) throw new Error('Transient hover card should dismiss when scrolling');
+  await waitForScrollSettle(page.locator('.sensei-scroll'));
+  // Wait past the hover delay to prove the glide (and its lingering hover
+  // suppression) cannot open a card under the resting pointer afterwards.
+  await page.waitForTimeout(550);
   const afterWheel = await page.locator('.sensei-scroll').evaluate((el) => ({ top: el.scrollTop, max: el.scrollHeight - el.clientHeight }));
   const cardAfterWheel = await page.locator('.hover-card').count();
   console.log('Wheel over hover card:', { beforeWheel, afterWheel, cardAfterWheel });

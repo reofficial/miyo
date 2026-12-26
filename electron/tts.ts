@@ -12,7 +12,10 @@ import {
 } from './tts-catalog';
 import type { SpeakResult, TtsModelStatus, TtsModelView, TtsState } from '../shared/types';
 
-const MAX_TEXT_LENGTH = 600;
+// Words, a clicked sentence, or a whole captured passage. Supertonic splits
+// long input into sentence chunks internally; 3,000 characters keeps whole-
+// passage playback practical while still rejecting runaway OCR dumps.
+const MAX_TEXT_LENGTH = 3000;
 const MAX_CACHE_ENTRIES = 24;
 const FILE_TIMEOUT_MS = 10 * 60 * 1000;
 const ENGINE_IDLE_MS = 3 * 60 * 1000;

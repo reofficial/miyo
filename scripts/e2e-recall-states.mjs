@@ -43,18 +43,31 @@ try {
   const openSample = async () => {
     await page.getByRole('button', { name: /Try a sample passage/i }).click();
     await page.waitForSelector('.reader-split', { timeout: 15000 });
-    await page.waitForTimeout(700);
+    // No AI key in the first part, so there is no translation card to wait for;
+    // let the reading/Sensei layout settle before measuring token coordinates.
+    await page.waitForTimeout(900);
     await page.mouse.move(6, 6);
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(350);
   };
   const hoverWord = async (text) => {
     await page.mouse.move(6, 6);
-    await page.waitForTimeout(350);
+    await page.waitForTimeout(450);
     const token = page.locator('.token', { hasText: new RegExp(`^${text}$`) }).first();
-    const box = await token.boundingBox();
+    let box = await token.boundingBox();
     if (!box) throw new Error('No token ' + text);
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.waitForSelector('.hover-card.is-ready', { timeout: 6000 });
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      if ((await page.locator('.hover-card.is-ready').count()) > 0) break;
+      await page.waitForTimeout(700);
+    }
+    if ((await page.locator('.hover-card.is-ready').count()) === 0) {
+      await page.mouse.move(6, 6);
+      await page.waitForTimeout(400);
+      box = await token.boundingBox();
+      if (!box) throw new Error('No token after retry ' + text);
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.waitForSelector('.hover-card.is-ready', { timeout: 6000 });
+    }
     await page.waitForTimeout(300);
   };
 
@@ -67,12 +80,14 @@ try {
   const noKeyBody = (await page.locator('.hover-card .hc-recall-body').innerText()).replace(/\n+/g, ' | ');
   log('No-key recall:', noKeyBody.slice(0, 280));
   if (!/Add an AI key/i.test(noKeyBody)) throw new Error('No-key CTA missing');
-  if ((await page.locator('.hover-card .recall-block').count()) !== 0) throw new Error('AI hook shown without key');
+  if ((await page.locator('.hover-card .study-mnemonics .mnemonic-card').count()) !== 0) {
+    throw new Error('AI mnemonic shown without key');
+  }
   if ((await page.locator('.hover-card .recall-kanji-char').count()) !== 1) throw new Error('Offline kanji row missing');
   await page.screenshot({ path: path.join(outDir, 'recall-state-01-no-key.png') });
 
   // CTA opens Settings → Sensei.
-  await page.locator('.hover-card .recall-cta .link-btn').click();
+  await page.locator('.hover-card .study-cta .link-btn').click();
   await page.waitForSelector('.settings-modal', { timeout: 8000 });
   await page.waitForTimeout(400);
   const nav = (await page.locator('.settings-nav-item.is-active').innerText()).trim();
@@ -90,14 +105,14 @@ try {
   });
   await hoverWord('推し');
   await page.locator('.hover-card .hc-recall-trigger').click();
-  await page.waitForSelector('.hover-card .recall-error', { timeout: 12000 });
-  const errText = (await page.locator('.hover-card .recall-error').innerText()).replace(/\n+/g, ' | ');
+  await page.waitForSelector('.hover-card .study-error', { timeout: 12000 });
+  const errText = (await page.locator('.hover-card .study-error').innerText()).replace(/\n+/g, ' | ');
   log('Bad-key error:', errText);
   if (!/Try again/i.test(errText) || !/Check Settings/i.test(errText)) throw new Error('Recall error actions missing');
   if ((await page.locator('.hover-card .recall-kanji').count()) !== 1) throw new Error('Offline kanji hidden on AI error');
   await page.screenshot({ path: path.join(outDir, 'recall-state-03-error.png') });
 
-  await page.locator('.hover-card .recall-error .btn-ghost').click();
+  await page.locator('.hover-card .study-error .btn-ghost').click();
   await page.waitForSelector('.settings-modal', { timeout: 8000 });
   await page.waitForTimeout(400);
   const nav2 = (await page.locator('.settings-nav-item.is-active').innerText()).trim();
@@ -112,7 +127,7 @@ try {
   // 3) Good key: recall succeeds; header kanji link opens modal; card stays pinned.
   await hoverWord('推し');
   await page.locator('.hover-card .hc-recall-trigger').click();
-  await page.waitForSelector('.hover-card .recall-block', { timeout: 12000 });
+  await page.waitForSelector('.hover-card .study-mnemonics .mnemonic-card', { timeout: 12000 });
   const goodBody = (await page.locator('.hover-card .hc-recall-body').innerText()).replace(/\n+/g, ' | ');
   log('Recovered recall:', goodBody.slice(0, 240));
   if (/Add an AI key|Could not|rejected/i.test(goodBody)) throw new Error('Recall did not recover with good key');
@@ -131,11 +146,14 @@ try {
   // 4) Kana-only word with a good key: hooks appear, no kanji rows, no crash.
   await hoverWord('でも');
   await page.locator('.hover-card .hc-recall-trigger').click();
-  await page.waitForSelector('.hover-card .recall-block', { timeout: 12000 });
+  await page.waitForSelector('.hover-card .study-mnemonics .mnemonic-card', { timeout: 12000 });
   const kanaBody = (await page.locator('.hover-card .hc-recall-body').innerText()).replace(/\n+/g, ' | ');
   log('Kana-only recall:', kanaBody.slice(0, 260));
   if ((await page.locator('.hover-card .recall-kanji').count()) !== 0) throw new Error('Unexpected kanji rows for kana word');
-  if (!/MEMORY HOOK|Memory hook/i.test(kanaBody)) throw new Error('Kana-only hook missing');
+  if (!/Mnemonic|mnemonic/i.test(kanaBody)) throw new Error('Kana-only mnemonic missing');
+  if ((await page.locator('.hover-card .study-examples .study-example').count()) < 1) {
+    throw new Error('Kana-only example sentence missing');
+  }
   await page.screenshot({ path: path.join(outDir, 'recall-state-04-kana.png') });
 
   if (errors.length) throw new Error('Page errors: ' + errors.join(' | '));

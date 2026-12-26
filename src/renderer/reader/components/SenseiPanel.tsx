@@ -20,6 +20,7 @@ import type { SettingsTab } from '../types';
 import { getEffectiveToken } from '../lib/tokens';
 import { highlightMeta } from '../lib/highlights';
 import { metaForCategory } from '../lib/pos';
+import { smoothScrollTo } from '../lib/smoothScroll';
 import { SpeakButton } from './SpeakButton';
 
 interface SenseiPanelProps {
@@ -204,8 +205,11 @@ export function SenseiPanel({
   const showRefresh =
     selectedSentence === null && configured && (overviewState === 'done' || overviewState === 'error');
 
+  // Glide back to the top when the panel swaps between the passage overview
+  // and a sentence breakdown (or when a new session loads) instead of snapping.
   useEffect(() => {
-    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    const scroller = scrollRef.current;
+    if (scroller) smoothScrollTo(scroller, 0);
   }, [selectedSentence, session.id]);
 
   const translationByIndex = useMemo(() => {
@@ -279,7 +283,13 @@ export function SenseiPanel({
         {sentence && selectedSentence !== null ? (
           <div className="sentence-view">
             <div className="sentence-nav">
-              <button type="button" className="btn btn-ghost btn-sm sentence-back" onClick={onClearSelection}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm sentence-back"
+                onClick={onClearSelection}
+                title="Back to overview (Alt+← / Backspace)"
+                aria-keyshortcuts="Alt+ArrowLeft Backspace"
+              >
                 <ArrowLeft size={14} />
                 Full passage
               </button>
@@ -289,7 +299,8 @@ export function SenseiPanel({
                 </span>
                 <SpeakButton
                   text={sentence.text}
-                  label="Hear"
+                  label="Hear sentence"
+                  ariaLabel="Hear this sentence"
                   variant="pill"
                   cacheSalt={`${settings.ttsModel}|${settings.ttsSpeaker}|${settings.ttsSpeed}`}
                   onNeedsVoice={() => onOpenSettings('voice')}

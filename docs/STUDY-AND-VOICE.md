@@ -1,28 +1,33 @@
-# Study & sound — implementation notes (1.2.0)
+# Study, navigation & sound — implementation notes (1.3.0)
 
-This document covers the three study/audio additions in Miyo 1.2.0:
+This document covers the study, navigation and audio work in Miyo 1.3.0:
 
-1. **How to recall** — an optional AI memory hook combined with offline kanji parts.
-2. **Kanji sheet** — offline readings, meanings, components and KanjiVG stroke order.
-3. **Local voice** — an in-app browser/installer for lightweight Japanese TTS models from Hugging Face.
+1. **How to recall** — a standalone, Renshuu-inspired study sheet: multiple mnemonics, a usage note, standalone examples, per-kanji mnemonics, related words and your own mnemonics. It is deliberately **context-free**.
+2. **Library → Study** — the same sheet for saved words, alongside the existing Details view.
+3. **Kanji sheet** — offline readings, meanings, components, KanjiVG stroke order and browser-like part history.
+4. **Local voice** — a word speaker, one whole-passage speaker at the end of the reading text, and a sentence-only speaker after you explicitly open a sentence.
+5. **Navigation & scrolling** — Backspace / Alt+← / Alt+→ history for menus and drill-downs, plus eased wheel scrolling throughout the reader.
 
 For user-facing instructions see the [README](../README.md). For full licence texts see [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) and [`licenses/`](../licenses/).
 
 ## How to recall
 
+The goal is a study page you could use without ever seeing the passage again. The design is inspired by the multi-angle vocabulary entries on [Renshuu](https://www.renshuu.org/) — usage notes, more than one mnemonic, examples, per-kanji notes, related words and learner-written notes — but Miyo is not affiliated with Renshuu and does **not** include its content or a full SRS.
+
 ### Flow
 
-- The trigger lives at the top of every word card. Opening it pins the card (`onPin`), loads the word's kanji rows and parts, and only then starts the AI request.
-- The panel waits for the hover card's dictionary/context to settle (`contextLoading`) before asking the AI provider. This matters for words whose analyzer reading is later corrected by Sensei (for example 推し read as a form of 推す): opening the panel quickly still sends the corrected word, reading and meanings.
-- The component re-mounts when the displayed word/reading changes, so a stale hook is never shown under a corrected headword.
-- Offline kanji rows appear immediately. Each row shows meanings (up to six), part chips (clickable only when the part has data), and an optional **Stroke order** link. The AI hook text, when available, appears under the row.
-- With no AI key, the panel shows the same offline rows plus a CTA that opens **Settings → Sensei**. No request is made.
-- AI requests are serialized in the main process's `ai.recall`; the renderer keeps an in-memory cache keyed by `word|reading`, and the main process keeps an LRU of 80 responses keyed by `word|reading|surface`. **Regenerate** bypasses both.
-- The AI call can fail independently of the offline data; errors show the message, **Try again** and **Check Settings** (for auth issues). The local kanji row stays visible.
+- The trigger lives at the top of every word card. Opening it pins the card (`onPin`) and mounts `StudyPanel`; closing the card unmounts the panel, while the AI response stays in a module-level renderer cache so reopening it is instant.
+- The panel waits for the card's dictionary data (`dictionaryLoading`, which now refers only to Jisho/meaning availability) before starting the AI request. It never waits for, reads or sends the sentence breakdown. A quick open still gets the current word identity and meanings; the offline kanji rows, related words and own notes render immediately.
+- The component is keyed by the displayed word/reading, and the request is rebuilt whenever word, surface, reading, POS or meanings change, so a stale hook can never sit under a corrected headword. Responses are cached by word identity rather than by card instance.
+- **Sections:** how it's used (usage note); mnemonics (AI + yours); examples; kanji rows with on/kun readings, clickable parts and per-kanji mnemonics; related words from the local JMdict examples. A footer explains that the sheet is built from the word/reading/kanji, not a passage, and carries **Regenerate**.
+- With no AI key, the panel still shows the offline kanji/parts, related words, your own mnemonics and a CTA that opens **Settings → Sensei**. No request is made.
+- AI requests are serialized in the main process (`ai.recall`). The renderer keeps a module-level cache keyed by word identity; the main process keeps a true LRU of 80 responses keyed by `[word, reading, surface, lowercased POS, normalised meanings]`. **Regenerate** bypasses both; failures are not cached.
+- The AI call can fail independently of the offline data; errors show the message, **Try again** and **Check Settings** (for auth issues). Existing study content remains visible during a failed refresh. The local kanji rows and own notes stay available.
+- **Regenerate** keeps the previous content on screen while the new request runs and swaps it when a valid result arrives, so the card doesn't collapse or jump back to a spinner-only state.
 
-### What is sent
+### What is sent (context-free)
 
-The main process builds `<recall_data>` from the renderer request plus local kanji data:
+The main process builds the request from the renderer input plus local kanji data. It explicitly strips/ignores any context fields first (older renderer builds may still send them):
 
 ```json
 {
@@ -30,10 +35,8 @@ The main process builds `<recall_data>` from the renderer request plus local kan
   "surface": "推し",
   "reading": "おし",
   "romaji": "oshi",
-  "partOfSpeech": "Noun",
-  "meanings": ["one's favourite (idol, character, etc.)"],
-  "contextSentence": "でも、推しの新曲を聴いたら元気が出た！",
-  "contextTranslation": "But when I listened to my favourite's new song, it cheered me right up!",
+  "partOfSpeech": "noun",
+  "meanings": ["favourite (idol, character, etc.)", "push (for)", "support"],
   "kanji": [
     {
       "character": "推",
@@ -52,21 +55,63 @@ The main process builds `<recall_data>` from the renderer request plus local kan
 
 Notes:
 
+- There is **no `context`, `contextSentence`, `contextTranslation`, `sentence` or passage field** anywhere in the outgoing body or prompt. A capture-proxy regression test sends decoy context fields with every request and asserts they never leave the renderer; it also checks the raw bodies contain no decoy or passage text.
 - Components come from the local dataset; the kanji's radical is added when it is not already a component (推 → 手), so the model can use a plain-English gloss. Parts without a gloss are passed as bare characters, never fabricated meanings.
-- Up to 8 meanings are sent. Kanji meanings from KANJIDIC2 may start with a less common sense (推 starts with “conjecture”); sending the full list lets the prompt fit the word/context rather than anchoring on the first gloss.
-- The JSON contract asks for `{ wordHook, soundHook?, remember?, kanji: [{ char, hook }] }`; `normalizeRecall` enforces one hook per expected kanji, in order, and falls back to the anchor/sound hook if `wordHook` is missing.
-- A request is only sent when **How to recall** is opened with a key configured and the word is not cached. It is a separate request from the passage/sentence analysis.
+- Up to 8 meanings are sent and up to 8 meanings per kanji. Kanji meanings from KANJIDIC2 may start with a less common sense (推 starts with “conjecture”); sending the full list lets the prompt fit the word rather than anchoring on the first gloss.
+- The vocabulary's part of speech is normalised (e.g. `partOfSpeech: "noun"`), and meanings are trimmed/normalised before both the cache key and the payload.
+- The request is a separate request from passage/sentence analysis. A request is only sent when **How to recall** is opened with a key configured and the identity is not cached; **Regenerate** forces a new call.
+- The cache key deliberately includes reading, surface, POS and meanings, so 推し (noun) and 推す (verb) never share hooks, and same-word different-sense entries do not reuse stale content.
+
+### Prompt and schema
+
+- Prompt: a standalone dictionary/study entry. It instructs the model to produce a general usage note, 2–4 word mnemonics covering `parts` / `sound` / `scene`, 1–2 standalone example sentences with English, and 1–2 mnemonics for each supplied kanji using only the supplied parts, readings and meanings. It states verbatim that the model must never refer to “this sentence / passage / the reading context”. It also forbids inventing components, presenting creative associations as etymology or history, referencing other learning services, and offensive/NSFW content.
+- JSON object mode, `max_tokens: 1600`, temperature `0.8`.
+- Response contract in [`shared/types.ts`](../shared/types.ts):
+
+```ts
+type RecallMnemonicStyle = 'parts' | 'sound' | 'scene';
+interface RecallMnemonic { style: RecallMnemonicStyle; text: string; }
+interface RecallKanjiHook { character: string; mnemonics: RecallMnemonic[]; hook?: string; }
+interface RecallExample { ja: string; en: string; }
+interface WordRecall {
+  usage?: string;
+  mnemonics: RecallMnemonic[];
+  examples: RecallExample[];
+  kanji: RecallKanjiHook[];
+  // Deprecated mirrors kept only for older consumers; the 1.3.0 UI ignores them.
+  wordHook?: string; soundHook?: string; remember?: string;
+}
+```
+
+- `normalizeRecall` validates styles (with sensible aliases/fallback), deduplicates, caps at 4 word mnemonics, 3 per kanji and 3 examples, trims overlong strings (560/380/520/200/260 code points), requires both Japanese and English for examples, and maps one kanji entry per expected kanji in order. It lifts legacy `wordHook`/`soundHook`/`remember`/`hook` fields into the new shape so an older or partially compliant response still works. A response with only a usage note is rejected as `BAD_RESPONSE`; the UI shows a retryable error.
+- `RecallRequest` retains optional `context?`/`contextTranslation?` only for old-renderer compile compatibility; the 1.3.0 renderer never sends them and `ai.recall` ignores them. Legacy `WordRecall` mirrors are transitional and ignored by the UI.
+- A capture-proxy test verified the real payload from the running app: corrected word/reading (推し / おし), meanings, kanji components including 扌/隹/手 and all six 推 meanings; 17 calls produced 12 provider requests and 5 cache hits; decoy context never appeared in any request.
 
 ### Memory-aid rules
 
-The prompt is explicit that this is a creative mnemonic, not etymology: use only the supplied components and meanings, do not invent components, do not present associations as historical facts, keep it learner-friendly and concise, and avoid offensive/NSFW imagery. The UI repeats “Creative memory aid, not etymology.” No WaniKani/Koohii content is used, and no SRS/Anki queue exists in 1.2.0.
+Mnemonics are creative aids, **not etymology**. The prompt forbids inventing extra components or presenting associations as historical facts; the UI labels each style (`Parts story`, `Sound-alike`, `Meaning picture`) and tells the reader that examples/usage are study aids. No WaniKani/Koohii content is used. This is not a full SRS: there is no review queue, scheduling, grading or quiz in 1.3.0. Renshuu is a design reference only.
+
+### Your own mnemonics
+
+- Stored locally in `localStorage` under `miyo-study-notes-v1`, keyed by `word|reading`; up to 8 notes per word, 600 characters each, newest first.
+- Add, save and delete from the card or from **Library → Study**. The panel shows a `Yours` mnemonic card with a delete control; `Add your own mnemonic` opens a small textarea with a character count and inline validation.
+- Own notes are never sent to an AI provider and do not depend on a key. They load even when the AI section is loading or has failed.
+- Because the key is the word/reading, a note written for 推し shows up in both the card and Library → Study.
+
+### Library → Study
+
+- `LibraryModal` now has two views per saved word: **Details** (sentence context, gloss, Sensei note, source) and **Study** (the same standalone sheet). The tab strip is sticky inside the detail pane; switching views resets the detail scroll to the top.
+- Study uses the saved word's reading, romaji, POS and meanings (`gloss` plus dictionary senses, deduplicated). It works after the original passage is gone and does not read the saved context.
+- Kanji rows open the same `KanjiModal` as the card, nested over the Library. Closing the kanji sheet at its root returns to Library → Study; the Library's own back/forward history is independent of the kanji sheet's history.
+- A short hint in the sticky tab strip reminds users of `Alt+← / Backspace` and `Alt+→`.
 
 ### Tests
 
-- `scripts/e2e-study.mjs` — mock AI recall, kanji modal, stroke animation, component navigation/back, pinning, two-kanji words.
-- `scripts/e2e-recall-states.mjs` — no-key offline state + CTA, bad-key error + Settings link, recovery with a good key, header-kanji click keeping the card pinned, kana-only words.
-- `scripts/capture-docs.mjs` uses the mock recall endpoint for `docs/screenshots/recall.png`.
-- A local capture proxy verified the real payload (corrected word/reading, meanings, context translation, components and radical) from the running app.
+- `scripts/e2e-study.mjs` — standalone panel, multiple word mnemonics, usage, examples, per-kanji hooks, related words, no passage references in hooks/usage, own-note creation + persistence across close/reopen, two-kanji words, kanji part history/Alt+Left/Right/Backspace, root Back closing the sheet while the pinned study panel remains.
+- `scripts/e2e-recall-states.mjs` — no-key offline state + CTA, bad-key error + Settings link, recovery with a good key, header-kanji click keeping the card pinned, kana-only words, no per-sentence clutter.
+- `scripts/e2e-nav.mjs` — Library Details ↔ Study history, own note in Library Study, nested kanji sheet history over the Library, sentence breakdown history, Settings tab history and recording/typing safety.
+- `.scratch/recall-backend-test.mjs` (throwaway capture-proxy test) — 124 checks: decoy context never leaves the renderer, payload/key correctness, 12 requests for 17 calls, refresh/legacy/messy normalization, error handling. Summary in `.scratch/recall-backend-report.md`.
+- `scripts/capture-docs.mjs` uses the mock recall endpoint for `docs/screenshots/recall.png` and captures `docs/screenshots/library-study.png`.
 
 ## Kanji sheet
 
@@ -104,7 +149,9 @@ The generated dataset is a derivative work distributed under **CC BY-SA 4.0** (C
 ### UI behaviour and interpretation
 
 - **Main process:** `electron/kanji.ts` lazily loads `index.json` and `strokes.json` on the first lookup and normalizes entries into `KanjiDetail`. It prefers `paths.length` over KANJIDIC2's `strokes` when KanjiVG paths exist, so the “N strokes” label always matches the animation.
-- **Renderer:** `KanjiModal` opens from clickable kanji in the word card, recall rows/parts, component chips and the “Stroke order” link. It supports back/forward navigation through component history. Parts without data remain static rather than opening an empty sheet.
+- **Renderer:** `KanjiModal` opens from clickable kanji in the word card, recall/study rows, related words, component chips and the “Stroke order” link. Parts without data remain static rather than opening an empty sheet.
+- **History (1.3.0):** each sheet keeps `{ character, scrollTop }` entries and an index. Clicking a part pushes an entry; the header shows a compact **Back / Forward** group (Forward disabled at the end), `step 2 of 3` when there is history, and `aria-keyshortcuts` hints. `Alt+←` / `Backspace` and `Alt+→` drive the same history through the navigation registry; Back at the root closes the sheet. Each step restores its own scroll position after the kanji detail loads. The title/readings/parts refresh immediately while the new sheet loads.
+- **Nested modals:** opened from Library → Study, the sheet sits above the Library in the modal stack; Escape/Back close only the sheet, returning to the Library's Study view. The Library controller is inactive while the kanji controller is on top.
 - **Stroke player:** `KanjiStrokePlayer` renders KanjiVG centre-lines with `fill:none`, `stroke-linecap/linejoin:round`. Each path gets `pathLength=1` and an animated `stroke-dashoffset` from 1 → 0. Controls: previous/next stroke, play/pause/replay, live “n / N” badge. `prefers-reduced-motion` starts completed and disables autoplay, while manual stepping still works.
 - **Readings/meanings:** up to six meanings are shown in the heading with the remainder below. Kanji with no KANJIDIC2 reading show the character and an explanatory line instead of empty sections.
 - **JLPT:** KANJIDIC2's `jlpt` field is the legacy four-level scale (1 = hardest). The sheet maps 1→N1, 2→N2, 3→N4, 4→N5, marks the chip as approximate in a tooltip, and explains the mapping in the footer. These are not official JLPT assignments.
@@ -117,13 +164,13 @@ The generated dataset is a derivative work distributed under **CC BY-SA 4.0** (C
 ### Engine and model
 
 - Runtime: [`sherpa-onnx-node`](https://www.npmjs.com/package/sherpa-onnx-node) **2.0.4** (Apache-2.0) with the `sherpa-onnx-win-x64` 2.0.4 prebuilt N-API addon (ONNX Runtime 1.28.2, MIT). No `node-gyp` or `electron-rebuild`; it loads unmodified in Electron 45.8.2 (N-API 10).
-- Model catalog: [`electron/tts-catalog.ts`](../electron/tts-catalog.ts). 1.2.0 ships one curated entry:
+- Model catalog: [`electron/tts-catalog.ts`](../electron/tts-catalog.ts). 1.3.0 ships one curated entry:
   - **Supertonic 3 — Compact** (`supertonic-3-ja`), Suptone, 10 upstream voice styles (F1–F5, M1–M5), 44.1 kHz mono, ~145.3 MB required files + 15 KB OpenRAIL-M licence text, 8 diffusion steps.
   - Files download from the sherpa-onnx int8 export `csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11` at revision `cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4`; the licence comes from `Supertone/supertonic-3` at revision `3cadd1ee6394adea1bd021217a0e650ede09a323`. Every URL is revision-pinned and every file has an exact byte size and SHA-256.
   - Licence: **BigScience OpenRAIL-M** for the weights; the mirror's MIT `LICENSE` applies to Suptone sample code, not the weights. The install folder includes `LICENSE-openrail.txt`, a manifest with per-file hashes, and all model files. The UI shows attribution and a licence link before install and requires an explicit consent step; it states Miyo is not affiliated with or endorsed by Suptone.
 - No weights are bundled in the installer; the app never downloads during playback, only from an explicit Install action.
 
-### Why only one model in 1.2.0
+### Why only one model in 1.3.0
 
 The model browser is intentionally curated against three gates: lightweight and runnable in this engine; Japanese verified; terms that allow download/use.
 
@@ -156,21 +203,25 @@ The catalog type is engine-aware (`supertonic` / `vits` config builders exist), 
   - Supertonic emits roughly 0.36–0.73 s of leading/trailing silence. `trimSilence` finds the first/last sample above 0.007, keeps 75 ms of padding and applies a short fade.
   - The trimmed float samples are encoded in-process as 16-bit mono PCM WAV, returned as base64, and cached in memory (LRU, 24 clips). The renderer plays a data URL via `new Audio(...)`; the CSP allows `media-src 'self' data: blob:`.
   - Measured on the development PC (Ryzen 7 5800X3D): model load ~0.6–0.75 s; 2-character word ~0.44 s; 3.6 s of speech ~0.8 s; 12 s ~2.1 s (RTF 0.175–0.33). A trimmed 推し clip was 0.61 s and ~54 KB; a repeat was served in <10 ms. Local synthesis adds a few hundred MB RSS while loaded; the main process reported ~512 MB after several generations in the Electron probe.
+  - **Whole-passage support (1.3.0):** the per-request text limit was raised from 600 to **3,000 characters**. Supertonic itself splits long input into sentence chunks internally (≈120 Japanese characters per chunk, 0.3 s gaps), so one request can read the whole captured text sequentially. Generation is still a single queued job; on long passages the spinner can remain for several seconds before audio starts. `e2e-voice` synthesizes a 608-character test passage in one call and checks its WAV format/duration.
 - Renderer (`lib/speech.ts`, `SpeakButton`):
   - One shared audio element at a time; one button shows loading/playing state, all others remain idle.
   - A `NO_VOICE`/`NOT_INSTALLED` result shows a toast and opens **Settings → Voice**; other errors show the message. Stop while loading/playing is handled without leaving a stuck spinner.
   - Cache keys include the text and a salt of model/speaker/speed, so changing voice settings changes the key and regenerates.
-- UI:
+  - `SpeakButton` supports an icon variant and a pill variant, and an optional more specific `ariaLabel` while keeping the visible label short.
+- UI (1.3.0):
+  - **Word** — small speaker icon in a word card's header; reads the surface/dictionary word.
+  - **Whole passage** — one small circular speaker at the end of the left reading text, next to “That’s the whole selection”; reads `session.tokenized.text` in full. It is the only audio control in the left pane; there is no speaker after each sentence.
+  - **One sentence** — `Hear sentence` pill in the right-hand sentence breakdown bar (`Sentence 2 of 3`), visible only after the user explicitly opens a sentence under **Sentence by sentence**. There is no audio on the sentence rows themselves, and the word card no longer carries a sentence-audio button.
   - `VoiceSettings` — state card, speaker dropdown, speed slider, test phrase, model card with licence/attribution, size, voices, consent panel, progress + Cancel, install/select/remove, Hugging Face links, privacy note. All actions have inline error states.
-  - `SpeakButton` — icon button in the word-card header and a pill **Hear** button in the sentence breakdown bar.
 
 ### Packaging and verification
 
 - `sherpa-onnx-node` and `sherpa-onnx-win-x64` are production dependencies; `sherpa-onnx-node` is external in the esbuild main bundle. `asarUnpack` unpacks both packages so the `.node` addon and its sibling `onnxruntime.dll`, `sherpa-onnx-c-api.dll` and `onnxruntime_providers_shared.dll` are loadable from `app.asar.unpacked`.
 - Build on Windows x64 with optional dependencies enabled (`npm ci`); do not use `--omit=optional`.
 - The packaged build is tested for: `app.asar.unpacked/node_modules/sherpa-onnx-win-x64` files, TTS state, model install (or a pre-seeded model), synthesis, and playback. The installer is ~23 MB larger for the native runtime; the kanji dataset adds ~10.65 MiB as extra resources. Voice weights are not in the installer.
-- `scripts/e2e-voice.mjs` (npm `e2e:voice`) exercises consent, cancel, full download + checksums + licence on disk, direct WAV output and caching, speaker/speed settings, test voice, word-card audio, sentence audio, remove, and the no-voice recovery path. It needs the mock AI server and a network connection; the first run downloads ~139 MB to a throwaway profile.
-- `scripts/e2e-study.mjs` and `scripts/e2e-recall-states.mjs` cover the study and kanji flows.
+- `scripts/e2e-voice.mjs` (npm `e2e:voice`) exercises consent, cancel, full download + checksums + licence on disk, direct WAV output and caching, a 608-character whole-passage synthesis, speaker/speed settings, test voice, word audio, whole-passage icon audio, opened-sentence audio, absence of per-sentence buttons, remove, and the no-voice recovery path. It needs the mock AI server and a network connection; the first run downloads ~139 MB to a throwaway profile.
+- `scripts/e2e-study.mjs`, `scripts/e2e-recall-states.mjs`, `scripts/e2e-nav.mjs` and `scripts/e2e-scroll.mjs` cover the study, kanji, navigation and scrolling flows.
 
 ### Adding a voice model
 
@@ -184,18 +235,69 @@ The catalog type is engine-aware (`supertonic` / `vits` config builders exist), 
 ### Known limitations / future work
 
 - One model in the catalog; the voice browser's copy says more will be added when compatible, properly licensed models qualify.
-- No hard cancellation of a single in-flight synthesis; the request queue finishes and the renderer ignores stale results. A worker-thread engine would allow terminating generation and deterministic engine unload; it was left out of 1.2.0 after the main-process async path proved responsive (137 event-loop ticks during an 11.8 s generation).
-- No paragraph/selection playback; **Hear** reads the selected sentence, and long sentences (>~600 characters) are rejected with a clear message. There is no audio download/export.
+- No hard cancellation of a single in-flight synthesis; the request queue finishes and the renderer ignores stale results. A worker-thread engine would allow terminating generation and deterministic engine unload. Whole-passage synthesis in particular keeps running in the main process if you press Stop during generation.
+- Whole-passage audio is one generated clip from one request; there is no streaming start, word-level highlighting, sentence skip control or audio export. A 3,000-character passage can take a noticeable time to generate and uses several MB of memory; most captures are far shorter. Long-text support is verified at 608 characters.
+- Single-sentence audio is intentionally available only after opening a sentence; there is no speaker on every sentence row and none in the word card. Word audio in the card header reads the word only.
 - No listening tests or ASR round-trip were performed for release; waveform/format checks and native synthesis are covered, and quality is ultimately model-dependent. Names, numbers and unusual readings may be wrong.
 - A future engine/model update should invalidate cached clips (cache keys include model id; add a model revision if files change). Speech clips are in-memory only, so restarting clears them.
 - Voice downloads depend on Hugging Face availability; there is no mirror fallback yet. The model is community-converted for sherpa-onnx, not an official Suptone distribution.
 
-## Verification summary (1.2.0 work)
+## Navigation history
 
-- `npm run typecheck` and `npm run build` pass on the final tree.
-- Full Playwright E2E suite run on the final build: `e2e-tokenizer`, `e2e-ai`, `e2e-ai2`, `e2e-resume`, `e2e-manual-library`, `e2e-hotkey`, `e2e-hotkey-remap`, `e2e-smoke`, `e2e-ocr`, `e2e-smallfont`, `e2e-hover`, `e2e-themes`, `e2e-vertical`, `e2e-manga`, `e2e-multi` (200% DPI secondary display), plus the new `e2e-study`, `e2e-recall-states` and `e2e-voice`.
-- Study/kanji E2E covers mock recall, kanji sheet, animated strokes, component navigation/back, pinning and two-kanji words; recall-state E2E covers no-key CTA, bad-key error + Settings link, recovery, header-kanji pinning and kana-only words.
-- `e2e-voice.mjs` outcome: 10 speakers, 145,310,775 bytes on disk, licence + manifest present, 44.1 kHz WAV, trimmed 0.61 s 推し clip, cached replay in ~7 ms, install cancel clean, remove clears config and files, no-voice click opens Voice settings with a toast.
-- A local capture proxy verified the real recall payload from the running app: corrected word/reading (推し / おし), meanings, context translation, and kanji components including the radical (扌/隹/手) and all six 推 meanings.
-- **Packaged 1.2.0 build:** the native voice engine loads from `app.asar.unpacked`, a seeded model is detected/selected, `speak` returns a valid 44.1 kHz WAV, recall and the kanji sheet work, and word audio plays from the card. Kanji data loads from `resources/kanji`; licences and notices are present in `resources/`.
-- **Updater:** the packaged build downloaded a fake 9.9.9 local feed and surfaced “restart to finish installing”; the real 1.1.4 → 1.2.0 GitHub feed path was verified after publishing. See `.scratch/release-notes-1.2.0.md` (maintainer notes).
+### Behaviour
+
+- `Alt+←` and `Backspace` go back one step; `Alt+→` goes forward. The kanji sheet also shows visible Back/Forward buttons with the same semantics; Forward is disabled when there is nowhere to go.
+- Scopes:
+  - **Kanji sheet:** each part you open is a history entry; Back at the root closes the sheet and returns to whatever opened it (card or Library Study). Forward reopens parts; each entry restores its scroll position.
+  - **Settings:** each tab click pushes a tab entry; Back walks visited tabs, then closes Settings at the first tab. Forward walks forward again. Opening Settings fresh resets history to its initial tab.
+  - **Library:** Details ↔ Study are history entries; a nested kanji sheet has its own independent stack on top. Back at Details closes the Library; Forward reopens Study if you came back from it.
+  - **Sentence breakdowns:** selecting a sentence pushes an entry; Back walks previous sentences and then returns to the overview; Forward reopens the sentence you left (including from the overview). Clicking around after going back trims the forward branch, browser-style. Back on the overview does nothing.
+- The topmost open controller handles the keys. While a modal (including a nested kanji sheet) is open, the Reader's sentence controller is disabled so keys never act on content behind the dialog. When a modal has no history of its own (e.g. paste/edit), Back does nothing rather than reaching behind it.
+- `Backspace` is ignored in inputs, textareas, selects, contenteditable elements and `role="textbox"` so editing text, API keys, search and mnemonics is never hijacked. IME composition, `event.repeat`, already-handled events and modifier combinations other than Alt are ignored.
+- During **hotkey recording** in Capture & OCR, navigation is suppressed (`setNavigationSuppressed(true)`); the recorder handles Backspace/Alt itself. Escape still cancels recording; Escape closes only the topmost modal through the shared modal stack.
+- The Reader's sentence controller is active only when no App modal and no local kanji sheet is open. It calls `closeHover()` before changing sentences.
+
+### Implementation
+
+- [`src/renderer/reader/lib/navigation.ts`](../src/renderer/reader/lib/navigation.ts):
+  - A module-level controller stack; `useNavController(active, { back, forward })` pushes the controller while active/mounted and removes it on cleanup. The last registered active controller is topmost.
+  - `installNavigationHotkeys()` installs one window capture keydown listener. Handlers return `boolean`; when handled, the event is `preventDefault()`ed and `stopPropagation()`ed. Editable targets and suppressed state are skipped before consulting controllers. `NAV_BACK_HINT`/`NAV_FORWARD_HINT` are shared by titles and the About screen.
+  - `useHistoryState<T>(initial)` is the small history reducer used by Settings and Library (`value`, `push`, `back`, `forward`, `canBack`, `canForward`, `reset`).
+- [`src/renderer/reader/components/Modal.tsx`](../src/renderer/reader/components/Modal.tsx):
+  - A module-level modal stack. Only the topmost modal handles Escape and Tab focus trapping; Escape closes one level at a time, so Escape over a kanji sheet over the Library closes only the sheet. Focus is restored only when the closing modal was topmost.
+- Settings uses `useHistoryState<SettingsTab>` and resets scroll on tab change; `KanjiModal` uses its `{ character, scrollTop }` history; `LibraryModal` uses `useHistoryState<'details' | 'study'>`; `ReaderView` keeps the sentence history and registers/removes its controller based on `modalOpen`/`kanjiChar`.
+- `scripts/e2e-nav.mjs` verifies sentence history (including multi-step Alt+Left/Backspace), Library views, nested kanji over Library, Settings tabs, Backspace inside a note/search/API field, and suppression while recording a shortcut.
+
+## Smooth scrolling
+
+### Behaviour
+
+- Wheel scrolling in every scroll container is eased through `requestAnimationFrame` with an ease-out cubic curve (250–350 ms, distance-scaled). A notch no longer jumps a fixed distance in one frame; repeated ticks accumulate into one target so a continuous gesture glides and settles after the last tick.
+- The handler is installed once at app start (`installSmoothWheel()` in `src/renderer/reader/main.tsx`). It only takes over plain vertical wheel input: editable controls, ctrl/meta (zoom/browser zoom), shift and horizontal-dominant gestures keep their native behaviour. Reduced-motion preferences apply the target instantly.
+- Chaining: the innermost scrollable ancestor with room in the wheel direction receives the scroll; at an edge it walks outward to the next scrollable ancestor, preserving native-like overflow chaining (e.g. document/body, reading pane, Sensei, modal bodies, Library list/detail).
+- Hover cards keep their own ownership rules in `ReaderView`:
+  - A tall card scrolls its `.hc-body` internally; a tall transient card stays open at its edge rather than dismissing.
+  - A short transient card has nothing to scroll; the wheel is forwarded to the content behind it and the card dismisses.
+  - A pinned card scrolls its body first, then the page behind at the edge.
+  - Hover suppression lasts through a wheel glide (plus a short beat) and pointer intent: a deliberate pointer move after a wheel tick can still open a card, while content gliding under a resting cursor cannot. Programmatic resets (e.g. Sensei's scroll-to-top on sentence change, card top on study open) are silent and do not suppress hover in other panes.
+- Programmatic helpers: `smoothScrollTo(el, top, { announce? })` (silent by default), `smoothScrollBy(el, delta, { announce? })` (announces by default), plus `smoothScrollTarget(el)` (pending target), `isSmoothScrolling(el)`, `findScrollableAncestor(el, deltaY)` and `normalizeWheelDeltaY(event, el)`.
+- Scroll activity is broadcast as `miyo:scroll-activity` (`{ el, active, top }`) only for announced (wheel) glides. ReaderView scopes suppression to the token's own scroll container so a glide in one pane never blocks hover in another.
+- `prefers-reduced-motion: reduce` makes wheel jumps instant; `e2e-scroll` covers this emulation.
+
+### Implementation and tests
+
+- [`src/renderer/reader/lib/smoothScroll.ts`](../src/renderer/reader/lib/smoothScroll.ts) — rAF animations per element, pending-target accessors, chaining helpers and the single wheel listener.
+- `scripts/e2e-scroll.mjs` — verifies eased reading/Sensei/Library/Settings/card/modals scrolling, frame progression, chaining, tall/short/pinned hover-card semantics, hover safety after wheel, reduced motion, and scroll preservation during nav history.
+- `scripts/e2e-hover.mjs` — updated timings and assertions for the smooth path while keeping hover delay, tall-card internal scroll, short-card forwarding, pinning and instant click semantics.
+
+## Verification summary (1.3.0 work)
+
+- `npm run typecheck` and `npm run build` pass on the final tree; `npm run dist` produced `Miyo-Setup-1.3.0.exe` (173,507,622 bytes; SHA-256 `8ac63a702e8ba7fea4c72c5674b5753bc0e7cc77a9da0b7585808fe77f48ff1f`).
+- **Full core Playwright suite on the final build:** `e2e-tokenizer`, `e2e-ai`, `e2e-ai2`, `e2e-resume`, `e2e-manual-library`, `e2e-hotkey`, `e2e-hotkey-remap`, `e2e-smoke`, `e2e-ocr`, `e2e-smallfont`, `e2e-hover`, `e2e-scroll`, `e2e-study`, `e2e-recall-states`, `e2e-nav`, `e2e-themes`, `e2e-vertical`, `e2e-manga` — all passed; `e2e-multi` passed on the 200% DPI secondary display; `e2e-voice` passed on the final build.
+- Study/recall: `e2e-study` → `STUDY_OK`; `e2e-recall-states` → `RECALL_STATES_OK`; backend capture-proxy test → 124/124 checks, decoy context never sent (17 calls → 12 provider requests, 5 cache hits). The 608-character passage produced a 111.96 s WAV (~9.9 MB) in ~22.4 s.
+- Navigation: `e2e-nav` → `NAV_OK` (sentence history, Library Details/Study, nested kanji over Library, Settings tabs, Backspace in fields, recording suppression).
+- Voice: `e2e-voice` → `VOICE_OK` on the final build (real model install, word/whole-passage/opened-sentence audio, 608-character passage synthesis, no per-sentence buttons, remove, no-voice recovery).
+- Smooth scroll: `e2e-scroll` → `SCROLL_E2E_OK` (16 checks); `e2e-hover` passed with the original semantics; design and measurements in `.scratch/scroll-report.md`.
+- **Packaged 1.3.0 build** (`release/win-unpacked`): version 1.3.0; native TTS loads from `app.asar.unpacked`, seeded model detected, synthesis returns a valid 44.1 kHz WAV; whole-passage and word audio play; the study sheet loads; kanji data loads from `resources/kanji`; Backspace/Alt+← at the kanji root closes only the sheet; page-error free.
+- **Updater:** the packaged 1.3.0 build downloaded a fake 9.9.9 feed (100%) and surfaced “ready to restart”; the real 1.2.0 → 1.3.0 GitHub feed path was verified after publishing. Full results are in `.scratch/release-notes-1.3.0.md`.
+- Docs screenshots recaptured from the final build, including `recall.png`, `library-study.png`, `sentence-breakdown.png`, `whole-passage-audio.png` and the refreshed Voice settings.

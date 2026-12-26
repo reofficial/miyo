@@ -97,7 +97,8 @@ try {
 
   // "How to recall" study panel + offline kanji sheet for the pinned word.
   await page.locator('.hover-card .hc-recall-trigger').click();
-  await page.waitForSelector('.hover-card .recall-block', { timeout: 12000 });
+  await page.waitForSelector('.hover-card .study-usage', { timeout: 12000 });
+  await page.waitForSelector('.hover-card .study-mnemonics .mnemonic-card', { timeout: 12000 });
   await page.mouse.move(90, 560);
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(shots, 'recall.png') });
@@ -150,6 +151,18 @@ try {
   await page.waitForTimeout(200);
   await page.screenshot({ path: path.join(shots, 'library.png') });
   console.log('Library items:', await page.locator('.library-item').count());
+
+  // Study view for 推し: standalone usage, multiple mnemonics, examples and
+  // per-kanji hooks, available without the original passage.
+  await page.locator('.library-item', { hasText: '推し' }).first().click();
+  await page.waitForTimeout(300);
+  await page.locator('.library-view-tab', { hasText: 'Study' }).click();
+  await page.waitForSelector('.library-study .study-usage', { timeout: 12000 });
+  await page.waitForSelector('.library-study .study-mnemonics .mnemonic-card', { timeout: 12000 });
+  await page.waitForSelector('.library-study .recall-kanji', { timeout: 12000 });
+  await page.mouse.move(35, 35);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: path.join(shots, 'library-study.png') });
   await page.getByRole('button', { name: 'Close library' }).click();
   await page.waitForTimeout(300);
 

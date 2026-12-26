@@ -17,6 +17,7 @@ import {
   type SavedWord,
 } from './lib/storage';
 import { primeJisho } from './lib/jishoCache';
+import { installNavigationHotkeys } from './lib/navigation';
 import { cleanError } from './lib/errors';
 import type { SettingsTab, ToastItem } from './types';
 import { TitleBar } from './components/TitleBar';
@@ -75,6 +76,10 @@ export default function App() {
   useEffect(() => {
     applyTheme(prefs.theme);
   }, [prefs.theme]);
+
+  useEffect(() => {
+    installNavigationHotkeys();
+  }, []);
 
   const savedRef = useRef(savedWords);
   useEffect(() => {
@@ -416,7 +421,13 @@ export default function App() {
       )}
 
       {modal?.type === 'library' && (
-        <LibraryModal words={savedWords} onRemove={removeSavedWord} onClose={closeModal} />
+        <LibraryModal
+          words={savedWords}
+          onRemove={removeSavedWord}
+          onClose={closeModal}
+          senseiConfigured={!!settings?.aiConfigured}
+          onOpenSettings={(tab) => setModal({ type: 'settings', tab: tab ?? 'sensei' })}
+        />
       )}
 
       {(modal?.type === 'paste' || modal?.type === 'edit') && (

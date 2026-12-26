@@ -28,10 +28,11 @@ OCR, the dictionary card, kanji details and the optional voice all run on your P
 - **Read from anywhere** — Press `Alt+J` over Japanese in a game, manga, browser or PDF, then drag a box around it. No copy-paste and no switching apps. The overlay works on every monitor, and you can remap the shortcut.
 - **Hover for the word** — See the dictionary form, reading, romaji, part of speech, JLPT level and meanings at a glance. Particles and endings also get short grammar notes. This works without an AI key.
 - **Click for the bigger picture** — Clicking a word pins its card and leaves Sensei’s panel exactly where it is. Click a sentence (or its row in Sensei) to ask Sensei, Miyo's optional AI reading guide, for that sentence's breakdown: a natural translation, tone, grammar and nuance notes, a word-by-word gloss and a summary of the whole passage. With your own key, Sensei can also catch misread slang or names.
-- **Remember it** — Every word card has a **How to recall** panel: a vivid, original memory hook written by Sensei, plus the word's kanji broken into parts with plain-English meanings. Open any kanji for an offline **kanji sheet** — animated stroke order, on/kun readings, JLPT and grade, clickable components, and real example words. Hooks are clearly labelled as creative memory aids, not etymology; no WaniKani or other proprietary mnemonic content is used.
-- **Hear it** — Click the speaker on a word card or **Hear** in a sentence breakdown. Miyo uses a real neural Japanese voice that runs locally (Supertonic 3 via sherpa-onnx; no Windows SAPI and no AI key). Install a ~139 MB model from Hugging Face in **Settings → Voice**, pick one of 10 voices, adjust speed and test it; the same panel lets you cancel, switch or remove it. Installed models keep their licence, and words and sentences play offline afterwards.
-- **Save what you're learning** — Keep words with their reading, meanings, the sentence you found them in and Sensei's note. Search and prune your library later.
-- **Make it comfortable** — Choose a theme — green Clover, warm Washi, Indigo or dark Sumi — adjust text size and colour coding, and decide how quickly hover cards open. Tall cards scroll cleanly; minimize and hide-to-tray keep Miyo out of the way.
+- **Remember it** — Every word card has a **How to recall** panel that works like a standalone study sheet: a usage note, several different mnemonics (parts story, sound-alike, meaning picture), standalone example sentences, a mnemonic for each kanji, related words and space for your own mnemonics. It is built from the word, its reading, its meanings and its kanji — never from the sentence you found it in. Open any kanji for an offline **kanji sheet** — animated stroke order, on/kun readings, JLPT and grade, clickable components, and real example words. Mnemonics are clearly labelled as creative memory aids, not etymology; no WaniKani or other proprietary mnemonic content is used.
+- **Hear it** — Click the speaker on a word card for the word, click the small speaker at the end of the passage to hear the **whole text**, or open a sentence on the right and press **Hear sentence** for that sentence alone. Miyo uses a real neural Japanese voice that runs locally (Supertonic 3 via sherpa-onnx; no Windows SAPI and no AI key). Install a ~139 MB model from Hugging Face in **Settings → Voice**, pick one of 10 voices, adjust speed and test it; the same panel lets you cancel, switch or remove it. Installed models keep their licence, and audio plays offline afterwards.
+- **Save what you're learning** — Keep words with their reading, meanings, the sentence you found them in and Sensei's note. Each saved word has a **Details** view and a **Study** view with the same standalone mnemonics, usage, examples and kanji content; your own mnemonics travel with it. Search and prune your library later.
+- **Make it comfortable** — Choose a theme — green Clover, warm Washi, Indigo or dark Sumi — adjust text size and colour coding, and decide how quickly hover cards open. Wheel scrolling is eased throughout the reader instead of jumping a notch at a time, and tall cards, Sensei and dialogs glide smoothly. Minimize and hide-to-tray keep Miyo out of the way.
+- **Move like a browser** — `Alt+←` or `Backspace` goes back one level and `Alt+→` goes forward again: through kanji parts, Settings tabs, Library Details/Study and sentence breakdowns. Back at the root closes the menu or sheet; typing in a field keeps normal Backspace behavior.
 - **Small text and vertical manga** — OCR is tuned for tiny game UI and right-to-left tategaki. If a character is still misread, **Edit text** shows the original capture so you can fix it in seconds.
 - **Private by default, no account** — OCR, kanji lookup and speech synthesis run locally, screenshots are deleted after reading, and no telemetry is collected. When Sensei is on, only the text being explained or studied goes to your chosen AI provider. Free and open source under MIT.
 - **Stays current** — Installed copies check GitHub Releases, download new versions in the background and install them when you restart or quit, so you don't run the installer every time.
@@ -45,23 +46,23 @@ OCR, the dictionary card, kanji details and the optional voice all run on your P
 </tr>
 <tr>
 <td align="center"><em>Sensei reads the whole passage: translation, level, tone, gist and per-sentence translations.</em></td>
-<td align="center"><em>A word card pinned while Sensei breaks down the sentence; the speaker and Hear controls are in the card header and sentence bar.</em></td>
+<td align="center"><em>A word card pinned while Sensei breaks down the sentence. Word audio is in the card header; whole-passage audio is the small speaker at the end of the left text; the clicked sentence has <strong>Hear sentence</strong> on the right.</em></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/screenshots/recall.png" alt="How to recall panel with memory hook and kanji parts" /></td>
+<td width="50%"><img src="docs/screenshots/recall.png" alt="How to recall study panel with usage, multiple mnemonics and kanji parts" /></td>
 <td width="50%"><img src="docs/screenshots/kanji.png" alt="Kanji sheet with animated stroke order, readings, parts and example words" /></td>
 </tr>
 <tr>
-<td align="center"><em><strong>How to recall</strong>: a memory hook for the word, plus its kanji, parts and plain-English meanings — local kanji data, AI hook.</em></td>
+<td align="center"><em><strong>How to recall</strong>: standalone usage, several mnemonic angles, examples and per-kanji hooks, plus your own notes — built from the word, not the passage.</em></td>
 <td align="center"><em>Kanji sheet: KanjiVG stroke order, readings, clickable parts and common example words. Data credits are below.</em></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/settings-voice.png" alt="Miyo settings — Voice, with local voice controls and a Hugging Face model" /></td>
-<td width="50%"><img src="docs/screenshots/library.png" alt="Vocabulary library" /></td>
+<td width="50%"><img src="docs/screenshots/library-study.png" alt="Library Study view with usage, mnemonics, examples and kanji" /></td>
 </tr>
 <tr>
 <td align="center"><em>Settings → Voice: install one lightweight model from Hugging Face, pick a voice, adjust speed and test it.</em></td>
-<td align="center"><em>Saved words keep their reading, meanings, source sentence and Sensei’s note.</em></td>
+<td align="center"><em>Library → <strong>Study</strong>: every saved word gets the standalone study sheet, even after the original passage is gone. <strong>Details</strong> keeps the source sentence and Sensei’s note.</em></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/settings-reading.png" alt="Miyo settings — Reading" /></td>
@@ -118,12 +119,25 @@ If the shortcut you chose is already held by another app, Miyo falls back to `Al
 1. **Press your capture shortcut** (`Alt+J` by default) or click **Capture**. The reader hides and a dimmed overlay appears on every display.
 2. **Drag** over the Japanese text. Press `Esc` (or right-click / press the shortcut again) to cancel.
 3. Miyo captures the rectangle, reads it locally and opens the reader. The original capture stays available under **Edit text** so you can fix any OCR slips and re-read the passage.
-4. **Hover a word** for its card after a short, configurable delay (400 ms by default; choose **Fast 150 ms**, **Balanced 400 ms** or **Relaxed 700 ms** in **Settings → Reading**); **click a word** to open its card instantly and pin it. Pinning a word only opens the card — Sensei’s panel on the right stays exactly as it was. If a hover card is taller than the window, scroll inside it to read the rest — it stays open even when you reach the end. Short hover cards have nothing to scroll, so wheel-scrolling over one moves the list behind it. Move the pointer into a pinned card to scroll its content or click its buttons. Scrolling never opens a new card.
-5. **Click a sentence** — its row in Sensei, a highlight, or the sentence text around its words — to see Sensei’s line-by-line breakdown. **Full passage** returns to the overview.
-6. **Hear it** — click the speaker icon in a word card’s header, or **Hear** beside the sentence count in a breakdown. If no voice is installed yet, Miyo opens **Settings → Voice** with a short explanation; install the recommended model once and playback works offline afterwards. While a clip is being generated the button shows a spinner; while it plays it becomes a stop button. Repeated words and sentences are served from a small in-memory cache.
-7. **Study it** — open **How to recall** inside a word card to pin the card and expand the study panel. With an AI key you get an original memory hook; without one you still get the offline kanji parts and a shortcut to add a key. Click a kanji character (in the card header, the study rows, or a part chip) to open the kanji sheet: play, pause, step or replay the stroke order; read on/kun readings, JLPT, grade and radical; click component chips to jump to their own sheets; and check common example words. The card and modal credit their data sources.
-8. **Save word** collects a word in the library. Copy puts the dictionary form on your clipboard; **Jisho** opens the search page in your browser.
+4. **Hover a word** for its card after a short, configurable delay (400 ms by default; choose **Fast 150 ms**, **Balanced 400 ms** or **Relaxed 700 ms** in **Settings → Reading**); **click a word** to open its card instantly and pin it. Pinning a word only opens the card — Sensei’s panel on the right stays exactly as it was. Wheel scrolling is eased: the reading pane, Sensei, tall hover cards and dialogs glide to a stop instead of jumping. If a hover card is taller than the window, scroll inside it to read the rest — it stays open even when you reach the end. Short hover cards have nothing to scroll, so wheel-scrolling over one moves the list behind it. Move the pointer into a pinned card to scroll its content or click its buttons. Scrolling never opens a new card, and stopping a glide never opens one by accident.
+5. **Click a sentence** — its row in Sensei, a highlight, or the sentence text around its words — to see Sensei’s line-by-line breakdown. **Full passage** (or `Alt+←` / `Backspace`) returns to the overview; `Alt+→` reopens the sentence you left, and several sentences you opened form a small back/forward history. Clicking the left pane’s sentence text never plays audio; audio is opt-in.
+6. **Hear it** — three deliberate controls, no speaker on every line:
+   - **Word** — the speaker in a word card’s header.
+   - **Whole passage** — the small speaker at the end of the left reading text (next to “That’s the whole selection”); it reads the entire captured text.
+   - **One sentence** — open a sentence on the right and press **Hear sentence** beside the sentence count. Sentence playback appears only for the sentence you explicitly opened.
+   If no voice is installed yet, a speaker click opens **Settings → Voice** with a short explanation; install the recommended model once and playback works offline afterwards. While a clip is generated the button shows a spinner; while it plays it becomes a stop button. Repeated words, sentences and passages are served from a small in-memory cache.
+7. **Study it** — open **How to recall** inside a word card to pin the card and expand the standalone study sheet: usage, several mnemonics, examples, per-kanji hooks, related words and your own mnemonics. With an AI key the sheet is generated from the word, reading, meanings and kanji — **never** from the sentence or passage; without a key you still get the offline kanji parts, your own notes and a shortcut to add a key. Click a kanji character (in the card header, the study rows, or a part chip) to open the kanji sheet: play, pause, step or replay the stroke order; read on/kun readings, JLPT, grade and radical; click component chips to jump to their own sheets; and check common example words. The card and modal credit their data sources.
+8. **Save word** collects a word in the library. Open **Library** to switch between **Details** (the source sentence, meanings and Sensei’s note) and **Study** (the standalone sheet, including your own mnemonics). Copy puts the dictionary form on your clipboard; **Jisho** opens the search page in your browser.
 9. **Edit text** lets you correct OCR results or paste a passage from elsewhere. The editor shows the original capture side by side.
+
+### Moving back and forward
+
+Menus and drill-down views follow browser-style history:
+
+- `Alt+←` or `Backspace` goes back one step; `Alt+→` goes forward again. The kanji sheet also has visible Back/Forward buttons with the same behavior.
+- It works in the **kanji sheet** (each part you open is a step; Back at the first kanji closes the sheet), **Settings** tabs (Back at the first tab closes Settings), **Library** (Details ↔ Study and nested kanji sheets; Back at Details closes the Library) and **sentence breakdowns** (previous sentence, then the overview). In the reading pane, Back from the overview does nothing.
+- `Backspace` is ignored while you are typing in a field (search, notes, API keys, hotkey capture). During shortcut recording, navigation keys are handled by the recorder, not by history. `Escape` still closes only the topmost dialog or sheet.
+- Going back and forward is not a page reload: scroll position in a kanji sheet and the kanji sheet’s own part history are preserved per step.
 
 ### Capture tips
 
@@ -149,7 +163,8 @@ What Sensei does:
 
 - **Passage overview** — reads the whole selection (up to 80 numbered sentences) and returns a natural translation, level estimate, tone, summary, per-sentence translations and 0–5 high-value highlights.
 - **Sentence breakdown** — on click, receives the target sentence, its surrounding context and the analyzer’s tokens, and returns a translation, literal note, tone, grammar/nuance notes and a gloss/note for every token. It may also correct lemmata, readings or parts of speech for slang, names and mis-segmented phrases (for example 推し read as a verb form of 推す).
-- **No silent failures** — API errors appear inline with **Try again** and (for auth problems) **Check Settings**. A bad key never breaks local reading or the dictionary.
+- **Standalone study sheet** — **How to recall** asks for a general usage note, several word mnemonics, standalone examples and per-kanji mnemonics. It receives only the word, reading, part of speech, meanings and local kanji data — never the sentence or passage — so hooks are reusable and do not leak reading context.
+- **No silent failures** — API errors appear inline with **Try again** and (for auth problems) **Check Settings**. A bad key never breaks local reading, the dictionary, offline kanji or your own mnemonics.
 
 Privacy and cost: the passage text is sent to your selected AI provider only when Sensei runs. Screenshots and OCR text stay local. AI provider usage is billed to your own account. Provider names and model lists are guidance, not endorsements; each provider’s terms and privacy policy apply.
 
@@ -157,12 +172,20 @@ Privacy and cost: the passage text is sent to your selected AI provider only whe
 
 ### How to recall
 
-Every word card has a **How to recall** panel at the top; opening it pins the card so you can read and scroll comfortably. It combines two independent layers:
+Every word card has a **How to recall** panel; opening it pins the card so you can read and scroll comfortably. It is a **standalone study sheet** for the word — built from the word, its reading, its part of speech/meanings and its kanji — and it intentionally never reads or mentions the sentence or passage around it. Open the same word later from the Library and you get the same sheet, even after the original passage is gone.
 
-- **Offline kanji parts** — from the bundled KANJIDIC2/KRADFILE/KanjiVG data. Each kanji shows its meanings, common parts with plain-English glosses, and a **Stroke order** link. This works with no AI key and no connection. Clicking a component opens its own kanji sheet; if a rare component shape has no data it stays a static chip rather than a dead-end link.
-- **A memory hook (optional AI)** — when Sensei is configured, Miyo sends the word, reading, meanings, sentence context and the *local* kanji parts to your AI provider and asks for a short, original mnemonic: a word hook, an optional sound/context hook, a one-line anchor, and a hook for each kanji using only the supplied parts and meanings. **Regenerate** asks for a fresh angle; results are cached locally so the same card opens instantly. Errors show **Try again** and **Check Settings** inline, and the offline kanji row remains available even when the AI request fails.
+The page is inspired by the multi-angle vocabulary pages on [Renshuu](https://www.renshuu.org/) (not affiliated): several ways into a word rather than one hook. With Sensei configured it shows:
 
-Memory hooks are creative aids, **not etymology**. The prompt forbids inventing extra components or presenting associations as historical facts, and the UI labels them as creative. Miyo does not include WaniKani, Koohii or other proprietary mnemonic content; there is no SRS queue or WaniKani sync.
+- **How it’s used** — a short general usage note: register, common patterns and collocations, or a warning about how the word is normally written.
+- **Mnemonics** — two to four memory angles labelled **Parts story**, **Sound-alike** and **Meaning picture**, so you can pick the one that sticks. They are creative aids, not etymology; the prompt forbids inventing components or presenting associations as historical facts.
+- **Examples** — one or two standalone example sentences with English translations.
+- **Kanji & parts** — for each kanji in the word: on/kun readings, clickable component chips, meanings and one or two per-kanji mnemonics that use only the supplied parts and readings. Local example words provide a short **Related words** list.
+- **Yours** — write up to eight mnemonics of your own per word. They are stored on this PC and appear alongside the AI ones in the card and in **Library → Study**.
+- **Regenerate** asks for a fresh set. Responses are normalized (styles validated, duplicates dropped, lengths capped) and cached in memory by word, reading, surface form, part of speech and meanings — never by sentence context — so different readings of the same word don't share stale hooks. Errors show **Try again** and **Check Settings** inline; offline kanji, related words and your own mnemonics remain available even when the AI request fails or no key is set.
+
+**Context-free by construction:** the request contains the word, surface, reading, romaji, part of speech, meanings and local kanji data (character, parts with glosses, meanings, on/kun readings). It contains no sentence, translation or surrounding text. The prompt explicitly tells the model never to refer to a sentence/passage/reading context, and the main process ignores any context fields even if an older renderer sends them.
+
+This is standalone study content, **not a full spaced-repetition system**: there is no review queue, scheduling, grading or quiz in 1.3.0, and no WaniKani or Koohii content. Renshuu is an inspiration for the layout and multi-angle notes, not an affiliation or endorsement.
 
 ### Kanji sheet
 
@@ -170,7 +193,7 @@ Click any kanji character in a word card, in a recall row, or in a component chi
 
 - **Stroke order** — KanjiVG stroke centre-lines rendered in Miyo's own player: play/pause, previous/next stroke, replay, and a live stroke counter. The motion respects `prefers-reduced-motion` (it still lets you step manually). Stroke counts follow KanjiVG when paths exist.
 - **Readings & meanings** — on'yomi, kun'yomi, English meanings, grade, radical, and an approximate JLPT label. KANJIDIC2 still stores the legacy four-level JLPT scale; Miyo maps it to N1/N2/N4/N5 and labels the mapping as approximate rather than official.
-- **Parts** — component chips with glosses, sourced from KanjiVG/KRADFILE; they are explicitly a memory aid, not an etymology claim. Navigate into a part's sheet and back with the arrow.
+- **Parts** — component chips with glosses, sourced from KanjiVG/KRADFILE; they are explicitly a memory aid, not an etymology claim. Click a part to open its own sheet. The header keeps a small back/forward history: use the buttons, `Alt+←` / `Backspace`, or `Alt+→`; the step label (“step 2 of 3”) shows where you are, each step remembers its own scroll position, and Back at the first kanji closes the sheet.
 - **Common words** — up to three JMdict examples, with a **Common** badge where the source marks a priority word.
 - **Coverage** — 13,122 kanji entries, 6,431 with stroke animation (79,194 paths), and 5,228 with example words; 6,691 less-common kanji have metadata but no stroke paths, and the sheet says so instead of showing an empty player. A few rare component glyphs are absent from Noto JP; Miyo falls back to Windows' CJK fonts for those chips.
 
@@ -183,12 +206,16 @@ Voice is optional and modelled as a small, honest model browser rather than a hi
 1. Open **Settings → Voice**. Before anything is downloaded, the panel explains what the model is, how big it is, who made it and which licence applies.
 2. Click **Install**. A consent step shows the download size, where files are stored, the model credit and the licence link; installing is an explicit acceptance of the licence. The download comes from Hugging Face, is pinned to a specific revision, and every file is verified by size and SHA-256. Progress, bytes, retry-with-backoff, cancel and disk-space checks are built in; a cancelled install leaves no partial files and is not shown as an error.
 3. Once installed, choose one of the 10 voice styles (F1–F5, M1–M5), set speed from 0.70× to 1.50×, and **Test voice**. The model is active immediately and the setting persists.
-4. Play words from the speaker in a word card and sentences from **Hear** in a breakdown. Playback is local and cached; Supertonic's fixed leading/trailing silence is trimmed, and a stable seed makes repeats identical. Click the stop button to stop playback. Removing a model is a two-step confirmation; deleting the active model clears the selection and the next speaker click guides you back to **Settings → Voice**.
+4. There are three audio controls, each opt-in and local: the **word** speaker in a word card’s header; the small **whole-passage** speaker at the end of the left reading text (it reads the entire captured text, up to ~3,000 characters); and **Hear sentence** on the right, which appears only after you open a specific sentence under **Sentence by sentence**. There is no speaker after every sentence row or line. Playback is cached in memory; Supertonic’s fixed leading/trailing silence is trimmed, and a stable seed makes repeats identical. Click the stop button to stop playback. Removing a model is a two-step confirmation; deleting the active model clears the selection and the next speaker click guides you back to **Settings → Voice**.
 5. If a voice is not installed, a speaker click explains that and opens **Settings → Voice** directly — there is no silent failure or system-voice fallback.
+
+![Whole-passage audio playing from the single speaker at the end of the reading text; sentence rows on the right have no audio buttons](docs/screenshots/whole-passage-audio.png)
+
+<sub><em>Whole-passage audio: one small speaker at the end of the reading text. Sentence rows stay quiet; after you open a sentence, <strong>Hear sentence</strong> appears on the right.</em></sub>
 
 **What runs under the hood:** [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 2.0.4 (Apache-2.0) with ONNX Runtime (MIT). The current catalog contains **Supertonic 3 — Compact** by Suptone (~139 MB, 10 voices, 44.1 kHz, OpenRAIL-M; int8 export by the sherpa-onnx project from the official `Supertone/supertonic-3` weights). No model weights are bundled in the installer. Models are stored under `%APPDATA%\Miyo\tts\models\<model-id>\` with their licence text and a manifest; the app can switch, remove and reinstall them independently of updates.
 
-The browser is deliberately curated: a model only appears if it is lightweight enough, loads in this engine, is verified for Japanese, and has terms that allow download and use. At 1.2.0 that means one recommended model with ten voices. VITS zh/ja conversions were rejected (unclear voice/weight rights), and Japanese Kokoro is not yet available in sherpa-onnx 2.0.4; the catalog architecture is ready for more models when they qualify. See [docs/STUDY-AND-VOICE.md](docs/STUDY-AND-VOICE.md) for the evaluation notes and licences.
+The browser is deliberately curated: a model only appears if it is lightweight enough, loads in this engine, is verified for Japanese, and has terms that allow download and use. At 1.3.0 that means one recommended model with ten voices. VITS zh/ja conversions were rejected (unclear voice/weight rights), and Japanese Kokoro is not yet available in sherpa-onnx 2.0.4; the catalog architecture is ready for more models when they qualify. See [docs/STUDY-AND-VOICE.md](docs/STUDY-AND-VOICE.md) for the evaluation notes and licences.
 
 ## OCR accuracy
 
@@ -211,11 +238,11 @@ The test images, exact outputs and alternatives evaluated (Tesseract.js `jpn_ver
 | Capture text and tokenization | Local only (Windows OCR + Kuromoji dictionary). |
 | AI provider API key | Stored encrypted for your Windows account via Electron `safeStorage` (DPAPI), one key per provider. An environment variable can be used instead. |
 | Passage text | Sent to your selected AI provider only when you have a key and Sensei analyses/refreshes it. |
-| How to recall | Kanji readings, meanings, parts and stroke order are local. With a key, the word, reading, meanings, sentence context/translation and those local kanji parts are sent to your AI provider to generate the hook; the result is cached in memory for the session. |
+| How to recall | Kanji readings, meanings, parts, stroke order, related words and your own mnemonics are local. With a key, only the word, surface form, reading, romaji, part of speech, meanings and those local kanji parts are sent to your AI provider — **no sentence, translation or surrounding passage**. Results are cached in memory for the session. |
 | Hovered words | Looked up on `jisho.org` (the query word only). Results are cached locally in `jisho-cache.json`. |
 | Kanji sheet | Local only; reads bundled `resources/kanji` data. No network request. |
-| Local voice | Model files are downloaded from Hugging Face only when you install or update a voice; the licence and manifest are saved with them under `%APPDATA%\Miyo\tts\models\`. Synthesis runs locally: the text you play is never sent to a speech service. |
-| Library, prefs, last reading | `localStorage` inside Miyo's Electron profile on this PC. Last-reading storage omits the screenshot. |
+| Local voice | Model files are downloaded from Hugging Face only when you install or update a voice; the licence and manifest are saved with them under `%APPDATA%\Miyo\tts\models\`. Synthesis runs locally: the word, opened sentence or whole passage you play is never sent to a speech service. |
+| Library, prefs, last reading, own mnemonics | `localStorage` inside Miyo's Electron profile on this PC. Last-reading storage omits the screenshot. Your mnemonics are stored under `miyo-study-notes-v1` and never sent to an AI provider. |
 | Updates | Installed builds check the public GitHub Releases feed for a newer version and download the update package from GitHub. No account or personal data is sent. |
 | Config | `%APPDATA%\Miyo\config.json` (contains provider, base URL/model, voice model/speaker/speed and encrypted keys, not plaintext keys). |
 
@@ -233,7 +260,8 @@ There is no analytics, telemetry or account system. The only network requests ar
 | Dictionary | Jisho.org public word API (prefetch queue, in-flight de-duplication, persistent cache) |
 | Context AI | OpenAI-compatible Chat Completions (DeepSeek, OpenAI, OpenRouter, Google Gemini, Groq, Mistral, xAI, or custom endpoint), JSON object mode, provider/model picker, per-provider encrypted keys, optional environment keys |
 | Kanji data | Offline KANJIDIC2 + KRADFILE + KanjiVG stroke paths + JMdict examples, built reproducibly by `scripts/build-kanji-data.mjs` (~10.65 MiB JSON in `resources/kanji/`, bundled as extra resources, CC BY-SA 3.0/4.0) |
-| Study | **How to recall** combines local kanji parts with an optional AI mnemonic prompt; JSON-mode recall responses are normalized and cached per word; the kanji sheet renders KanjiVG paths as animated centre-line strokes |
+| Study | **How to recall** is a standalone, context-free study sheet: local kanji parts and related words plus an optional AI prompt for usage, multi-angle mnemonics, examples and per-kanji hooks; normalized and LRU-cached by word identity; own mnemonics live in `localStorage`; the kanji sheet renders KanjiVG paths as animated centre-line strokes |
+| Navigation & scrolling | A small navigation-controller registry (`lib/navigation.ts`) gives Backspace / Alt+← / Alt+→ browser-like history to kanji parts, Settings tabs, Library views and sentence breakdowns; one rAF-eased wheel handler (`lib/smoothScroll.ts`) smooths every scroll container while preserving hover-card ownership and forwarding |
 | Local voice | `sherpa-onnx-node` 2.0.4 + ONNX Runtime; download-on-demand Supertonic 3 int8 from Hugging Face (pinned revision, per-file SHA-256, consent, cancel/retry), stored under `%APPDATA%\Miyo\tts\models`; async on-device synthesis in the main process, silence trimming, stable seeds and in-memory playback cache; native runtime unpacked from asar |
 | Updates | `electron-updater` + GitHub Releases: background check, silent download, install on restart/quit |
 | Persistence | JSON config (provider/model, shortcut, voice model/speaker/speed, per-provider DPAPI keys), local Jisho cache, installed voice models, `localStorage` for library/prefs/last session |
@@ -251,13 +279,16 @@ Capture shortcut (Alt+J by default)
                                 ├─ renderer shows tokens immediately
                                 ├─ prefetch Jisho terms in background
                                 └─ Sensei overview request (if an AI provider is configured)
-                                     └─ click sentence → sentence breakdown request
-                                          ├─ How to recall → local kanji parts + optional recall request
-                                          ├─ kanji click → offline kanji sheet + stroke player
-                                          └─ Hear / speaker → local TTS model (installed separately)
+                                      ├─ hover/click word → card (grammar + Jisho + overview highlights)
+                                           │    ├─ How to recall → local kanji/parts + own notes + optional context-free study request
+                                           │    └─ word speaker → local TTS
+                                      ├─ click sentence → sentence breakdown request
+                                           │    ├─ Hear sentence → local TTS (only for the opened sentence)
+                                           │    └─ kanji click → offline kanji sheet + stroke player + part history
+                                      └─ speaker at the end of the left text → whole-passage local TTS
 ```
 
-While hovering, the card synthesizes: built-in particle/ending grammar + Jisho dictionary + Sensei overview highlights, upgrading automatically to token-level notes and lemma corrections once the sentence breakdown arrives. **How to recall** waits for that context to settle before asking Sensei, so a quick click still sends meanings and the corrected reading; the offline kanji row is available immediately and whether or not the request succeeds. Audio is synthesized only from already-installed model files — starting playback never downloads anything.
+While hovering, the card synthesizes: built-in particle/ending grammar + Jisho dictionary + Sensei overview highlights, upgrading automatically to token-level notes and lemma corrections once the sentence breakdown arrives. **How to recall** is independent of that sentence context: it uses the card’s current word identity, meanings and local kanji parts, and neither waits for nor sends the sentence or passage. The offline kanji row, related words and your own mnemonics are available immediately and whether or not the AI request succeeds. Audio is synthesized only from already-installed model files — starting playback never downloads anything.
 
 ### Project layout
 
@@ -282,7 +313,11 @@ src/renderer/
   shared/               shared brand mark (CloverMark) used by the reader and overlay
   overlay/              the capture selection overlay
   reader/               reader app: welcome, reading pane, Sensei, hover cards, library, settings
-  reader/study.css      recall panel, kanji sheet and stroke-player styles
+  reader/lib/navigation.ts   back/forward controller registry, Backspace/Alt+←/Alt+→ hotkeys
+  reader/lib/smoothScroll.ts rAF-eased wheel scrolling and shared scroll helpers
+  reader/lib/studyNotes.ts   localStorage store for your own mnemonics
+  reader/components/StudyPanel.tsx  standalone study sheet (card and Library → Study)
+  reader/study.css      study sheet, library study, kanji sheet and stroke-player styles
   reader/voice.css      local voice settings and model-browser styles
   reader/themes.css     Washi, Indigo and Sumi palettes plus the Sumi surface overrides
   fonts/                bundled Japanese variable fonts (WOFF2)
@@ -332,9 +367,11 @@ node scripts/e2e-hotkey-remap.mjs  # record Ctrl+Alt+K, suspend during recording
 node scripts/e2e-smoke.mjs         # offline welcome → sample → hover → pin → settings
 node scripts/e2e-ocr.mjs           # synthetic screen window → overlay drag → OCR → edit → cancel → empty error
 node scripts/e2e-smallfont.mjs     # 11–18 px Japanese text through the OCR pipeline
-node scripts/e2e-hover.mjs         # hover delay, tall-card internal scroll, short-card wheel forwarding, instant click
-node scripts/e2e-study.mjs         # How to recall, kanji sheet, stroke player, component navigation, pinning
+node scripts/e2e-hover.mjs         # hover delay, tall-card internal scroll, short-card wheel forwarding, instant click, smooth-scroll hover safety
+node scripts/e2e-scroll.mjs        # eased wheel scrolling across reading/Sensei/cards/modals, edge chaining, reduced motion, nav scroll preservation
+node scripts/e2e-study.mjs         # standalone study sheet, multiple mnemonics, own notes, examples, per-kanji hooks, kanji part history
 node scripts/e2e-recall-states.mjs # no-key CTA, bad-key recovery, kana-only words, header-kanji pinning
+node scripts/e2e-nav.mjs           # Backspace / Alt+← / Alt+→ across sentences, kanji parts, Library views, Settings tabs; typing and hotkey-recording safety
 node scripts/e2e-themes.mjs        # theme picker, contrast, persistence, legacy prefs, minimize/restore
 node scripts/e2e-vertical.mjs      # synthetic tategaki: right-to-left columns, wrapped bubbles, merged fragments
 node scripts/e2e-manga.mjs         # real vertical manga speech bubble (CC BY-SA fixture in docs/evaluation)
@@ -342,7 +379,7 @@ TARGET_SCALE=2 node scripts/e2e-multi.mjs  # capture on a 200% DPI secondary mon
 
 # local voice: real Hugging Face download (~139 MB), synthesis, playback, remove and no-voice flow.
 # Needs the mock AI server and an internet connection; uses a throwaway profile.
-npm run e2e:voice                  # install/consent/cancel → verify → speaker/speed/test → word + sentence audio → remove → recovery
+npm run e2e:voice                  # install/consent/cancel → verify → speaker/speed/test → word + whole-passage + opened-sentence audio → long-text synthesis → remove → recovery
 
 # after `npm run dist`, test the updater against a fake local feed (packaged app):
 node scripts/e2e-updater.mjs       # checks → downloads a fake 9.9.9 release → "Restart & install" state
@@ -350,7 +387,7 @@ node scripts/e2e-updater.mjs       # checks → downloads a fake 9.9.9 release �
 
 The UI tests use `playwright-core` against the local Electron binary; no browser download is needed. The AI tests never call a real provider. Add any provider key in Settings for live use. Auto-update checks/downloads are exercised against a local feed in a packaged build (`scripts/e2e-updater.mjs`); silent install uses electron-updater’s standard NSIS flow.
 
-To refresh the README assets, start the mock server and run `node scripts/capture-docs.mjs` (Sensei, recall, kanji, voice, reader, settings and library screenshots; it installs the voice model once into the throwaway profile), and `node scripts/capture-overlay-doc.mjs` (the visual-novel overlay demo).
+To refresh the README assets, start the mock server and run `node scripts/capture-docs.mjs` (Sensei, study, kanji, voice, reader, settings and Library Details/Study screenshots; it installs the voice model once into the throwaway profile), and `node scripts/capture-overlay-doc.mjs` (the visual-novel overlay demo).
 
 The GitHub Actions workflow runs `npm ci`, typecheck and the production build on `windows-latest`. It does not run the UI E2E suite or download voice models.
 
@@ -364,11 +401,12 @@ The GitHub Actions workflow runs `npm ci`, typecheck and the production build on
 - **Exclusive fullscreen games** may hide the overlay; use borderless windowed.
 - **Shortcut conflict** with another app triggers the `Alt+J` → `Ctrl+Alt+J` → `Ctrl+Shift+J` fallback (shown prominently). Remap the shortcut in **Settings → Capture & OCR**, or free the conflicting combination and choose it again; no restart is needed. Very small key sets (single keys or modified punctuation) are rejected to avoid accidental triggers.
 - **Remapping records one key combination.** Function keys can be used alone; other shortcuts need at least one of Ctrl, Alt, Shift or Win. `Alt+F4` is reserved by Windows and cannot be recorded.
+- **Back/forward is menu history, not browser history.** `Alt+←` / `Backspace` / `Alt+→` act on the topmost open menu or drill-down (kanji parts, Settings tabs, Library views, sentence breakdowns); at the root, Back closes that menu/sheet, and closed dialogs are not reopened by Forward. Keys are ignored in text fields and during shortcut recording. Smooth wheel scrolling respects `prefers-reduced-motion`; rapid wheel ticks are coalesced into one eased target, and hover cards deliberately ignore a glide that is still settling.
 - **Jisho API** is a public, unofficial endpoint. The client uses a descriptive User-Agent, concurrency limits and caching, but the endpoint could rate-limit or change.
 - **AI providers** may make mistakes, especially with obscure slang or smaller models; treat Sensei’s answers as a study aid and trust your own reading for anything important. Model availability, pricing, rate limits and JSON-mode support are the provider’s responsibility. A curated model list may age; use **Other model ID…** or **Custom** for current models. Automated checks cover the protocol via a local mock; live provider endpoints are not tested here.
-- **Memory hooks are creative.** "How to recall" is a mnemonic device, not an etymological dictionary. Sensei is instructed to use only the supplied components and meanings and not to invent history, but a hook can still be odd, subjective or unhelpful; **Regenerate** or ignore it. Kanji parts come from KanjiVG/KRADFILE and are shown as memory aids. There is no spaced-repetition queue, WaniKani sync or Anki export in 1.2.0.
+- **Study content is a creative aid, not a dictionary.** "How to recall" gives multiple mnemonics plus an AI usage note and example sentences. Sensei is instructed to use only the supplied components, readings and meanings, never to refer to the passage, and not to invent history, but a mnemonic can still be odd or unhelpful and an example or usage note can contain a mistake; use **Regenerate**, edit or ignore them, and confirm real usage in your reading. Kanji parts come from KanjiVG/KRADFILE and are shown as memory aids. There is **no spaced-repetition queue, review scheduling, quiz, WaniKani sync or Anki export** in 1.3.0 — the Library → Study sheet is standalone reference material, inspired by Renshuu-style vocabulary pages but not a full SRS.
 - **Kanji coverage is broad, not universal.** The bundled dataset has 13,122 entries (KANJIDIC2 ∪ KanjiVG), 6,431 with stroke animation and 5,228 with example words; rarer characters may show readings only or a "no details" state. JLPT labels are approximate mappings from KANJIDIC2’s legacy 4-level scale, not official assignments. A few rare component glyphs are missing from Noto CJK and rely on Windows’ CJK fallback fonts; those parts remain static chips when no kanji data exists.
-- **One voice model today.** The voice browser lists Supertonic 3 — Compact (10 voices) because it is the only lightweight Japanese model in this engine that is both turnkey and clearly licensed for download; VITS game-voice conversions and unavailable Kokoro Japanese builds are intentionally not listed. More models can be added to the catalog when they qualify. Naturalness varies by voice and text, and names, numbers, emoji or unusual readings may be spoken imperfectly; the UI and docs do not claim a listening-tested quality score. Voice playback covers words and the selected sentence (up to ~600 characters), not whole passages, and long sentences can take a moment to synthesize.
+- **One voice model today.** The voice browser lists Supertonic 3 — Compact (10 voices) because it is the only lightweight Japanese model in this engine that is both turnkey and clearly licensed for download; VITS game-voice conversions and unavailable Kokoro Japanese builds are intentionally not listed. More models can be added to the catalog when they qualify. Naturalness varies by voice and text, and names, numbers, emoji or unusual readings may be spoken imperfectly; the UI and docs do not claim a listening-tested quality score. Voice playback covers a word, the sentence you opened on the right, or the whole captured passage from the small speaker at the end of the left text (up to ~3,000 characters). Whole-passage synthesis is one sequential job: on long passages the spinner can show for several seconds before audio starts, and there is no word-level highlighting or audio export. Single-sentence playback deliberately appears only after you open a sentence; there is no speaker on every sentence line.
 - **Voice downloads are network-bound.** Installing a model streams ~139 MB from Hugging Face and verifies each file; a blocked or unstable connection can make installation fail (retries and a clear error are shown). The model is downloaded, not bundled; models survive app updates. A loaded voice uses a few hundred MB of RAM, so close Miyo or remove the model if you need the memory. Supertonic’s weights are OpenRAIL-M: review its use restrictions before installing (Miyo shows the licence and requires an explicit install step).
 - **Portable vs installed updates.** Background install-on-restart is designed for the NSIS-installed build. If you run `release\win-unpacked\Miyo.exe` directly, install once with the setup to get seamless updates; update checks in the portable copy may prompt/install into the normal per-user app location.
 - **Mixing DPI displays** is handled for window placement and capture coordinates, but if a window is dragged across monitors and looks unusually sized, restart Miyo to reset its geometry. (The app re-applies bounds after cross-monitor placement to avoid a known Electron/Windows scaling quirk.)

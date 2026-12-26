@@ -6,9 +6,19 @@ import { DEFAULT_HOVER_DELAY_MS, type ReaderPrefs, type SavedWord } from '../lib
 import type { SettingsTab } from '../types';
 import { getEffectiveToken } from '../lib/tokens';
 import { LEGEND_ORDER, POS_META } from '../lib/pos';
+import {
+  SCROLL_ACTIVITY_EVENT,
+  findScrollableAncestor,
+  normalizeWheelDeltaY,
+  smoothScrollBy,
+  smoothScrollTarget,
+  type ScrollActivityDetail,
+} from '../lib/smoothScroll';
+import { useNavController } from '../lib/navigation';
 import { HoverCard } from './HoverCard';
 import { KanjiModal } from './KanjiModal';
 import { SenseiPanel } from './SenseiPanel';
+import { SpeakButton } from './SpeakButton';
 
 interface ReaderViewProps {
   session: Session;
@@ -41,36 +51,19 @@ interface HoverState {
 }
 
 const CLOSE_DELAY = 230;
-/** After a wheel tick, don't let hover cards pop open while the page is still moving. */
+/** After a wheel tick or glide, don't let hover cards pop open while the page is still moving. */
 const SCROLL_HOVER_SUPPRESS_MS = 220;
 
-function wheelDeltaY(event: WheelEvent, scroller: HTMLElement): number {
-  if (event.deltaMode === 1) return event.deltaY * 16;
-  if (event.deltaMode === 2) return event.deltaY * scroller.clientHeight;
-  return event.deltaY;
-}
-
-function scrollableAncestor(start: Element | null): HTMLElement | null {
-  let node: Element | null = start;
-  while (node && node !== document.body && node !== document.documentElement) {
-    const el = node as HTMLElement;
-    const overflowY = window.getComputedStyle(el).overflowY;
-    if (
-      (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') &&
-      el.scrollHeight > el.clientHeight + 1
-    ) {
-      return el;
-    }
-    node = node.parentElement;
-  }
-  return null;
-}
-
 /** Find the scroll container behind an open hover card at a screen point. */
-function scrollableUnder(card: HTMLElement, x: number, y: number): HTMLElement | null {
+function scrollableUnder(
+  card: HTMLElement,
+  x: number,
+  y: number,
+  deltaY: number,
+): HTMLElement | null {
   for (const element of document.elementsFromPoint(x, y)) {
     if (element === card || card.contains(element)) continue;
-    const scroller = scrollableAncestor(element);
+    const scroller = findScrollableAncestor(element, deltaY);
     if (scroller) return scroller;
   }
   return null;
@@ -104,6 +97,41 @@ export function ReaderView({
   const openTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
   const hoverSuppressUntilRef = useRef(0);
+  /** When the current suppression window was armed (wheel tick or glide end). */
+  const suppressArmedAtRef = useRef(0);
+  /** Last real pointer motion; hover events caused by scrolling have none. */
+  const pointerMoveAtRef = useRef(0);
+  /** Last real pointer position (only actual movement updates it). */
+  const pointerPosRef = useRef({ x: 0, y: 0 });
+  /** Coordinates of the hover event currently being dispatched. */
+  const hoverEventPosRef = useRef({ x: 0, y: 0 });
+  /** Content containers (not hover-card bodies) with a glide in flight. */
+  const contentScrollersRef = useRef<Set<HTMLElement>>(new Set());
+  /** Browser-like history for sentence breakdowns (overview is the root). */
+  const sentenceNavRef = useRef<{ entries: number[]; index: number }>({ entries: [], index: -1 });
+  const sentenceNavPendingRef = useRef(false);
+
+  // True while a wheel-driven glide is moving content that contains `el` (or
+  // any content, when no element is given). Scoping to the token's own scroller
+  // means a Sensei glide never blocks a reading-pane word (or vice versa), and
+  // programmatic resets stay silent so they never suppress hover at all.
+  const isContentGliding = (el?: HTMLElement | null) => {
+    for (const scroller of contentScrollersRef.current) {
+      if (!scroller.isConnected) contentScrollersRef.current.delete(scroller);
+    }
+    if (contentScrollersRef.current.size === 0) return false;
+    if (!el) return true;
+    for (const scroller of contentScrollersRef.current) {
+      if (scroller.contains(el)) return true;
+    }
+    return false;
+  };
+
+  const armHoverSuppression = () => {
+    const now = performance.now();
+    hoverSuppressUntilRef.current = now + SCROLL_HOVER_SUPPRESS_MS;
+    suppressArmedAtRef.current = now;
+  };
 
   const clearOpenTimer = () => {
     if (openTimerRef.current !== null) {
@@ -140,7 +168,25 @@ export function ReaderView({
 
   const handleTokenEnter = (sentenceIndex: number, tokenIndex: number, el: HTMLElement) => {
     if (hoverRef.current?.pinned) return;
-    if (performance.now() < hoverSuppressUntilRef.current) return;
+    // Content gliding under the pointer must never pop a card open mid-scroll.
+    if (isContentGliding(el)) return;
+    const now = performance.now();
+    if (now < hoverSuppressUntilRef.current) {
+      // Wheel ticks and the end of a glide arm suppression so tokens sliding
+      // under a resting cursor stay quiet. A real pointer move means the reader
+      // is deliberately aiming at this word, so let it through. Chromium can
+      // dispatch the mouseover for a move before the matching pointermove, so
+      // also compare the hover event's coordinates with the last real pointer
+      // position: a scroll-induced hover lands on the same pixel, while a
+      // deliberate move to the word lands somewhere new.
+      const movedAfterArm = pointerMoveAtRef.current > suppressArmedAtRef.current;
+      const hoverPos = hoverEventPosRef.current;
+      const lastPointerPos = pointerPosRef.current;
+      const movedOntoWord =
+        Math.hypot(hoverPos.x - lastPointerPos.x, hoverPos.y - lastPointerPos.y) > 3;
+      if (!movedAfterArm && !movedOntoWord) return;
+      hoverSuppressUntilRef.current = 0;
+    }
     clearCloseTimer();
     clearOpenTimer();
     if (hoverRef.current && hoverRef.current.sentenceIndex === sentenceIndex && hoverRef.current.tokenIndex === tokenIndex) {
@@ -152,6 +198,9 @@ export function ReaderView({
     openTimerRef.current = window.setTimeout(() => {
       openTimerRef.current = null;
       if (hoverRef.current?.pinned) return;
+      // A scroll that started while the hover delay was counting down wins:
+      // the word under the cursor may no longer be the one the reader aimed at.
+      if (isContentGliding(el) || performance.now() < hoverSuppressUntilRef.current) return;
       const next: HoverState = { sentenceIndex, tokenIndex, anchorEl: el, pinned: false };
       hoverRef.current = next;
       setHover(next);
@@ -225,9 +274,70 @@ export function ReaderView({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [modalOpen, kanjiChar, closeHover]);
 
+  // Track deliberate pointer motion and the coordinates of hover events so the
+  // suppression a scroll leaves behind doesn't swallow a hover the reader is
+  // actively aiming for: tokens sliding under a resting cursor arrive at the
+  // same pixel, while moving onto a word produces a new pointer position.
+  // Capture listeners on window run ahead of React's root listener, so
+  // hoverEventPosRef is current when handleTokenEnter runs. Both pointerover
+  // and mouseover are tracked because Chromium dispatches pointerover first,
+  // and React's onMouseEnter may run before the matching pointermove.
+  useEffect(() => {
+    const onPointerMove = (event: PointerEvent) => {
+      pointerMoveAtRef.current = performance.now();
+      pointerPosRef.current = { x: event.clientX, y: event.clientY };
+    };
+    const onHoverEvent = (event: MouseEvent) => {
+      hoverEventPosRef.current = { x: event.clientX, y: event.clientY };
+    };
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerover', onHoverEvent, { passive: true, capture: true });
+    window.addEventListener('mouseover', onHoverEvent, { passive: true, capture: true });
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerover', onHoverEvent, true);
+      window.removeEventListener('mouseover', onHoverEvent, true);
+    };
+  }, []);
+
+  // Keep hover cards from popping open while content is still gliding. Only
+  // wheel-driven glides announce through lib/smoothScroll.ts (programmatic
+  // resets, e.g. Sensei's scroll-to-top, stay silent so they never suppress a
+  // hover in another pane); tokens sliding under a resting pointer fire
+  // mouseenter mid-glide, so suppression has to outlast the animation (plus a
+  // beat for the browser's delayed hit-testing). Tall-card body scrolling is
+  // ignored here: this component owns that scope, scrolling inside a card must
+  // not suppress the card itself, and moving off a still-gliding card to
+  // another word should open that word normally.
+  useEffect(() => {
+    const onScrollActivity = (event: Event) => {
+      const detail = (event as CustomEvent<ScrollActivityDetail>).detail;
+      if (!detail?.el || detail.el.closest('[data-hover-card]')) return;
+      if (detail.active) contentScrollersRef.current.add(detail.el);
+      else contentScrollersRef.current.delete(detail.el);
+      if (detail.active) {
+        // Keep the current window (or extend it) and remember when this glide
+        // started; pointer moves from before that moment are not hover intent.
+        const now = performance.now();
+        hoverSuppressUntilRef.current = Math.max(
+          hoverSuppressUntilRef.current,
+          now + SCROLL_HOVER_SUPPRESS_MS,
+        );
+        suppressArmedAtRef.current = now;
+      } else {
+        // Glide finished: hold suppression for a beat so the browser's delayed
+        // hit-testing for a resting pointer cannot open a card after the fact.
+        armHoverSuppression();
+      }
+    };
+    window.addEventListener(SCROLL_ACTIVITY_EVENT, onScrollActivity);
+    return () => window.removeEventListener(SCROLL_ACTIVITY_EVENT, onScrollActivity);
+  }, []);
+
   // Wheel handling keeps hover cards readable and the word-by-word list
-  // scrollable while a card is showing:
-  // - A tall card (its .hc-body overflows) owns the wheel and scrolls its own
+  // scrollable while a card is showing. Scrolling itself is eased through
+  // lib/smoothScroll.ts; this handler only decides who owns the wheel:
+  // - A tall card (its .hc-body overflows) owns the wheel and glides its own
   //   content. A transient tall card stays open even at its scroll edge, so
   //   reading to the end never dismisses it by accident; move the pointer away
   //   or press Escape to close it.
@@ -235,6 +345,8 @@ export function ReaderView({
   //   behind it and dismisses (scrolling never triggers a new hover card).
   // - A pinned card scrolls its own body first, then the page behind once the
   //   card reaches its edge.
+  // Edge checks use the pending animation target (not the in-flight scrollTop)
+  // so rapid ticks at the end of a tall card don't misread a glide as an edge.
   useEffect(() => {
     const onWheel = (event: WheelEvent) => {
       if (event.deltaY === 0) return;
@@ -245,13 +357,14 @@ export function ReaderView({
         const body = card.querySelector<HTMLElement>('.hc-body');
         const bodyOverflow = !!body && body.scrollHeight > body.clientHeight + 1;
         if (body && bodyOverflow) {
-          const delta = wheelDeltaY(event, body);
-          const atTop = body.scrollTop <= 1;
-          const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
+          const delta = normalizeWheelDeltaY(event, body);
+          const pendingTop = smoothScrollTarget(body);
+          const atTop = pendingTop <= 1;
+          const atBottom = pendingTop + body.clientHeight >= body.scrollHeight - 1;
           const canScroll = (delta < 0 && !atTop) || (delta > 0 && !atBottom);
           if (canScroll) {
             event.preventDefault();
-            body.scrollTop += delta;
+            smoothScrollBy(body, delta);
             return;
           }
           if (!current?.pinned) {
@@ -264,25 +377,27 @@ export function ReaderView({
         } else if (!current?.pinned) {
           // Short transient card: forward the wheel to the content behind it
           // and dismiss, preserving the scroll-the-list-while-hovering flow.
-          const scroller = scrollableUnder(card, event.clientX, event.clientY);
+          const scroller = scrollableUnder(card, event.clientX, event.clientY, event.deltaY);
           if (scroller) {
             event.preventDefault();
-            scroller.scrollTop += wheelDeltaY(event, scroller);
+            smoothScrollBy(scroller, normalizeWheelDeltaY(event, scroller));
           }
-          hoverSuppressUntilRef.current = performance.now() + SCROLL_HOVER_SUPPRESS_MS;
+          armHoverSuppression();
           closeHover();
           return;
         }
-        const scroller = scrollableUnder(card, event.clientX, event.clientY);
+        const scroller = scrollableUnder(card, event.clientX, event.clientY, event.deltaY);
         if (scroller) {
           event.preventDefault();
-          scroller.scrollTop += wheelDeltaY(event, scroller);
+          smoothScrollBy(scroller, normalizeWheelDeltaY(event, scroller));
         }
         return;
       }
-      // Pointer is over the app itself: let normal scrolling happen, but stop a
-      // transient card from opening under a moving pointer.
-      hoverSuppressUntilRef.current = performance.now() + SCROLL_HOVER_SUPPRESS_MS;
+      // Pointer is over the app itself: the window-level smoother (installed
+      // once at startup) glides the scroll container. Here we only stop a
+      // transient card from opening under a moving pointer; smooth-scroll
+      // activity extends the suppression until the glide settles.
+      armHoverSuppression();
       if (current && !current.pinned) closeHover();
       else clearOpenTimer();
     };
@@ -297,6 +412,75 @@ export function ReaderView({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Sentence breakdowns behave like a small browser history: selecting a
+  // sentence pushes an entry; Back returns to the previous sentence (or the
+  // overview), and Forward re-opens the sentence you left. Overview is the
+  // root, so Back there does nothing.
+  useEffect(() => {
+    sentenceNavRef.current = { entries: [], index: -1 };
+    sentenceNavPendingRef.current = false;
+  }, [session.id]);
+
+  useEffect(() => {
+    if (selectedSentence === null) {
+      sentenceNavPendingRef.current = false;
+      return;
+    }
+    if (sentenceNavPendingRef.current) {
+      sentenceNavPendingRef.current = false;
+      return;
+    }
+    const nav = sentenceNavRef.current;
+    if (nav.entries[nav.index] === selectedSentence) return;
+    nav.entries = nav.entries.slice(0, nav.index + 1);
+    if (nav.entries[nav.entries.length - 1] === selectedSentence) {
+      nav.index = nav.entries.length - 1;
+      return;
+    }
+    nav.entries.push(selectedSentence);
+    nav.index = nav.entries.length - 1;
+  }, [selectedSentence]);
+
+  const goSentenceBack = (): boolean => {
+    if (selectedSentence === null) return false;
+    const nav = sentenceNavRef.current;
+    if (nav.index > 0) {
+      nav.index -= 1;
+      sentenceNavPendingRef.current = true;
+      closeHover();
+      onSelectSentence(nav.entries[nav.index]);
+      return true;
+    }
+    closeHover();
+    onClearSelection();
+    return true;
+  };
+
+  const goSentenceForward = (): boolean => {
+    const nav = sentenceNavRef.current;
+    if (nav.entries.length === 0) return false;
+    if (selectedSentence === null) {
+      sentenceNavPendingRef.current = true;
+      closeHover();
+      onSelectSentence(nav.entries[Math.max(0, nav.index)]);
+      return true;
+    }
+    if (nav.index < nav.entries.length - 1) {
+      nav.index += 1;
+      sentenceNavPendingRef.current = true;
+      closeHover();
+      onSelectSentence(nav.entries[nav.index]);
+      return true;
+    }
+    return false;
+  };
+
+  // Modals and the kanji sheet own the navigation keys while they are open.
+  useNavController(!modalOpen && !kanjiChar, {
+    back: goSentenceBack,
+    forward: goSentenceForward,
+  });
 
   const noteMaps = useMemo(() => {
     const maps: Record<number, Map<number, SentenceTokenNote>> = {};
@@ -382,6 +566,7 @@ export function ReaderView({
   };
 
   const sizeClass = prefs.textSize === 'sm' ? 'size-sm' : prefs.textSize === 'lg' ? 'size-lg' : 'size-md';
+  const ttsSalt = `${settings.ttsModel}|${settings.ttsSpeaker}|${settings.ttsSpeed}`;
 
   return (
     <div className={`reader-split ${sizeClass}`}>
@@ -480,8 +665,19 @@ export function ReaderView({
           <div className="reading-after">
             <span className="reading-after-rule" />
             <span className="reading-after-text">
-              That’s the whole selection. Click a sentence row in Sensei to open its breakdown.
+              That’s the whole selection. Click a sentence to open its breakdown, or use the speaker to hear the
+              whole passage.
             </span>
+            <SpeakButton
+              text={session.tokenized.text}
+              label="Hear whole passage"
+              ariaLabel="Hear the whole passage"
+              variant="icon"
+              cacheSalt={ttsSalt}
+              onNeedsVoice={() => onOpenSettings('voice')}
+              notify={notify}
+              className="reading-listen"
+            />
           </div>
         </div>
 

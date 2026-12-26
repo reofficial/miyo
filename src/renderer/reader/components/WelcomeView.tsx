@@ -235,9 +235,9 @@ export function WelcomeView({
         <div className="welcome-foot">
           <ShieldCheck size={14} />
           <span>
-            Screenshots, OCR, kanji and voice stay on your PC. Looked-up words go to Jisho; passages and recall
-            data go to your AI provider only while Sensei is on; voice models come from Hugging Face only when
-            you install one.
+            Screenshots, OCR, kanji, voice and your own mnemonics stay on your PC. Looked-up words go to Jisho;
+            passages, sentences and study-sheet words go to your AI provider only while Sensei is on; voice
+            models come from Hugging Face only when you install one.
           </span>
         </div>
       </section>

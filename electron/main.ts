@@ -1203,6 +1203,29 @@ function registerIpc(): void {
     return kanji.get(character);
   });
 
+  /**
+   * Cache key for a study entry. It includes the word, reading, surface, part
+   * of speech and normalized meanings, so an entry generated from a bare word
+   * is not reused once meanings (or a POS label) arrive. Normalization is
+   * limited to what cannot change the study content: trimming/collapsing
+   * whitespace and lower-casing for comparison.
+   */
+  function recallCacheKey(input: {
+    word: string;
+    reading: string;
+    surface: string;
+    posLabel?: string;
+    meanings: string[];
+  }): string {
+    return JSON.stringify([
+      input.word,
+      input.reading,
+      input.surface,
+      (input.posLabel ?? '').replace(/\s+/g, ' ').trim().toLowerCase(),
+      input.meanings.map((meaning) => meaning.replace(/\s+/g, ' ').trim().toLowerCase()),
+    ]);
+  }
+
   ipcMain.handle('ai:recall', async (event, payload: unknown, refresh: unknown) => {
     if (!isReaderSender(event)) throw new Error('Unauthorized');
     if (!payload || typeof payload !== 'object') {
@@ -1215,26 +1238,46 @@ function registerIpc(): void {
       return { ok: false, code: 'CONFIG', error: 'Sensei needs a word and reading to build a hook.' };
     }
     const surface = typeof raw.surface === 'string' ? raw.surface.trim().slice(0, 80) || word : word;
+    const romaji =
+      typeof raw.romaji === 'string' ? raw.romaji.trim().slice(0, 80) || undefined : undefined;
+    const posLabel =
+      typeof raw.posLabel === 'string'
+        ? raw.posLabel.trim().replace(/\s+/g, ' ').slice(0, 60) || undefined
+        : undefined;
+    // Dictionary meanings are trimmed, collapsed, deduped and capped. They feed
+    // both the study entry and the cache key so an entry built without meanings
+    // is never reused for the same word with meanings (and vice versa).
+    const meanings = Array.isArray(raw.meanings)
+      ? Array.from(
+          new Set(
+            raw.meanings
+              .filter((item): item is string => typeof item === 'string')
+              .map((item) => item.replace(/\s+/g, ' ').trim().slice(0, 360))
+              .filter(Boolean),
+          ),
+        ).slice(0, 8)
+      : [];
+    // Deliberately ignore raw.context / raw.contextTranslation: an older
+    // renderer may still send them, but recall is a standalone study entry and
+    // no sentence or passage may leave the main process.
     const input: RecallRequest = {
       word,
       surface,
       reading,
-      romaji: typeof raw.romaji === 'string' ? raw.romaji.slice(0, 80) : undefined,
-      posLabel: typeof raw.posLabel === 'string' ? raw.posLabel.slice(0, 60) : undefined,
-      meanings: Array.isArray(raw.meanings)
-        ? raw.meanings.filter((item): item is string => typeof item === 'string').slice(0, 8)
-        : [],
-      context: typeof raw.context === 'string' ? raw.context.slice(0, 700) : undefined,
-      contextTranslation:
-        typeof raw.contextTranslation === 'string'
-          ? raw.contextTranslation.slice(0, 700)
-          : undefined,
+      ...(romaji ? { romaji } : {}),
+      ...(posLabel ? { posLabel } : {}),
+      meanings,
     };
 
-    const cacheKey = `${word}|${reading}|${surface}`;
+    const cacheKey = recallCacheKey({ word, reading, surface, posLabel, meanings });
     if (!refresh) {
       const cached = recallCache.get(cacheKey);
-      if (cached) return { ok: true, data: cached };
+      if (cached) {
+        // Touch on hit so eviction is a true least-recently-used order.
+        recallCache.delete(cacheKey);
+        recallCache.set(cacheKey, cached);
+        return { ok: true, data: cached };
+      }
     }
 
     const chars = extractKanji(`${word} ${surface}`);
@@ -1258,8 +1301,8 @@ function registerIpc(): void {
       return {
         character,
         components: parts,
-        // Keep enough meanings that the hook can reflect the sense used in
-        // context (e.g. 推 = "push / support", not only "infer").
+        // Keep enough meanings that the mnemonic can reflect the common senses
+        // (e.g. 推 = "push / support", not only "infer").
         meanings: info?.meanings.slice(0, 8) ?? [],
         on: info?.on.slice(0, 6) ?? [],
         kun: info?.kun.slice(0, 6) ?? [],
@@ -1268,6 +1311,7 @@ function registerIpc(): void {
 
     const result = await ai.recall({ ...input, kanji: kanjiContext });
     if (result.ok && result.data) {
+      recallCache.delete(cacheKey);
       recallCache.set(cacheKey, result.data);
       while (recallCache.size > 80) {
         const oldest = recallCache.keys().next().value;

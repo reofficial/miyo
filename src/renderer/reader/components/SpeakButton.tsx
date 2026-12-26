@@ -5,6 +5,8 @@ import { speakText, stopSpeech, useSpeechSnapshot } from '../lib/speech';
 interface SpeakButtonProps {
   text: string;
   label?: string;
+  /** Optional more specific accessible name/tooltip (visible label stays short). */
+  ariaLabel?: string;
   cacheSalt: string;
   onNeedsVoice: () => void;
   notify: (message: string, kind?: 'success' | 'info' | 'error') => void;
@@ -15,6 +17,7 @@ interface SpeakButtonProps {
 export function SpeakButton({
   text,
   label,
+  ariaLabel,
   cacheSalt,
   onNeedsVoice,
   notify,
@@ -41,18 +44,11 @@ export function SpeakButton({
     notify(result.error || 'Could not play that audio.', 'error');
   };
 
+  const idleLabel = ariaLabel || label || 'Hear pronunciation';
   const accessibleLabel =
-    status === 'loading'
-      ? 'Generating audio'
-      : status === 'playing'
-        ? 'Stop audio'
-        : label || 'Hear pronunciation';
+    status === 'loading' ? 'Generating audio' : status === 'playing' ? 'Stop audio' : idleLabel;
   const title =
-    status === 'loading'
-      ? 'Generating audio…'
-      : status === 'playing'
-        ? 'Stop audio'
-        : label || 'Hear pronunciation';
+    status === 'loading' ? 'Generating audio…' : status === 'playing' ? 'Stop audio' : idleLabel;
 
   return (
     <button

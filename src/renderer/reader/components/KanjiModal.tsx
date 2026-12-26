@@ -1,13 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   ExternalLink,
-  PenLine,
   X,
 } from 'lucide-react';
 import type { KanjiDetail, KanjiInfo } from '@shared/types';
 import { isKanji } from '@shared/kanji-text';
 import { loadKanji } from '../lib/kanjiCache';
+import {
+  NAV_BACK_HINT,
+  NAV_FORWARD_HINT,
+  useNavController,
+} from '../lib/navigation';
 import { Modal } from './Modal';
 import { KanjiStrokePlayer } from './KanjiStrokePlayer';
 
@@ -68,17 +73,28 @@ function KanjiInfoColumn({ info }: { info: KanjiInfo }) {
   );
 }
 
+interface KanjiHistoryEntry {
+  character: string;
+  scrollTop: number;
+}
+
 export function KanjiModal({ character, onClose }: KanjiModalProps) {
-  const [trail, setTrail] = useState<string[]>([character]);
+  const [history, setHistory] = useState<KanjiHistoryEntry[]>([{ character, scrollTop: 0 }]);
+  const [historyIndex, setHistoryIndex] = useState(0);
   const [detail, setDetail] = useState<KanjiDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [related, setRelated] = useState<Record<string, KanjiDetail | null>>({});
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const pendingScrollRef = useRef<number | null>(null);
 
-  const current = trail[trail.length - 1] ?? character;
+  const current = history[historyIndex]?.character ?? character;
+  const canForward = historyIndex < history.length - 1;
 
   useEffect(() => {
-    setTrail([character]);
+    setHistory([{ character, scrollTop: 0 }]);
+    setHistoryIndex(0);
+    pendingScrollRef.current = null;
   }, [character]);
 
   useEffect(() => {
@@ -97,6 +113,15 @@ export function KanjiModal({ character, onClose }: KanjiModalProps) {
       alive = false;
     };
   }, [current]);
+
+  // Restore the position recorded for a back/forward history entry once its
+  // content is ready; fresh part clicks start at the top.
+  useEffect(() => {
+    if (loading || !bodyRef.current || pendingScrollRef.current === null) return;
+    const target = pendingScrollRef.current;
+    pendingScrollRef.current = null;
+    bodyRef.current.scrollTop = target;
+  }, [loading, current]);
 
   useEffect(() => {
     if (!detail?.info) return;
@@ -120,9 +145,51 @@ export function KanjiModal({ character, onClose }: KanjiModalProps) {
 
   const navigate = (next: string) => {
     if (next === current) return;
-    setTrail((value) => [...value, next]);
+    const scrollTop = bodyRef.current?.scrollTop ?? 0;
+    const entries = history.slice(0, historyIndex + 1).map((entry, index) =>
+      index === historyIndex ? { ...entry, scrollTop } : entry,
+    );
+    entries.push({ character: next, scrollTop: 0 });
+    pendingScrollRef.current = null;
+    setHistory(entries);
+    setHistoryIndex(entries.length - 1);
+    setDetail(null);
+    setLoading(true);
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
   };
-  const goBack = () => setTrail((value) => (value.length > 1 ? value.slice(0, -1) : value));
+
+  const goBack = (): boolean => {
+    if (historyIndex > 0) {
+      const scrollTop = bodyRef.current?.scrollTop ?? 0;
+      const entries = history.map((entry, index) =>
+        index === historyIndex ? { ...entry, scrollTop } : entry,
+      );
+      pendingScrollRef.current = entries[historyIndex - 1].scrollTop;
+      setHistory(entries);
+      setHistoryIndex(historyIndex - 1);
+      setDetail(null);
+      setLoading(true);
+      return true;
+    }
+    onClose();
+    return true;
+  };
+
+  const goForward = (): boolean => {
+    if (historyIndex >= history.length - 1) return false;
+    const scrollTop = bodyRef.current?.scrollTop ?? 0;
+    const entries = history.map((entry, index) =>
+      index === historyIndex ? { ...entry, scrollTop } : entry,
+    );
+    pendingScrollRef.current = entries[historyIndex + 1].scrollTop;
+    setHistory(entries);
+    setHistoryIndex(historyIndex + 1);
+    setDetail(null);
+    setLoading(true);
+    return true;
+  };
+
+  useNavController(true, { back: goBack, forward: goForward });
 
   const info = detail?.info ?? null;
   const strokes = detail?.strokes ?? null;
@@ -140,18 +207,35 @@ export function KanjiModal({ character, onClose }: KanjiModalProps) {
     <Modal onClose={onClose} width="xl" className="kanji-modal" ariaLabel={`Kanji details for ${current}`}>
       <div className="modal-head kanji-head">
         <div className="modal-head-copy">
-          {trail.length > 1 ? (
-            <button type="button" className="icon-btn kanji-back" onClick={goBack} aria-label="Back to previous kanji" title="Back">
+          <div className="modal-nav-group" role="group" aria-label="Kanji navigation history">
+            <button
+              type="button"
+              className="icon-btn kanji-back modal-nav-btn"
+              onClick={() => goBack()}
+              aria-label={historyIndex > 0 ? 'Back to previous kanji' : 'Back'}
+              aria-keyshortcuts="Alt+ArrowLeft Backspace"
+              title={`Back (${NAV_BACK_HINT})`}
+            >
               <ArrowLeft size={17} />
             </button>
-          ) : (
-            <div className="modal-head-icon">
-              <PenLine size={18} />
-            </div>
-          )}
+            <button
+              type="button"
+              className="icon-btn modal-nav-btn"
+              onClick={() => goForward()}
+              disabled={!canForward}
+              aria-label="Forward"
+              aria-keyshortcuts="Alt+ArrowRight"
+              title={`Forward (${NAV_FORWARD_HINT})`}
+            >
+              <ArrowRight size={17} />
+            </button>
+          </div>
           <div>
             <h2 className="modal-title">Kanji</h2>
-            <p className="modal-sub">Stroke order, readings and parts</p>
+            <p className="modal-sub">
+              Stroke order, readings and parts
+              {historyIndex > 0 ? ` · step ${historyIndex + 1} of ${history.length}` : ''}
+            </p>
           </div>
         </div>
         <button type="button" className="icon-btn modal-close" onClick={onClose} aria-label="Close kanji details">
@@ -159,7 +243,7 @@ export function KanjiModal({ character, onClose }: KanjiModalProps) {
         </button>
       </div>
 
-      <div className="kanji-body scroll-thin">
+      <div className="kanji-body scroll-thin" ref={bodyRef}>
         {loading && (
           <div className="kanji-loading" role="status" aria-label="Loading kanji details">
             <div className="kanji-loading-stage skeleton" />
@@ -182,8 +266,8 @@ export function KanjiModal({ character, onClose }: KanjiModalProps) {
                 <ExternalLink size={13} />
                 Look it up on Jisho
               </button>
-              {trail.length > 1 && (
-                <button type="button" className="btn btn-ghost btn-sm" onClick={goBack}>
+              {historyIndex > 0 && (
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => goBack()}>
                   <ArrowLeft size={13} />
                   Back
                 </button>

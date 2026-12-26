@@ -214,6 +214,248 @@ function buildDetail({ target, tokens }) {
   };
 }
 
+// Renshuu-style, context-free study entries for the mock provider. Every text
+// here stands on its own: no sentence, passage or reading context is mentioned.
+const KNOWN_RECALL = new Map([
+  [
+    '推し',
+    {
+      usage:
+        'Casual noun for your favourite idol, character or performer. Often 推しの〜 (“my favourite’s…”) or 推しがいる (“to have a favourite”); fans also say 推し活 for fan activities.',
+      mnemonics: [
+        {
+          style: 'parts',
+          text: '推 means to push or support, and し makes it a noun: the one you push for is your 推し — your favourite.',
+        },
+        {
+          style: 'sound',
+          text: 'おし (oshi) sounds like “oh, she!” — the favourite you cheer for.',
+        },
+        {
+          style: 'scene',
+          text: 'Picture a fan holding up a glowing 推し sign at a concert, pushing their favourite into the spotlight.',
+        },
+      ],
+      examples: [
+        { ja: '推しのライブに行きたい！', en: "I want to go to my favourite's live show!" },
+        { ja: '彼女の推しはあの歌手だ。', en: 'Her favourite is that singer.' },
+      ],
+      kanji: {
+        推: [
+          {
+            style: 'parts',
+            text: 'A hand (扌) pushes a bird (隹) toward the stage — 推 means to push, support or recommend; 推し is the one you push for.',
+          },
+          {
+            style: 'sound',
+            text: 'おす (osu) is the verb “to push”; its stem おし gives 推し. Hear “oh, push!” as you say おし.',
+          },
+        ],
+      },
+    },
+  ],
+  [
+    '新曲',
+    {
+      usage:
+        'Common noun for a newly released song: 新 (new) + 曲 (song). Often 新曲を出す (“release a new song”) or 新曲を聴く (“listen to the new song”).',
+      mnemonics: [
+        { style: 'parts', text: '新 (new) + 曲 (song/tune) = 新曲: a brand-new song.' },
+        {
+          style: 'sound',
+          text: 'しんきょく (shinkyoku) — “shin” (new) + “kyoku” (tune) — a shiny new tune.',
+        },
+        {
+          style: 'scene',
+          text: 'Picture a fresh track dropping onto your playlist: 新曲, the new song you replay all day.',
+        },
+      ],
+      examples: [
+        { ja: '新曲がもう配信された。', en: 'The new song is already out for streaming.' },
+        { ja: 'このバンドの新曲はいいね。', en: "This band's new song is great, isn't it?" },
+      ],
+      kanji: {
+        新: [
+          {
+            style: 'parts',
+            text: 'A tree (木) stands (立) beside an axe (斤) — freshly cut wood is 新, new.',
+          },
+          {
+            style: 'sound',
+            text: 'シン (shin) sounds like “shiny” — 新 means new, as in 新曲 (a new song).',
+          },
+        ],
+        曲: [
+          {
+            style: 'parts',
+            text: 'A sun (日) shines over twenty (廾) hands clapping along, while a voice says (曰) “encore!” — 曲 means a tune or melody.',
+          },
+          {
+            style: 'sound',
+            text: 'キョク (kyoku) sounds like “cue-cue”: cue the music — 曲 is a tune or piece of music.',
+          },
+        ],
+      },
+    },
+  ],
+  [
+    '頑張る',
+    {
+      usage:
+        'Casual verb meaning “to do one’s best” or “to persevere”. Often 頑張って！ (“Do your best!” / “Good luck!”) and 頑張ろう (“Let’s do our best”).',
+      mnemonics: [
+        {
+          style: 'parts',
+          text: '頑 (stubborn, firm) + 張る (to stretch taut): stay firm and stretched toward your goal — 頑張る means to do your best.',
+        },
+        {
+          style: 'sound',
+          text: 'がんばる (ganbaru) — “gan-bar-u” — stiffen up like a steel bar and keep going.',
+        },
+        {
+          style: 'scene',
+          text: 'Picture someone planting their feet at the starting line, fists clenched, ready to give it everything: 頑張る.',
+        },
+      ],
+      examples: [
+        { ja: '明日も頑張るぞ！', en: "I'm going to do my best tomorrow too!" },
+        { ja: '試験、頑張ってね。', en: 'Good luck on your exam!' },
+      ],
+      kanji: {
+        頑: [
+          {
+            style: 'parts',
+            text: 'A stubborn page (頁) refuses to go back to its origin (元) — 頑 means stubborn or firm.',
+          },
+          {
+            style: 'sound',
+            text: 'ガン (gan) sounds like “gun” — imagine a stubborn gun that will not budge; 頑 means stubborn or firm.',
+          },
+        ],
+        張: [
+          {
+            style: 'parts',
+            text: 'A bow (弓) stretched out long (長) — 張 means to stretch or pull taut.',
+          },
+          {
+            style: 'sound',
+            text: 'はる (haru) sounds like “hurl” — hurl a bowstring and stretch it tight; 張る means to stretch.',
+          },
+        ],
+      },
+    },
+  ],
+  [
+    'でも',
+    {
+      usage:
+        'Casual conjunction meaning “but” or “however”, often opening a remark after a second thought. After a noun it can also mean “even” (子供でも).',
+      mnemonics: [
+        {
+          style: 'parts',
+          text: 'Hear でも in two beats: で (the て-form of だ, “being / and then”) + も (“also”) — “even so” turns into “but”.',
+        },
+        {
+          style: 'sound',
+          text: 'でも sounds like “demo” — like a demo that stops and switches direction: “but…”',
+        },
+        {
+          style: 'scene',
+          text: 'Picture someone about to agree, then pausing with a raised finger: “でも…” — the classic “but wait” word.',
+        },
+      ],
+      examples: [
+        { ja: 'でも、まだ時間があるよ。', en: "But there's still time." },
+        { ja: '行きたい。でも、お金がない。', en: "I want to go. But I don't have money." },
+      ],
+      kanji: {},
+    },
+  ],
+]);
+
+function recallComponents(entry) {
+  const components = Array.isArray(entry?.components) ? entry.components : [];
+  return components
+    .filter(
+      (part) =>
+        part &&
+        typeof part.character === 'string' &&
+        part.character &&
+        part.character !== entry.character,
+    )
+    .map((part) => {
+      const meaning = typeof part.meaning === 'string' ? part.meaning.trim() : '';
+      return meaning ? `${part.character} (${meaning})` : part.character;
+    });
+}
+
+function genericKanjiMnemonics(entry) {
+  const character = entry.character;
+  const meanings = Array.isArray(entry.meanings)
+    ? entry.meanings.filter((item) => typeof item === 'string' && item.trim())
+    : [];
+  const meaning = meanings.slice(0, 2).join(' / ') || 'this kanji';
+  const parts = recallComponents(entry);
+  const readings = [
+    ...(Array.isArray(entry.on) ? entry.on : []),
+    ...(Array.isArray(entry.kun) ? entry.kun : []),
+  ].filter((item) => typeof item === 'string' && item.trim());
+  const partsText = parts.length
+    ? `Build ${character} from ${parts.join(' + ')} — picture those pieces coming together to mean “${meaning}”.`
+    : `Link the shape of ${character} to a quick picture of “${meaning}”.`;
+  const soundText = readings.length
+    ? `Hear ${character} in its readings: ${readings.slice(0, 3).join(', ')} — say them aloud and tie the sound to “${meaning}”.`
+    : `Say ${character} aloud and tie its sound to “${meaning}”.`;
+  return [
+    { style: 'parts', text: partsText },
+    { style: 'sound', text: soundText },
+  ];
+}
+
+function genericWordMnemonics({ word, surface, reading, romaji, meaning, kanjiInput }) {
+  const clues = [];
+  for (const entry of kanjiInput) {
+    const parts = recallComponents(entry);
+    const meanings = Array.isArray(entry.meanings)
+      ? entry.meanings.filter((item) => typeof item === 'string' && item.trim()).slice(0, 2)
+      : [];
+    if (parts.length) clues.push(`${entry.character}: ${parts.join(' + ')}`);
+    else if (meanings.length) clues.push(`${entry.character}: ${meanings.join(' / ')}`);
+  }
+  const partsText = clues.length
+    ? `Break ${word} into its kanji clues — ${clues.join('; ')} — and link those pieces to “${meaning}”.`
+    : `Break ${surface} into its sound chunks (${reading || surface}) and link them to “${meaning}”.`;
+  const soundCue = romaji || reading || surface;
+  const soundText = `Say “${soundCue}” out loud a few times and attach its rhythm to “${meaning}”.`;
+  const sceneText = `Picture a bright sign with ${surface} on it and a quick scene that captures “${meaning}”.`;
+  return [
+    { style: 'parts', text: partsText },
+    { style: 'sound', text: soundText },
+    { style: 'scene', text: sceneText },
+  ];
+}
+
+function genericRecallExamples({ surface, reading, meaning }) {
+  const examples = [
+    {
+      ja: `「${surface}」という言葉を覚えた。`,
+      en: `I learned the word “${surface}” — ${meaning}.`,
+    },
+  ];
+  if (reading && reading !== surface) {
+    examples.push({
+      ja: `「${surface}」は「${reading}」と読みます。`,
+      en: `“${surface}” is read “${reading}”.`,
+    });
+  }
+  return examples;
+}
+
+function genericRecallUsage(partOfSpeech, meaning) {
+  const kind = partOfSpeech ? partOfSpeech.toLowerCase() : 'word';
+  return `A common ${kind} meaning “${meaning}”. Notice the particles and endings it takes, and whether it sounds casual or polite in a given situation.`;
+}
+
 function buildRecall(user) {
   const match = /<recall_data>\s*([\s\S]*?)\s*<\/recall_data>/.exec(user);
   let data = {};
@@ -222,72 +464,36 @@ function buildRecall(user) {
   } catch {
     data = {};
   }
-  const word = data.word || 'この言葉';
-  const surface = data.surface || word;
-  const reading = data.reading || '';
-  const meanings = Array.isArray(data.meanings) ? data.meanings.filter(Boolean) : [];
+  const word = typeof data.word === 'string' && data.word ? data.word : 'この言葉';
+  const surface = typeof data.surface === 'string' && data.surface ? data.surface : word;
+  const reading = typeof data.reading === 'string' ? data.reading : '';
+  const romaji = typeof data.romaji === 'string' ? data.romaji : '';
+  const partOfSpeech = typeof data.partOfSpeech === 'string' ? data.partOfSpeech : '';
+  const meanings = Array.isArray(data.meanings)
+    ? data.meanings.filter((item) => typeof item === 'string' && item.trim())
+    : [];
   const meaning = meanings[0] || 'a useful word';
-  const context = data.contextSentence || '';
   const kanjiInput = Array.isArray(data.kanji) ? data.kanji : [];
+  const seed = KNOWN_RECALL.get(word) || KNOWN_RECALL.get(surface) || null;
+  const knownKanji = seed?.kanji || {};
+  const kanji = kanjiInput
+    .map((entry) => {
+      const character = entry?.character;
+      if (typeof character !== 'string' || !character) return null;
+      const known = knownKanji[character];
+      const mnemonics =
+        Array.isArray(known) && known.length ? known.slice(0, 2) : genericKanjiMnemonics(entry);
+      return { character, mnemonics };
+    })
+    .filter(Boolean);
 
-  const known = new Map([
-    [
-      '推し',
-      {
-        wordHook: 'Picture a fan holding up a glowing 推し sign at a concert: “oshi” is the one you push for and cheer for.',
-        soundHook: '“Oshi” sounds like “oh, she!” — the favourite you are rooting for.',
-        remember: '推し = the one you cheer for',
-        hooks: {
-          推: '扌 is a hand and 隹 is a short-tailed bird — imagine gently pushing your favourite bird forward to centre stage. 推 means to push or recommend.',
-        },
-      },
-    ],
-    [
-      '新曲',
-      {
-        wordHook: 'A fresh song drops: 新 (new) + 曲 (song) = 新曲, the new track you have had on repeat all week.',
-        soundHook: 'しんきょく — “shin” (new) + “kyoku” (tune) — a shiny new tune.',
-        remember: '新曲 = a brand-new song',
-        hooks: {
-          新: 'Imagine a young tree springing up beside an axe — fresh, new growth. 新 means new.',
-          曲: 'Picture a song winding its way out of a bent box — a tune with a curve. 曲 means song or tune.',
-        },
-      },
-    ],
-    [
-      '頑張る',
-      {
-        wordHook: 'Imagine planting your feet firmly and refusing to budge — 頑張る is the “I’ll do my best!” word you hear in every sports anime.',
-        soundHook: 'がんばる — “gan-bar-u” sounds like “gun-bar” — stiffen up like a steel bar and keep going.',
-        remember: '頑張る = do your best',
-        hooks: {
-          頑: 'Imagine a stubborn page (頁) refusing to turn — 頑 means stubborn or firm.',
-          張: 'Picture a bow (弓) stretched tight and long (長) — 張 means to stretch or hold firm.',
-        },
-      },
-    ],
-  ]);
-  const seed = known.get(word) || known.get(surface) || null;
-  const hooks = {};
-  for (const entry of kanjiInput) {
-    const char = entry.character;
-    const parts = Array.isArray(entry.components) ? entry.components.map((p) => p.character) : [];
-    hooks[char] =
-      seed?.hooks?.[char] ||
-      `Picture ${parts.length ? parts.join(' + ') + ' building ' : ''}${char} into a little scene that means ${(entry.meanings || []).slice(0, 2).join(' / ') || 'this kanji'}.`;
-  }
   return {
-    wordHook:
-      seed?.wordHook ||
-      `Picture the scene from the sentence and attach the sound “${reading}” to it: ${surface} means ${meaning}.`,
-    soundHook:
-      seed?.soundHook ||
-      (reading ? `Say “${reading}” out loud and link its rhythm to the meaning: ${meaning}.` : ''),
-    remember: seed?.remember || `${surface} = ${meaning}`,
-    kanji: kanjiInput.map((entry) => ({
-      char: entry.character,
-      hook: hooks[entry.character] || '',
-    })),
+    usage: seed?.usage || genericRecallUsage(partOfSpeech, meaning),
+    mnemonics:
+      seed?.mnemonics ||
+      genericWordMnemonics({ word, surface, reading, romaji, meaning, kanjiInput }),
+    examples: seed?.examples || genericRecallExamples({ surface, reading, meaning }),
+    kanji,
   };
 }
 

@@ -223,11 +223,50 @@
 }
 
 .reading-after-text {
+  flex: 1 1 auto;
   font-family: var(--font-ui);
   font-size: 10.5px;
   font-weight: 450;
   line-height: 1.5;
   color: var(--ink-4);
+}
+
+/* The one whole-passage audio control: a small speaker at the end of the text.
+   Single-sentence playback lives on the right, only after a sentence is opened. */
+.reading-after .speak-btn.reading-listen {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  margin-left: 2px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--paper-bright);
+  color: var(--ink-2);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 6%, transparent);
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.reading-after .speak-btn.reading-listen:hover {
+  color: var(--accent-deep);
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+  background: color-mix(in srgb, var(--accent) 7%, var(--paper-bright));
+  transform: translateY(-1px);
+}
+
+.reading-after .speak-btn.reading-listen.is-playing,
+.reading-after .speak-btn.reading-listen.is-loading {
+  color: var(--accent-deep);
+  border-color: color-mix(in srgb, var(--accent) 46%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--paper-bright));
+}
+
+.reading-after .speak-btn.reading-listen .spinner {
+  width: 13px;
+  height: 13px;
 }
 
 .reading-foot {

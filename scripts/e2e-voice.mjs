@@ -151,6 +151,30 @@ try {
   log('Cached speak ms:', Date.now() - t0, 'cached:', cachedRes.cached);
   if (!cachedRes.cached) throw new Error('Expected cached speech result');
 
+  // Whole-passage support: a text longer than the old 600-char per-request cap
+  // must still synthesize in one go (Supertonic splits it into sentence chunks).
+  const longText = '今日はちょっと疲れた。でも、推しの新曲を聴いたら元気が出た！明日も頑張ろう。'.repeat(16);
+  const longT0 = Date.now();
+  const longRes = await page.evaluate(async (text) => window.miyo.speak({ text }), longText);
+  const longWav = Buffer.from(longRes.audioBase64 ?? '', 'base64');
+  const longRate = longWav.length > 44 ? longWav.readUInt32LE(24) : 0;
+  const longData = longWav.length > 44 ? longWav.readUInt32LE(40) : 0;
+  const longDurationSec = +(longData / 2 / (longRate || 1)).toFixed(2);
+  log('Long passage speak:', {
+    chars: longText.length,
+    ms: Date.now() - longT0,
+    bytes: longWav.length,
+    sampleRate: longRate,
+    durationSec: longDurationSec,
+    cached: longRes.cached,
+  });
+  if (!longRes.ok || !longRes.audioBase64) {
+    throw new Error('Whole-passage synthesis failed: ' + JSON.stringify(longRes).slice(0, 240));
+  }
+  if (longRate !== 44100 || longDurationSec < 20) {
+    throw new Error('Whole-passage audio unexpected: rate=' + longRate + ' duration=' + longDurationSec);
+  }
+
   // Voice / speed controls.
   await page.locator('#tts-speaker').selectOption('6');
   await page.waitForTimeout(400);
@@ -205,6 +229,12 @@ try {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.waitForSelector('.hover-card.is-ready', { timeout: 6000 });
   await page.waitForTimeout(400);
+  if ((await page.locator('.hover-card .hc-sentence-audio').count()) !== 0) {
+    throw new Error('Per-sentence audio should not be offered in the word card');
+  }
+  if ((await page.locator('.sentence-row .speak-btn').count()) !== 0) {
+    throw new Error('Per-sentence audio should not be attached to every sentence row');
+  }
   const speakBtn = page.locator('.hover-card .hc-head-actions .speak-btn');
   await speakBtn.click();
   await page.waitForSelector('.hover-card .hc-head-actions .speak-btn[aria-label="Stop audio"]', { timeout: 20000 });
@@ -215,14 +245,48 @@ try {
   // No error toast should appear.
   const toastText = await page.locator('.toast').allInnerTexts().catch(() => []);
   if (toastText.some((t) => /could not|failed|error/i.test(t))) throw new Error('Word audio error toast: ' + toastText.join(' | ').slice(0, 200));
+
   await page.locator('.hover-card .hc-close').click();
   await page.waitForTimeout(300);
 
-  // Sentence audio from Sensei breakdown.
+  // Left pane: no audio on every sentence — one small speaker at the end plays
+  // the entire passage.
+  if ((await page.locator('.reading-text .speak-btn').count()) !== 0) {
+    throw new Error('Reading text should not have a speaker after every sentence');
+  }
+  const wholeBtn = page.locator('.reading-after .reading-listen');
+  const wholeLabel = (await wholeBtn.getAttribute('aria-label')) ?? '';
+  log('Whole-passage button:', wholeLabel);
+  if (!/Hear the whole passage/i.test(wholeLabel)) {
+    throw new Error('Whole-passage speaker icon missing/unclear: ' + wholeLabel);
+  }
+  if ((await wholeBtn.innerText()).trim() !== '') {
+    throw new Error('Whole-passage control should be a small icon, not a labeled pill');
+  }
+  await wholeBtn.click();
+  await page.waitForSelector('.reading-after .reading-listen[aria-label="Stop audio"]', {
+    timeout: 30000,
+  });
+  await page.waitForTimeout(700);
+  if ((await page.locator('.sentence-view').count()) !== 0) {
+    throw new Error('Playing the whole passage opened a sentence breakdown');
+  }
+  if ((await page.locator('.sentence.is-selected').count()) !== 0) {
+    throw new Error('Playing the whole passage selected a sentence');
+  }
+  await page.screenshot({ path: path.join(outDir, 'voice-07-whole-passage.png') });
+  await wholeBtn.click();
+  await page.waitForSelector('.sentence-row', { timeout: 5000 });
+  await page.waitForTimeout(400);
+
+  // Single-sentence audio lives on the right, only after explicitly opening a
+  // sentence under SENTENCE BY SENTENCE.
   const row = page.locator('.sentence-row').nth(1);
   await row.click();
   await page.waitForSelector('.sentence-focus', { timeout: 12000 });
   const sentenceBtn = page.locator('.sentence-nav-right .speak-btn');
+  const breakdownSpeakText = (await sentenceBtn.innerText()).replace(/\s+/g, ' ').trim();
+  if (!/Hear sentence/i.test(breakdownSpeakText)) throw new Error('Breakdown sentence button missing/unclear');
   await sentenceBtn.click();
   await page.waitForSelector('.sentence-nav-right .speak-btn[aria-label="Stop audio"]', { timeout: 25000 });
   await page.waitForTimeout(700);

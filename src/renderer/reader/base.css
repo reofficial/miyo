@@ -296,6 +296,25 @@ kbd {
   border: 2px solid transparent;
 }
 
+/* Smooth wheel scrolling (lib/smoothScroll.ts) animates these containers and
+   owns their edges; keep overscroll contained instead of chaining natively and
+   make sure no CSS smooth-scroll competes with the rAF easing. */
+.reading-scroll,
+.sensei-scroll,
+.hc-body,
+.settings-content,
+.settings-nav,
+.library-list,
+.library-detail,
+.kanji-body,
+.text-modal-body,
+.welcome,
+.loading-view,
+.error-view {
+  overscroll-behavior: contain;
+  scroll-behavior: auto;
+}
+
 /* Custom tooltips driven by data-tip */
 [data-tip] {
   position: relative;

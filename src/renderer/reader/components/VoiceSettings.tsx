@@ -154,8 +154,9 @@ export function VoiceSettings({ settings, onSettingsChanged, notify }: VoiceSett
       <div className="settings-tab-head">
         <h3>Voice</h3>
         <p>
-          Hear words and sentences with a natural Japanese voice that runs on this PC. Install a lightweight
-          model from Hugging Face — no AI key or account needed.
+          Hear a word, the sentence you opened on the right, or the whole passage from the left. A natural
+          Japanese voice runs on this PC — install a lightweight model from Hugging Face, no AI key or account
+          needed.
         </p>
       </div>
 
@@ -193,7 +194,7 @@ export function VoiceSettings({ settings, onSettingsChanged, notify }: VoiceSett
               <p>
                 {active
                   ? `Using ${active.name} · ${activeSpeakers.length} voice${activeSpeakers.length === 1 ? '' : 's'} · runs offline on this PC.`
-                  : 'Install a model below. Sound buttons on word cards and sentence breakdowns will use it automatically.'}
+                  : 'Install a model below. Word, sentence and whole-passage audio will use it automatically.'}
               </p>
             </div>
           </div>

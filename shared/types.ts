@@ -242,16 +242,36 @@ export interface KanjiDetail {
 
 /* --------------------------- Study / recall ------------------------------ */
 
+export type RecallMnemonicStyle = 'parts' | 'sound' | 'scene';
+
+export interface RecallMnemonic {
+  style: RecallMnemonicStyle;
+  text: string;
+}
+
 export interface RecallKanjiHook {
   character: string;
-  hook: string;
+  mnemonics: RecallMnemonic[];
+  /** @deprecated kept while UI migrates */
+  hook?: string;
+}
+
+export interface RecallExample {
+  ja: string;
+  en: string;
 }
 
 export interface WordRecall {
-  wordHook: string;
-  soundHook?: string;
-  remember?: string;
+  usage?: string;
+  mnemonics: RecallMnemonic[];
+  examples: RecallExample[];
   kanji: RecallKanjiHook[];
+  /** @deprecated kept while UI migrates */
+  wordHook?: string;
+  /** @deprecated kept while UI migrates */
+  soundHook?: string;
+  /** @deprecated kept while UI migrates */
+  remember?: string;
 }
 
 export interface RecallRequest {
@@ -261,7 +281,9 @@ export interface RecallRequest {
   romaji?: string;
   posLabel?: string;
   meanings: string[];
+  /** @deprecated no longer sent or used; kept for current renderer compile */
   context?: string;
+  /** @deprecated no longer sent or used; kept for current renderer compile */
   contextTranslation?: string;
 }
 

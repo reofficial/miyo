@@ -35,6 +35,11 @@ import { HOVER_DELAY_PRESETS, THEME_PRESETS, type ReaderPrefs, type TextSize } f
 import type { SettingsTab } from '../types';
 import { cleanError } from '../lib/errors';
 import { compactHotkey, spokenHotkey } from '../lib/hotkey';
+import {
+  setNavigationSuppressed,
+  useHistoryState,
+  useNavController,
+} from '../lib/navigation';
 import { Seal } from './Seal';
 import { Modal } from './Modal';
 import { VoiceSettings } from './VoiceSettings';
@@ -117,7 +122,14 @@ export function SettingsModal({
   notify,
   onClose,
 }: SettingsModalProps) {
-  const [tab, setTab] = useState<SettingsTab>(initialTab ?? 'sensei');
+  const {
+    value: tab,
+    push: pushTab,
+    back: tabBack,
+    forward: tabForward,
+    reset: resetTab,
+  } = useHistoryState<SettingsTab>(initialTab ?? 'sensei');
+  const contentRef = useRef<HTMLDivElement>(null);
   const [keyInput, setKeyInput] = useState('');
   const [showKey, setShowKey] = useState(false);
   const [providerId, setProviderId] = useState<ProviderId>(settings.provider);
@@ -144,8 +156,25 @@ export function SettingsModal({
   );
 
   useEffect(() => {
-    setTab(initialTab ?? 'sensei');
-  }, [initialTab]);
+    resetTab(initialTab ?? 'sensei');
+  }, [initialTab, resetTab]);
+
+  useEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+  }, [tab]);
+
+  useEffect(() => {
+    setNavigationSuppressed(recordingHotkey);
+    return () => setNavigationSuppressed(false);
+  }, [recordingHotkey]);
+
+  useNavController(true, {
+    back: () => {
+      if (!tabBack()) onClose();
+      return true;
+    },
+    forward: () => tabForward(),
+  });
 
   useEffect(() => {
     setProviderId(settings.provider);
@@ -492,7 +521,7 @@ export function SettingsModal({
                 key={item.id}
                 type="button"
                 className={`settings-nav-item ${tab === item.id ? 'is-active' : ''}`}
-                onClick={() => setTab(item.id)}
+                onClick={() => pushTab(item.id)}
                 aria-current={tab === item.id ? 'page' : undefined}
               >
                 <Icon size={15} strokeWidth={1.9} />
@@ -507,7 +536,7 @@ export function SettingsModal({
           </div>
         </nav>
 
-        <div className="settings-content scroll-thin">
+        <div className="settings-content scroll-thin" ref={contentRef}>
           {formErrorBlock}
 
           {tab === 'sensei' && (
@@ -1248,6 +1277,24 @@ export function SettingsModal({
                     </span>
                     <span>Open that sentence’s breakdown in Sensei</span>
                   </li>
+                  <li>
+                    <span>
+                      <kbd>Alt+←</kbd> / <kbd>Backspace</kbd>
+                    </span>
+                    <span>Go back in menus, kanji parts, tabs and sentences (or close the menu); ignored while typing</span>
+                  </li>
+                  <li>
+                    <span>
+                      <kbd>Alt+→</kbd>
+                    </span>
+                    <span>Go forward again through menus, kanji parts, tabs and sentences</span>
+                  </li>
+                  <li>
+                    <span>
+                      <kbd>Speaker</kbd>
+                    </span>
+                    <span>Card header: word · end of the passage: whole text · opened sentence: Hear sentence</span>
+                  </li>
                 </ul>
               </div>
 
@@ -1309,9 +1356,10 @@ export function SettingsModal({
 
               <div className="about-footer-row">
                 <p className="about-foot">
-                  Your screenshot, OCR text, library, voice and settings stay on this computer. Your AI provider
-                  only receives the passage text Sensei is asked to analyse; voice models are downloaded from
-                  Hugging Face when you choose to install one.
+                  Your screenshot, OCR text, library, own mnemonics, voice and settings stay on this computer.
+                  Your AI provider receives only the passage/sentence text Sensei explains, or the word, meanings
+                  and kanji parts for a study sheet (never the passage around it). Voice models are downloaded
+                  from Hugging Face when you choose to install one.
                 </p>
                 <button
                   type="button"

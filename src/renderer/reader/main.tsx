@@ -18,10 +18,16 @@ import './voice.css';
 import './themes.css';
 import App from './App';
 import { applyTheme, loadPrefs } from './lib/storage';
+import { installSmoothWheel } from './lib/smoothScroll';
 
 // Apply the saved theme before the first paint so a dark-theme user never
 // gets a flash of the default cream palette.
 applyTheme(loadPrefs().theme);
+
+// Eased wheel scrolling app-wide (lib/smoothScroll.ts). Installed once, before
+// React mounts, so it owns wheel input ahead of component listeners; ReaderView
+// opts its hover cards out and keeps handling that scope itself.
+installSmoothWheel();
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
