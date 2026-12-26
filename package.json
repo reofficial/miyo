@@ -1,0 +1,115 @@
+{
+  "name": "yomu",
+  "productName": "Yomu",
+  "version": "1.0.0",
+  "description": "A beautiful Alt+J Japanese reading companion for anything on your screen.",
+  "author": "reofficial",
+  "license": "MIT",
+  "private": true,
+  "homepage": "https://github.com/reofficial/yomu#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/reofficial/yomu.git"
+  },
+  "bugs": {
+    "url": "https://github.com/reofficial/yomu/issues"
+  },
+  "main": "dist/main/main.cjs",
+  "scripts": {
+    "build:main": "node scripts/build-electron.mjs",
+    "build:renderer": "vite build",
+    "build": "npm run build:main && npm run build:renderer",
+    "start": "node scripts/start.mjs",
+    "dev": "node scripts/dev.mjs",
+    "typecheck": "tsc --noEmit",
+    "dist": "npm run build && electron-builder --win",
+    "pack": "npm run build && electron-builder --win --dir"
+  },
+  "build": {
+    "appId": "com.yomu.reader",
+    "productName": "Yomu",
+    "copyright": "Copyright © 2026 reofficial",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/ocr.ps1",
+        "to": "helpers/ocr.ps1"
+      },
+      {
+        "from": "node_modules/kuromoji/dict",
+        "to": "dict"
+      },
+      {
+        "from": "build/icon.png",
+        "to": "icon.png"
+      },
+      {
+        "from": "THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "from": "licenses",
+        "to": "licenses"
+      },
+      {
+        "from": "LICENSE",
+        "to": "LICENSE"
+      }
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "Yomu-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Yomu",
+      "runAfterFinish": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "artifactName": "Yomu-Setup-${version}.${ext}"
+    }
+  },
+  "dependencies": {
+    "kuromoji": "0.1.2"
+  },
+  "devDependencies": {
+    "@fontsource-variable/fraunces": "6.0.0",
+    "@fontsource-variable/inter": "6.0.0",
+    "@types/kuromoji": "0.1.3",
+    "@types/node": "^24.0.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "lucide-react": "1.96.0",
+    "playwright-core": "^1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
+    "wanakana": "5.3.1"
+  }
+}

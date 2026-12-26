@@ -1,0 +1,124 @@
+import { _electron as electron } from 'playwright-core';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const electronPath = require('electron');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const shots = path.join(root, 'docs', 'screenshots');
+fs.mkdirSync(shots, { recursive: true });
+const profileDir = path.join(root, '.scratch', 'test-profile-docs');
+fs.rmSync(profileDir, { recursive: true, force: true });
+const env = { ...process.env };
+delete env.ELECTRON_RUN_AS_NODE;
+delete env.ELECTRON_ENABLE_LOGGING;
+
+const app = await electron.launch({
+  executablePath: electronPath,
+  args: ['.', '--user-data-dir=' + profileDir],
+  cwd: root,
+  env,
+});
+let page;
+try {
+  page = await app.firstWindow();
+  await page.waitForSelector('.welcome', { timeout: 30000 });
+  await page.evaluate(async () => {
+    await window.yomu.setApiKey('sk-mock-key');
+    await window.yomu.updateSettings({ baseUrl: 'http://127.0.0.1:8787', model: 'deepseek-chat' });
+  });
+  await page.waitForSelector('.status-chip.is-on', { timeout: 5000 });
+  await page.waitForTimeout(400);
+  await page.mouse.move(600, 715);
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: path.join(shots, 'welcome.png') });
+
+  await page.getByRole('button', { name: /Try a sample passage/i }).click();
+  await page.waitForSelector('.overview-content .translation-card', { timeout: 15000 });
+  await page.waitForTimeout(500);
+  await page.mouse.move(330, 610);
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: path.join(shots, 'overview.png') });
+
+  // Click 推し: pin the card (Sensei corrects the tokenizer's lemma) and open sentence 2.
+  const oshi = page.locator('.token', { hasText: /^推し$/ }).first();
+  await oshi.hover();
+  await page.waitForSelector('.hover-card.is-ready');
+  await oshi.click();
+  await page.waitForSelector('.sentence-view .wb-row', { timeout: 15000 });
+  await page.waitForFunction(() => {
+    const card = document.querySelector('.hover-card');
+    const btn = card?.querySelector('.hc-save-btn');
+    return card && btn && !btn.hasAttribute('disabled') && !card.querySelector('.hc-dict-loading');
+  }, { timeout: 12000 });
+  await page.mouse.move(90, 560);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(shots, 'sentence-breakdown.png') });
+
+  // Save 推し, then save two more words from other sentences for the library shot.
+  await page.locator('.hc-save-btn').click();
+  await page.waitForTimeout(250);
+  await page.keyboard.press('Escape');
+  await page.locator('.sentence-back').click();
+  await page.waitForSelector('.overview-content');
+
+  async function saveFromSentence(sentenceIndex, rowIndex) {
+    await page.locator('.sentence-row').nth(sentenceIndex).click();
+    await page.waitForSelector('.sentence-view .wb-row', { timeout: 15000 });
+    await page.waitForTimeout(350);
+    const row = page.locator('.wb-row').nth(rowIndex);
+    await row.hover();
+    await page.waitForSelector('.hover-card.is-ready');
+    await page.waitForFunction(() => {
+      const card = document.querySelector('.hover-card');
+      const btn = card?.querySelector('.hc-save-btn');
+      return card && btn && !btn.hasAttribute('disabled') && !card.querySelector('.hc-dict-loading');
+    }, { timeout: 12000 });
+    await row.click();
+    await page.waitForTimeout(200);
+    await page.locator('.hc-save-btn').click();
+    await page.waitForTimeout(250);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+    await page.locator('.sentence-back').click();
+    await page.waitForSelector('.overview-content');
+  }
+
+  await saveFromSentence(0, 0); // 今日 in sentence 1
+  await saveFromSentence(2, 2); // 頑張ろ in sentence 3
+
+  // Let the toast fade, then capture the library.
+  await page.waitForTimeout(3200);
+  await page.getByRole('button', { name: 'Open your vocabulary library' }).click();
+  await page.waitForSelector('.library-item');
+  await page.waitForTimeout(450);
+  await page.mouse.move(35, 35);
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(shots, 'library.png') });
+  console.log('Library items:', await page.locator('.library-item').count());
+  await page.getByRole('button', { name: 'Close library' }).click();
+  await page.waitForTimeout(300);
+
+  // Settings → Capture & OCR.
+  await page.getByRole('button', { name: 'Open settings' }).click();
+  await page.waitForSelector('.settings-modal');
+  await page.getByRole('button', { name: /Capture & OCR/i }).click();
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: path.join(shots, 'settings-capture.png') });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+
+  console.log('Docs screenshots captured in', shots);
+} catch (error) {
+  console.error('Docs capture failed:', error);
+  if (page && !page.isClosed()) {
+    try {
+      console.log('STATE:', (await page.locator('body').innerText()).replace(/\n+/g, ' | ').slice(0, 1000));
+    } catch {}
+  }
+  process.exitCode = 1;
+} finally {
+  await app.close().catch(() => undefined);
+}

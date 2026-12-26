@@ -1,0 +1,270 @@
+<div align="center">
+  <img src="build/icon.png" alt="Yomu app icon" width="112" />
+  <h1>Yomu</h1>
+  <p><strong>Japanese, in the wild.</strong></p>
+  <p>Press <kbd>Alt</kbd>+<kbd>J</kbd> over any Japanese on your screen, drag a selection, then hover words and click sentences to understand them.</p>
+  <p>
+    <a href="https://github.com/reofficial/yomu/releases/latest"><img src="https://img.shields.io/github/v/release/reofficial/yomu?style=flat-square&color=c3472e&label=download" alt="Latest release" /></a>
+    <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-2e4364?style=flat-square" alt="Windows 10 and 11" />
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/reofficial/yomu?style=flat-square&color=55755a" alt="MIT License" /></a>
+    <img src="https://img.shields.io/badge/UI-Electron%20%2B%20React-c3472e?style=flat-square" alt="Electron and React" />
+  </p>
+</div>
+
+![Yomu welcome screen](docs/screenshots/welcome.png)
+
+Yomu (読む, “to read”) is a floating Japanese reading companion for anything you can see on your screen — game dialogue, a manga panel, a post, a menu, a PDF. It began as a standalone successor to my [japanese-ocr-search](https://github.com/reofficial/japanese-ocr-search) AutoHotkey script and grew into a full reading desk: local OCR, interactive word cards, sentence breakdowns and a vocabulary library.
+
+## Highlights
+
+- **Select anything** — `Alt+J` opens a selection overlay on every monitor. Drag over a word, a line, a sentence, or a whole paragraph. Text is captured and recognised locally with Windows OCR.
+- **Hover words, not just look them up** — a floating card shows the dictionary form, hiragana reading, romaji, part of speech, JLPT level and Jisho/JMdict senses. Particles and endings get built-in grammar notes even before Sensei says a word.
+- **Click for Sensei** — click any word (or sentence) to pin its card and open a full sentence breakdown: natural translation, literal reading, tone, grammar and nuance notes, and a word-by-word gloss for every token.
+- **Context-aware corrections** — internet slang and game terms are where tokenizers stumble. Sensei can correct a mis-segmented word (for example 推し read as a verb form of 推す) and the hover card, underline colour and Jisho lookup immediately follow the corrected lemma.
+- **Whole-passage understanding** — natural translation, level estimate, tone, gist, a sentence-by-sentence list and “Worth noticing” cards for slang, idioms, keigo and tricky grammar.
+- **Small text is treated seriously** — captures are scaled up as far as Windows OCR allows (2600 px long edge), kept in RGB and passed through a light unsharp mask. Small UI text, dakuten and kana confusions like ジ/シ are handled far more reliably.
+- **Vertical text, right-to-left** — tall tategaki columns are detected, read top-to-bottom, grouped when a bubble wraps, and ordered right-to-left. Vertical manga speech bubbles and vertical web text come back in reading order; see the [OCR evaluation](docs/OCR-EVALUATION.md) for real Genshin Impact and manga tests.
+- **Open dictionary by default** — dictionary meanings come from the public [Jisho API](https://jisho.org/api/v1/search/words), with local prefetching and caching. A DeepSeek key is optional.
+- **Vocabulary library** — save words with their reading, meanings, the sentence you found them in and Sensei’s note. Search, browse and prune your collection.
+- **Local-first and private** — OCR and tokenization run on your PC. Your DeepSeek key is encrypted with Windows DPAPI via Electron’s `safeStorage`; screenshots are temporary files that are deleted after OCR.
+- **Made to live on top of your game** — frameless always-on-top reader, tray icon, optional launch-at-login and start-in-tray, adaptive shortcut fallback, and a proper selection overlay that works across mixed-DPI multi-monitor setups.
+
+## Screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/overview.png" alt="Passage overview in the Yomu reader" /></td>
+<td width="50%"><img src="docs/screenshots/sentence-breakdown.png" alt="Sentence breakdown with a pinned word card" /></td>
+</tr>
+<tr>
+<td align="center"><em>Sensei reads the whole passage: translation, level, tone, gist and per-sentence translations.</em></td>
+<td align="center"><em>A word card pinned while Sensei breaks down the sentence.</em></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/library.png" alt="Vocabulary library" /></td>
+<td width="50%"><img src="docs/screenshots/settings-capture.png" alt="Yomu settings — Capture and OCR" /></td>
+</tr>
+<tr>
+<td align="center"><em>Saved words keep their reading, meanings, source sentence and Sensei’s note.</em></td>
+<td align="center"><em>Capture and OCR settings, with OCR driven by Windows’ built-in engine.</em></td>
+</tr>
+</table>
+
+![Yomu selection overlay framing a line of game dialogue](docs/screenshots/overlay.png)
+
+<sub><em>Pressing <code>Alt+J</code> over a visual novel: the overlay dims the screen while you frame the line. (Demo scene rendered for this screenshot.)</em></sub>
+
+## Download &amp; install
+
+1. Open the [latest release](https://github.com/reofficial/yomu/releases/latest) and download `Yomu-Setup-<version>.exe`.
+2. Run the installer. It installs per-user by default, so administrator rights are not required.
+3. Start **Yomu** from the Start menu or desktop shortcut.
+4. Make sure the **Japanese OCR** feature is installed in Windows (see [Requirements](#requirements)). Yomu shows the status on its welcome screen and in **Settings → Capture &amp; OCR**.
+5. Press `Alt+J` anywhere, or click **Capture** in the title bar.
+
+> [!NOTE]
+> The installer is not code-signed yet, so Windows SmartScreen may ask for confirmation the first time. Choose **More info → Run anyway** if you trust the build (or build it yourself with `npm run dist`).
+
+### If you used the old AutoHotkey script
+
+`jisho-j.ahk` also claims `Alt+J`. Remove or disable that line in `Master.ahk` (or exit the script), then restart Yomu so it can register `Alt+J` for itself. If `Alt+J` is unavailable, Yomu automatically falls back to `Ctrl+Alt+J` and tells you on the welcome screen, in Settings, and on the Capture button. The tray menu's **Read Japanese text** item always works.
+
+## Requirements
+
+- **Windows 10 or Windows 11 (x64)**. Windows OCR is a Windows feature; Yomu does not currently run on macOS or Linux.
+- **Japanese OCR language data** — Settings → Time &amp; language → Language &amp; region → Add a language → **日本語 (Japanese)** → Optional features → **Optical character recognition**. Yomu checks for it and links you to the right settings page if it is missing.
+- **Internet access** for Jisho lookups (hover cards) and, if configured, DeepSeek (Sensei).
+- For games: use **borderless windowed** mode. Exclusive fullscreen games can prevent the overlay from appearing; some anti-cheat systems may also block overlays. Yomu does not inject into or modify games.
+
+## Using Yomu
+
+1. **Press `Alt+J`** (or **Capture**). The reader hides and a dimmed overlay appears on every display.
+2. **Drag** over the Japanese text. Press `Esc` (or right-click / press `Alt+J` again) to cancel.
+3. Yomu captures the rectangle, reads it locally and opens the reader. The original capture stays available under **Edit text** so you can fix any OCR slips and re-read the passage.
+4. **Hover a word** for its card. Move the pointer into the card to scroll or click its buttons; click a word to pin its card and open that sentence in Sensei.
+5. **Click a sentence** (in the reading pane, a sentence row, or a highlight) to see Sensei’s line-by-line breakdown. **Full passage** returns to the overview.
+6. **Save word** collects a word in the library. Copy puts the dictionary form on your clipboard; **Jisho** opens the search page in your browser.
+7. **Edit text** lets you correct OCR results or paste a passage from elsewhere. The editor shows the original capture side by side.
+
+### Capture tips
+
+- Yomu upscales the capture toward the OCR engine’s 2600 px limit, so **tight selections** around small game or browser text produce the sharpest reads. Selecting half a screen of 12 px text leaves less upscale budget per glyph.
+- **Vertical Japanese (tategaki)** is supported: columns are read top-to-bottom and reordered right-to-left. For manga, select **one speech bubble at a time** — whole pages mix panels, artwork and sound effects, which confuse OCR.
+- Crisp, high-contrast text on a clean background is ideal. Busy backgrounds and very stylised lettering may need a tighter selection or editing.
+- If a character is still misread, use **Edit text** — the editor shows the original pixels so fixing one kana is quick.
+
+## Setting up Sensei (DeepSeek, optional)
+
+Without an API key you still get tokenization, hover cards with Jisho definitions, built-in particle/ending notes, editing and the library. Adding a key turns on passage-level and sentence-level explanations.
+
+1. Create a key at [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys).
+2. Open **Settings → Sensei**, paste the key and choose **Save changes**. **Test connection** saves the key/base URL/model and performs a small live request.
+3. Alternative: set the `DEEPSEEK_API_KEY` environment variable before launching Yomu. A key entered in Settings is stored encrypted and takes precedence.
+
+Defaults: base URL `https://api.deepseek.com`, model `deepseek-chat`. **Advanced connection** lets you point Yomu at another OpenAI-compatible endpoint and model; the endpoint must support `response_format: { type: "json_object" }`.
+
+What Sensei does:
+
+- **Passage overview** — reads the whole selection (up to 80 numbered sentences) and returns a natural translation, level estimate, tone, summary, per-sentence translations and 0–5 high-value highlights.
+- **Sentence breakdown** — on click, receives the target sentence, its surrounding context and the analyzer’s tokens, and returns a translation, literal note, tone, grammar/nuance notes and a gloss/note for every token. It may also correct lemmata, readings or parts of speech for slang, names and mis-segmented phrases.
+- **No silent failures** — API errors appear inline with **Try again** and (for auth problems) **Check Settings**. A bad key never breaks local reading or the dictionary.
+
+Privacy and cost: the passage text is sent to DeepSeek only when Sensei runs. Screenshots and OCR text stay local. DeepSeek usage is billed to your own account.
+
+## OCR accuracy
+
+Yomu uses the OCR engine built into Windows (the same underlying engine family as the original AHK script, but driven directly). The capture pipeline adds a few things that matter a lot for Japanese:
+
+- The crop is always resized toward a **2600 px long edge** — small fonts are upscaled (up to 6×), oversized captures are downscaled. This makes a large difference for small UI and game text.
+- Images stay in **RGB** and get a light 5-point unsharp mask. Converting to plain grayscale or leaving small text untouched made Windows OCR more likely to drop dakuten (ジ → シ, ブ → フ). In testing, the current pipeline read 11–18 px Japanese text — including マジ, 待ち合わせ and 準備 — correctly.
+- OCR lines are rebuilt from word geometry. Windows OCR splits Japanese into single-character “words” with artificial spaces and often ASCII `?`/`!`; Yomu removes those spaces, restores full-width punctuation next to Japanese, joins soft-wrapped lines and keeps paragraph gaps.
+- **Vertical text** is detected from tall, narrow OCR lines. Yomu rebuilds each column top-to-bottom, merges overlapping fragments of the same column, concatenates wrapped columns within a bubble, and orders blocks right-to-left. This works on clean tategaki and on individual manga speech bubbles; selecting a whole manga page can still mix panels and artwork.
+- **Real game text** was part of tuning. Ten Japanese dialogue screenshots from Genshin Impact (small 436×220 captures with white text over a dark gradient) were checked; all ten dialogue lines came back with the right words. The main errors were shortened ellipses/long dashes (`…` → `・・`, `——` → `ー`) and a noisy background prefix on one untight selection.
+- OCR is still OCR. Similar-looking kana, small print, stylised manga lettering, art-heavy backgrounds and very old scans can be misread. For manga, select one speech bubble at a time and use **Edit text** — it always shows the original capture for comparison.
+
+The test images, exact outputs and alternatives evaluated (Tesseract.js `jpn_vert` and Manga OCR 2025 ONNX) are written up in [docs/OCR-EVALUATION.md](docs/OCR-EVALUATION.md). Game screenshots stay out of the repository; the CC BY-SA manga test page is included unmodified in [docs/evaluation/](docs/evaluation/) and a self-contained synthetic tategaki test runs in `scripts/e2e-vertical.mjs`.
+
+## Privacy
+
+| Data | Where it goes |
+| --- | --- |
+| Screenshot crop | Kept in memory and a temporary file only for the duration of OCR; deleted immediately afterwards. The small preview is passed to the reader window. |
+| Capture text and tokenization | Local only (Windows OCR + Kuromoji dictionary). |
+| DeepSeek API key | Stored encrypted for your Windows account via Electron `safeStorage` (DPAPI). An environment variable can be used instead. |
+| Passage text | Sent to your configured DeepSeek endpoint only when you have a key and Sensei analyses/refreshes it. |
+| Hovered words | Looked up on `jisho.org` (the query word only). Results are cached locally in `jisho-cache.json`. |
+| Library, prefs, last reading | `localStorage` inside Yomu's Electron profile on this PC. Last-reading storage omits the screenshot. |
+| Config | `%APPDATA%\Yomu\config.json` (contains base URL/model and the encrypted key, not the plaintext key). |
+
+There is no analytics, telemetry, auto-update check or account system.
+
+## Under the hood
+
+| Layer | Choice |
+| --- | --- |
+| Shell | Electron 45, frameless/transparent windows, tray, global shortcuts |
+| UI | React 19, TypeScript, hand-written CSS design system, Lucide icons, bundled Noto Serif/Sans JP, Inter and Fraunces |
+| Build | Vite 8 for the two renderer entries (reader + overlay), esbuild for main/preload, electron-builder for the NSIS installer |
+| OCR | Windows.Media.Ocr via a PowerShell WinRT helper; Node pre-processing to 2600 px + RGB unsharp; geometry cleanup with vertical-column detection and right-to-left reordering |
+| Japanese analysis | Kuromoji (IPADIC) — local, offline; sentence splitting keeps quoted speech together |
+| Dictionary | Jisho.org public word API (prefetch queue, in-flight de-duplication, persistent cache) |
+| Context AI | DeepSeek `deepseek-chat`, JSON object mode, optional/environment key, custom base URL + model |
+| Persistence | JSON config, DPAPI-encrypted key, local Jisho cache, `localStorage` for library/prefs/last session |
+
+### How a capture flows
+
+```text
+Alt+J
+  └─ overlay BrowserWindow on each display (transparent, click-through hole)
+       └─ drag rectangle → crop screen via desktopCapturer
+            └─ scale toward a 2600 px long edge, keep RGB + apply a light unsharp mask
+                 └─ PowerShell: Windows.Media.Ocr → lines + word boxes
+                      └─ clean text (geometry, spaces, punctuation, paragraphs, vertical columns)
+                           └─ Kuromoji tokenize + sentence/paragraph structure
+                                ├─ renderer shows tokens immediately
+                                ├─ prefetch Jisho terms in background
+                                └─ Sensei overview request (if DeepSeek configured)
+                                     └─ click sentence → sentence breakdown request
+```
+
+While hovering, the card synthesizes: built-in particle/ending grammar + Jisho dictionary + Sensei overview highlights, upgrading automatically to token-level notes and lemma corrections once the sentence breakdown arrives.
+
+### Project layout
+
+```text
+electron/               main process, preload scripts and services
+  main.ts               windows, overlay, tray, shortcuts, capture pipeline, IPC
+  ocr.ts                PowerShell OCR bridge + geometry-aware text cleanup
+  tokenizer.ts          Kuromoji setup, sentence splitting, token metadata
+  jisho.ts              Jisho API client, cache and prefetch queue
+  deepseek.ts           JSON-mode prompts, normalization, errors, connection test
+  config.ts             settings + DPAPI-encrypted key
+resources/ocr.ps1       Windows OCR helper (WinRT + PowerShell)
+shared/types.ts         contracts shared by main, preload and renderer
+src/renderer/
+  overlay/              the Alt+J selection overlay
+  reader/               reader app: welcome, reading pane, Sensei, hover cards, library, settings
+  fonts/                bundled Japanese variable fonts (WOFF2)
+scripts/                build/dev helpers, mock DeepSeek server, Playwright E2E tests
+docs/screenshots/       README screenshots
+docs/evaluation/        CC BY-SA Wikipe-tan manga page used by the real-manga OCR test
+docs/OCR-EVALUATION.md  real game and vertical manga OCR checks, sources and alternatives
+build/                  app icon sources
+licenses/               third-party license texts
+```
+
+## Development
+
+Prerequisites: Windows 10/11 with the Japanese OCR feature, Node.js 22.12+ (24 recommended) and npm.
+
+```powershell
+npm install
+npm run dev        # Vite dev server + Electron; renderer hot-reloads, restart for electron/ changes
+npm run typecheck  # tsc --noEmit
+npm run build      # bundles main/preload + both renderer entries
+npm start          # run the built app
+npm run pack       # unpacked app in release/win-unpacked
+npm run dist       # NSIS installer in release/
+```
+
+`npm start` and `npm run dev` remove `ELECTRON_RUN_AS_NODE` before spawning Electron, so they also work from terminals that set it (some Electron-based editors do).
+
+### Automated checks
+
+The repo includes Playwright-driven Electron tests and a deterministic mock DeepSeek server. They launch real windows on the desktop and use throwaway Electron profiles under `.scratch/`.
+
+```powershell
+# terminal 1 — fake DeepSeek on http://127.0.0.1:8787
+node scripts/mock-deepseek.mjs
+
+# terminal 2 — pick any of these
+node scripts/e2e-tokenizer.mjs     # sentence splitting / token metadata edge cases
+node scripts/e2e-ai.mjs            # overview, sentence detail, 推し correction, library, edit
+node scripts/e2e-ai2.mjs           # settings UI, encrypted key, auth failure + recovery
+node scripts/e2e-resume.mjs        # last-session persistence across restarts
+node scripts/e2e-manual-library.mjs # paste, two paragraphs, library search/remove, validation, small window
+node scripts/e2e-hotkey.mjs        # real OS-level Alt+J + tray hide/show
+node scripts/e2e-smoke.mjs         # offline welcome → sample → hover → pin → settings
+node scripts/e2e-ocr.mjs           # synthetic screen window → overlay drag → OCR → edit → cancel → empty error
+node scripts/e2e-smallfont.mjs     # 11–18 px Japanese text through the OCR pipeline
+node scripts/e2e-vertical.mjs      # synthetic tategaki: right-to-left columns, wrapped bubbles, merged fragments
+node scripts/e2e-manga.mjs         # real vertical manga speech bubble (CC BY-SA fixture in docs/evaluation)
+TARGET_SCALE=2 node scripts/e2e-multi.mjs  # capture on a 200% DPI secondary monitor
+```
+
+The UI tests use `playwright-core` against the local Electron binary; no browser download is needed. The AI tests never call the real DeepSeek API. Add a real key in Settings for live use.
+
+To refresh the README assets, start the mock server and run `node scripts/capture-docs.mjs` (reader/settings/library screenshots), and `node scripts/capture-overlay-doc.mjs` (the visual-novel overlay demo).
+
+The GitHub Actions workflow runs `npm ci`, typecheck and the production build on `windows-latest`.
+
+## Known limitations & notes
+
+- **Windows only.** OCR uses `Windows.Media.Ocr`; the main process is written for Windows paths and PowerShell.
+- **Unsigned installer.** SmartScreen may warn until the project is code-signed.
+- **Manga and vertical text are best-effort.** Vertical columns are detected and read right-to-left, and individual speech bubbles work reasonably in our tests, but stylised lettering, small kana, furigana, sound effects and full-page layouts can still be misread. Select one bubble at a time and use **Edit text** when needed.
+- **Some OCR punctuation is approximate.** Ellipses and long dashes may come back shorter (`…` → `・・`, `——` → `ー`), and a selection that includes artwork can pick up stray characters.
+- **Stylised or busy backgrounds** can still fool OCR; edit and re-read.
+- **Exclusive fullscreen games** may hide the overlay; use borderless windowed.
+- **`Alt+J` conflict** with the old AHK script or another app triggers the `Ctrl+Alt+J` fallback (shown prominently). Free the shortcut and restart Yomu to reclaim `Alt+J`.
+- **Jisho API** is a public, unofficial endpoint. The client uses a descriptive User-Agent, concurrency limits and caching, but the endpoint could rate-limit or change.
+- **DeepSeek** may make mistakes, especially with obscure slang; treat Sensei's answers as a study aid and trust your own reading for anything important. Model names and JSON-mode support are the provider's responsibility when using a custom endpoint.
+- **Mixing DPI displays** is handled for window placement and capture coordinates, but if a window is dragged across monitors and looks unusually sized, restart Yomu to reset its geometry. (The app re-applies bounds after cross-monitor placement to avoid a known Electron/Windows scaling quirk.)
+- **No auto-update**; download new releases manually.
+- **No mobile version.**
+
+## Credits
+
+- Inspired by [japanese-ocr-search](https://github.com/reofficial/japanese-ocr-search).
+- Fonts: Noto Sans JP &amp; Noto Serif JP (Google / Noto CJK), Inter, Fraunces, under the SIL Open Font License.
+- Japanese tokenization: [Kuromoji](https://github.com/atilika/kuromoji) + IPADIC.
+- Dictionary data and lookups: [Jisho.org](https://jisho.org) and JMdict (EDRDG, CC BY-SA 4.0).
+- Icons: [Lucide](https://lucide.dev).
+- Optional AI explanations: [DeepSeek](https://platform.deepseek.com).
+- OCR evaluation references: [Game8’s Genshin Impact guide](https://game8.jp/genshin/668555) (game screenshots, not redistributed); [Wikipe-tan manga page 2](https://commons.wikimedia.org/wiki/File:Wikipe-tan_manga_page2.jpg) by Kasuga, CC BY-SA 3.0 (included unmodified in [docs/evaluation/](docs/evaluation/)). Details in [docs/OCR-EVALUATION.md](docs/OCR-EVALUATION.md).
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [licenses/](licenses/) for the full attributions and license texts.
+
+## License
+
+[MIT](LICENSE) © 2026 reofficial

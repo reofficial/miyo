@@ -1,0 +1,294 @@
+/* Shared contracts between the Electron main process, preload bridges and React renderer. */
+
+export type PosCategory =
+  | 'noun'
+  | 'verb'
+  | 'adjective'
+  | 'adverb'
+  | 'particle'
+  | 'auxiliary'
+  | 'determiner'
+  | 'conjunction'
+  | 'interjection'
+  | 'prefix'
+  | 'suffix'
+  | 'symbol'
+  | 'whitespace'
+  | 'other';
+
+export interface Token {
+  i: number;
+  surface: string;
+  /** Dictionary / lemma form. */
+  base: string;
+  /** Hiragana reading of the surface form. */
+  reading: string;
+  /** Hiragana reading of the dictionary form. */
+  baseReading: string;
+  pronunciation: string;
+  pos: string;
+  posDetail1: string;
+  posDetail2: string;
+  posDetail3: string;
+  conjugatedType: string;
+  conjugatedForm: string;
+  category: PosCategory;
+  /** Human friendly part-of-speech label, e.g. "Godan verb". */
+  posLabel: string;
+  wordType: string;
+  interactive: boolean;
+  romaji: string;
+  baseRomaji: string;
+}
+
+export interface Sentence {
+  id: string;
+  index: number;
+  paragraphIndex: number;
+  text: string;
+  tokens: Token[];
+}
+
+export interface Paragraph {
+  index: number;
+  sentenceIndexes: number[];
+}
+
+export interface TokenizedText {
+  text: string;
+  paragraphs: Paragraph[];
+  sentences: Sentence[];
+  sentenceCount: number;
+  tokenCount: number;
+  charCount: number;
+}
+
+export interface OcrStatus {
+  available: boolean;
+  japaneseAvailable: boolean;
+  languages: string[];
+  error?: string;
+}
+
+export interface OcrWord {
+  text: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface OcrLine {
+  text: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  words: OcrWord[];
+}
+
+export interface OcrRawResult {
+  text: string;
+  width: number;
+  height: number;
+  language: string;
+  lines: OcrLine[];
+}
+
+export interface CaptureInfo {
+  source: 'screen' | 'manual';
+  displayId?: number;
+  selection?: { x: number; y: number; width: number; height: number };
+  capturedAt: number;
+  imageDataUrl?: string;
+  ocrText?: string;
+  ocrLineCount?: number;
+  durationMs?: number;
+}
+
+export interface CaptureResultPayload {
+  ok: boolean;
+  info?: CaptureInfo;
+  text?: string;
+  error?: string;
+  code?: string;
+}
+
+/* ------------------------------- Jisho ---------------------------------- */
+
+export interface JishoSense {
+  english: string[];
+  partsOfSpeech: string[];
+  tags: string[];
+  info?: string;
+}
+
+export interface JishoResult {
+  query: string;
+  matched: boolean;
+  word: string;
+  reading: string;
+  isCommon: boolean;
+  jlpt: string[];
+  tags: string[];
+  senses: JishoSense[];
+  jishoUrl: string;
+  fetchedAt: number;
+  error?: string;
+}
+
+export interface JishoLookupResponse {
+  ok: boolean;
+  result?: JishoResult;
+  error?: string;
+}
+
+/* ------------------------------ DeepSeek -------------------------------- */
+
+export interface Highlight {
+  type: 'slang' | 'idiom' | 'grammar' | 'culture' | 'nuance' | 'keigo' | string;
+  text: string;
+  note: string;
+  sentenceIndex: number | null;
+}
+
+export interface OverviewSentence {
+  index: number;
+  translation: string;
+}
+
+export interface PassageOverview {
+  translation: string;
+  tone: string;
+  difficulty: string;
+  summary: string;
+  sentences: OverviewSentence[];
+  highlights: Highlight[];
+}
+
+export interface SentenceTokenNote {
+  i: number;
+  gloss: string;
+  note?: string;
+  /** Optional corrections for slang, names, or mis-segmented words. */
+  lemma?: string;
+  reading?: string;
+  pos?: string;
+}
+
+export interface SentenceDetail {
+  sentenceIndex: number;
+  translation: string;
+  literal?: string;
+  tone?: string;
+  notes: string[];
+  tokens: SentenceTokenNote[];
+}
+
+export type AiErrorCode =
+  | 'NO_KEY'
+  | 'AUTH'
+  | 'RATE_LIMIT'
+  | 'NETWORK'
+  | 'SERVER'
+  | 'BAD_RESPONSE'
+  | 'TIMEOUT'
+  | 'ABORTED'
+  | 'CONFIG';
+
+export interface AiResult<T> {
+  ok: boolean;
+  data?: T;
+  error?: string;
+  code?: AiErrorCode;
+}
+
+/* ------------------------------ Settings -------------------------------- */
+
+export interface PublicSettings {
+  hasApiKey: boolean;
+  apiKeySource: 'stored' | 'env' | null;
+  apiKeyHint: string;
+  baseUrl: string;
+  model: string;
+  hotkey: string;
+  hotkeyFallback: boolean;
+  ocrLanguage: string;
+  alwaysOnTop: boolean;
+  launchAtLogin: boolean;
+  startInTray: boolean;
+  deepseekConfigured: boolean;
+}
+
+export interface SettingsPatch {
+  baseUrl?: string;
+  model?: string;
+  alwaysOnTop?: boolean;
+  launchAtLogin?: boolean;
+  startInTray?: boolean;
+}
+
+export interface BootstrapInfo {
+  settings: PublicSettings;
+  ocr: OcrStatus;
+  version: string;
+  platform: string;
+  isPackaged: boolean;
+  paths: { userData: string };
+}
+
+export interface DeepSeekTestResult {
+  ok: boolean;
+  message: string;
+  model?: string;
+  latencyMs?: number;
+}
+
+/* --------------------------- Renderer bridge ---------------------------- */
+
+export interface ReaderBridge {
+  getBootstrap(): Promise<BootstrapInfo>;
+  updateSettings(patch: SettingsPatch): Promise<PublicSettings>;
+  setApiKey(key: string): Promise<PublicSettings>;
+  clearApiKey(): Promise<PublicSettings>;
+  testDeepSeek(): Promise<DeepSeekTestResult>;
+  tokenize(text: string): Promise<TokenizedText>;
+  lookupJisho(term: string): Promise<JishoLookupResponse>;
+  prefetchJisho(terms: string[]): void;
+  onJishoResult(callback: (payload: { query: string; result: JishoResult | null }) => void): () => void;
+  deepseekOverview(payload: { text: string; sentences: string[]; refresh?: boolean }): Promise<AiResult<PassageOverview>>;
+  deepseekSentence(payload: {
+    passage: string;
+    sentenceIndex: number;
+    sentence: string;
+    contextBefore: string;
+    contextAfter: string;
+    tokens: Array<{ i: number; surface: string; base: string; reading: string; pos: string; posLabel: string }>;
+  }): Promise<AiResult<SentenceDetail>>;
+  startCapture(): Promise<void>;
+  openExternal(url: string): Promise<void>;
+  copyText(text: string): Promise<void>;
+  showReader(): Promise<void>;
+  hideReader(): Promise<void>;
+  quitApp(): Promise<void>;
+  openLanguageSettings(): Promise<void>;
+  onCaptureProcessing(callback: (payload: { info: CaptureInfo; imageDataUrl?: string }) => void): () => void;
+  onCaptureResult(callback: (payload: CaptureResultPayload) => void): () => void;
+  onCaptureCancelled(callback: () => void): () => void;
+  onSettingsChanged(callback: (settings: PublicSettings) => void): () => void;
+  onHotkeyPressed(callback: () => void): () => void;
+  onMenuAction(callback: (action: string) => void): () => void;
+}
+
+export interface OverlayBridge {
+  getDisplayInfo(): Promise<{ id: number; bounds: { x: number; y: number; width: number; height: number }; isCursorDisplay: boolean }>;
+  complete(selection: { x: number; y: number; width: number; height: number }): void;
+  cancel(): void;
+}
+
+declare global {
+  interface Window {
+    yomu: ReaderBridge;
+    yomuOverlay: OverlayBridge;
+  }
+}
