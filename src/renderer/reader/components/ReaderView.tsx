@@ -7,6 +7,7 @@ import type { SettingsTab } from '../types';
 import { getEffectiveToken } from '../lib/tokens';
 import { LEGEND_ORDER, POS_META } from '../lib/pos';
 import { HoverCard } from './HoverCard';
+import { KanjiModal } from './KanjiModal';
 import { SenseiPanel } from './SenseiPanel';
 
 interface ReaderViewProps {
@@ -98,6 +99,7 @@ export function ReaderView({
   notify,
 }: ReaderViewProps) {
   const [hover, setHover] = useState<HoverState | null>(null);
+  const [kanjiChar, setKanjiChar] = useState<string | null>(null);
   const hoverRef = useRef<HoverState | null>(null);
   const openTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
@@ -180,6 +182,14 @@ export function ReaderView({
     if (hoverRef.current && !hoverRef.current.pinned) scheduleClose();
   };
 
+  const pinHover = useCallback(() => {
+    const current = hoverRef.current;
+    if (!current || current.pinned) return;
+    const next = { ...current, pinned: true };
+    hoverRef.current = next;
+    setHover(next);
+  }, []);
+
   // Clicking anywhere outside the card dismisses a pinned card. Clicks on a
   // token are processed afterwards and open that word's card.
   useEffect(() => {
@@ -187,7 +197,8 @@ export function ReaderView({
       const current = hoverRef.current;
       if (!current?.pinned) return;
       const target = event.target as Element | null;
-      if (target?.closest('[data-hover-card]')) return;
+      // Keep a pinned card alive behind the kanji sheet / other modals.
+      if (target?.closest('[data-hover-card]') || target?.closest('.modal-layer')) return;
       clearOpenTimer();
       clearCloseTimer();
       hoverRef.current = null;
@@ -204,7 +215,7 @@ export function ReaderView({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || modalOpen) return;
+      if (event.key !== 'Escape' || modalOpen || kanjiChar) return;
       if (hoverRef.current) {
         event.preventDefault();
         closeHover();
@@ -212,7 +223,7 @@ export function ReaderView({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [modalOpen, closeHover]);
+  }, [modalOpen, kanjiChar, closeHover]);
 
   // Wheel handling keeps hover cards readable and the word-by-word list
   // scrollable while a card is showing:
@@ -350,8 +361,11 @@ export function ReaderView({
           onClose={closeHover}
           onKeepOpen={handleCardKeepOpen}
           onScheduleClose={handleCardLeave}
+          onPin={pinHover}
+          onOpenKanji={(character) => setKanjiChar(character)}
+          ttsSalt={`${settings.ttsModel}|${settings.ttsSpeaker}|${settings.ttsSpeed}`}
           notify={notify}
-          onOpenSettings={() => onOpenSettings('sensei')}
+          onOpenSettings={onOpenSettings}
         />
       );
     }
@@ -507,6 +521,7 @@ export function ReaderView({
       />
 
       {hoverCard}
+      {kanjiChar && <KanjiModal character={kanjiChar} onClose={() => setKanjiChar(null)} />}
     </div>
   );
 }

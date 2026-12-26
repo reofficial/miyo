@@ -20,6 +20,7 @@ import type { SettingsTab } from '../types';
 import { getEffectiveToken } from '../lib/tokens';
 import { highlightMeta } from '../lib/highlights';
 import { metaForCategory } from '../lib/pos';
+import { SpeakButton } from './SpeakButton';
 
 interface SenseiPanelProps {
   session: Session;
@@ -282,9 +283,19 @@ export function SenseiPanel({
                 <ArrowLeft size={14} />
                 Full passage
               </button>
-              <span className="sentence-count">
-                Sentence {selectedSentence + 1} of {session.tokenized.sentenceCount}
-              </span>
+              <div className="sentence-nav-right">
+                <span className="sentence-count">
+                  Sentence {selectedSentence + 1} of {session.tokenized.sentenceCount}
+                </span>
+                <SpeakButton
+                  text={sentence.text}
+                  label="Hear"
+                  variant="pill"
+                  cacheSalt={`${settings.ttsModel}|${settings.ttsSpeaker}|${settings.ttsSpeed}`}
+                  onNeedsVoice={() => onOpenSettings('voice')}
+                  notify={notify}
+                />
+              </div>
             </div>
 
             <div className="sentence-focus">

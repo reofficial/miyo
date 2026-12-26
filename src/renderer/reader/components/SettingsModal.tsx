@@ -25,6 +25,7 @@ import {
   SunMoon,
   Timer,
   Type,
+  Volume2,
   X,
 } from 'lucide-react';
 import type { OcrStatus, PublicSettings, SettingsPatch, UpdateState } from '@shared/types';
@@ -36,6 +37,7 @@ import { cleanError } from '../lib/errors';
 import { compactHotkey, spokenHotkey } from '../lib/hotkey';
 import { Seal } from './Seal';
 import { Modal } from './Modal';
+import { VoiceSettings } from './VoiceSettings';
 
 interface SettingsModalProps {
   initialTab?: SettingsTab;
@@ -46,6 +48,7 @@ interface SettingsModalProps {
   prefs: ReaderPrefs;
   onPrefsChange: (patch: Partial<ReaderPrefs>) => void;
   onSettingsChanged: (settings: PublicSettings) => void;
+  notify?: (message: string, kind?: 'success' | 'info' | 'error') => void;
   onClose: () => void;
 }
 
@@ -53,6 +56,7 @@ type TestState = { status: 'idle' | 'testing' | 'ok' | 'error'; message?: string
 
 const TABS: Array<{ id: SettingsTab; label: string; icon: typeof Sparkles }> = [
   { id: 'sensei', label: 'Sensei', icon: Sparkles },
+  { id: 'voice', label: 'Voice', icon: Volume2 },
   { id: 'reading', label: 'Reading', icon: BookOpen },
   { id: 'capture', label: 'Capture & OCR', icon: ScanText },
   { id: 'about', label: 'About', icon: Info },
@@ -110,6 +114,7 @@ export function SettingsModal({
   prefs,
   onPrefsChange,
   onSettingsChanged,
+  notify,
   onClose,
 }: SettingsModalProps) {
   const [tab, setTab] = useState<SettingsTab>(initialTab ?? 'sensei');
@@ -498,7 +503,7 @@ export function SettingsModal({
           })}
           <div className="settings-nav-foot">
             <ShieldCheck size={14} />
-            <span>Local-first OCR. Your key stays encrypted on this PC.</span>
+            <span>OCR, kanji and voice run locally. Keys stay encrypted on this PC.</span>
           </div>
         </nav>
 
@@ -777,6 +782,14 @@ export function SettingsModal({
                 </span>
               </div>
             </div>
+          )}
+
+          {tab === 'voice' && (
+            <VoiceSettings
+              settings={settings}
+              onSettingsChanged={onSettingsChanged}
+              notify={notify ?? (() => undefined)}
+            />
           )}
 
           {tab === 'reading' && (
@@ -1139,8 +1152,9 @@ export function SettingsModal({
               </div>
               <p className="about-desc">
                 Miyo is a floating Japanese reading companion for anything on your screen. Select a word, a
-                sentence, or a whole paragraph — hover words for meanings, then click a sentence to let Sensei
-                unpack the grammar, slang and nuance. The name is a small{' '}
+                sentence, or a whole paragraph — hover words for meanings, click a sentence to let Sensei unpack
+                the grammar, slang and nuance, or hear words and sentences aloud with an optional local voice.
+                The name is a small{' '}
                 <span className="jp-nowrap">見る</span> (see) + <span className="jp-nowrap">読む</span> (read)
                 wordplay.
               </p>
@@ -1253,6 +1267,14 @@ export function SettingsModal({
                     <span>Dictionary definitions and readings</span>
                   </li>
                   <li>
+                    <span className="credit-name">KanjiVG · KANJIDIC2 · KRADFILE</span>
+                    <span>Offline kanji readings, parts and stroke order</span>
+                  </li>
+                  <li>
+                    <span className="credit-name">Supertonic 3 · sherpa-onnx</span>
+                    <span>Optional local Japanese voice (OpenRAIL-M)</span>
+                  </li>
+                  <li>
                     <span className="credit-name">AI provider</span>
                     <span>Your chosen LLM and model (optional, your key)</span>
                   </li>
@@ -1260,6 +1282,16 @@ export function SettingsModal({
                 <div className="about-links">
                   <button type="button" className="link-btn" onClick={() => openExternal('https://jisho.org')}>
                     Jisho.org
+                    <ExternalLink size={11} />
+                  </button>
+                  <button
+                    type="button"
+                    className="link-btn"
+                    onClick={() =>
+                      openExternal('https://github.com/reofficial/miyo/blob/main/THIRD_PARTY_NOTICES.md')
+                    }
+                  >
+                    Third-party notices
                     <ExternalLink size={11} />
                   </button>
                   {settingsProvider.keyUrl && (
@@ -1277,8 +1309,9 @@ export function SettingsModal({
 
               <div className="about-footer-row">
                 <p className="about-foot">
-                  Your screenshot, OCR text, library and settings stay on this computer. Your AI provider only
-                  receives the passage text Sensei is asked to analyse.
+                  Your screenshot, OCR text, library, voice and settings stay on this computer. Your AI provider
+                  only receives the passage text Sensei is asked to analyse; voice models are downloaded from
+                  Hugging Face when you choose to install one.
                 </p>
                 <button
                   type="button"

@@ -205,6 +205,114 @@ export interface AiResult<T> {
   code?: AiErrorCode;
 }
 
+/* ------------------------------- Kanji ---------------------------------- */
+
+export interface KanjiExample {
+  word: string;
+  reading: string;
+  meaning: string;
+  /** True for common/priority JMdict words (indicated by the source data). */
+  common?: boolean;
+}
+
+export interface KanjiInfo {
+  character: string;
+  strokes: number;
+  grade: number | null;
+  jlpt: number | null;
+  radical: string | null;
+  on: string[];
+  kun: string[];
+  meanings: string[];
+  components: string[];
+  examples: KanjiExample[];
+}
+
+export interface KanjiStrokeData {
+  character: string;
+  viewBox: string;
+  paths: string[];
+}
+
+export interface KanjiDetail {
+  character: string;
+  info: KanjiInfo | null;
+  strokes: KanjiStrokeData | null;
+}
+
+/* --------------------------- Study / recall ------------------------------ */
+
+export interface RecallKanjiHook {
+  character: string;
+  hook: string;
+}
+
+export interface WordRecall {
+  wordHook: string;
+  soundHook?: string;
+  remember?: string;
+  kanji: RecallKanjiHook[];
+}
+
+export interface RecallRequest {
+  word: string;
+  surface?: string;
+  reading: string;
+  romaji?: string;
+  posLabel?: string;
+  meanings: string[];
+  context?: string;
+  contextTranslation?: string;
+}
+
+/* --------------------------------- Audio ---------------------------------- */
+
+export interface TtsModelInfo {
+  id: string;
+  name: string;
+  author: string;
+  description: string;
+  sourceUrl: string;
+  license: string;
+  licenseUrl?: string;
+  sizeBytes: number;
+  speakers: string[];
+  tags: string[];
+  recommended?: boolean;
+  attribution?: string;
+}
+
+export type TtsModelStatus = 'available' | 'installing' | 'installed' | 'error';
+
+export interface TtsModelView extends TtsModelInfo {
+  status: TtsModelStatus;
+  installed: boolean;
+  active: boolean;
+  progress?: number;
+  installedBytes?: number;
+  error?: string;
+}
+
+export interface TtsState {
+  supported: boolean;
+  engineError?: string;
+  models: TtsModelView[];
+  activeModelId: string | null;
+  speaker: number;
+  speed: number;
+  installingId?: string | null;
+}
+
+export interface SpeakResult {
+  ok: boolean;
+  audioBase64?: string;
+  mime?: string;
+  durationMs?: number;
+  cached?: boolean;
+  error?: string;
+  code?: 'NO_VOICE' | 'NOT_INSTALLED' | 'ENGINE' | 'TEXT' | 'BUSY';
+}
+
 /* ------------------------------ Settings -------------------------------- */
 
 export interface PublicSettings {
@@ -221,6 +329,9 @@ export interface PublicSettings {
   alwaysOnTop: boolean;
   launchAtLogin: boolean;
   startInTray: boolean;
+  ttsModel: string;
+  ttsSpeaker: number;
+  ttsSpeed: number;
   aiConfigured: boolean;
 }
 
@@ -232,6 +343,9 @@ export interface SettingsPatch {
   alwaysOnTop?: boolean;
   launchAtLogin?: boolean;
   startInTray?: boolean;
+  ttsModel?: string;
+  ttsSpeaker?: number;
+  ttsSpeed?: number;
 }
 
 export interface BootstrapInfo {
@@ -288,6 +402,15 @@ export interface ReaderBridge {
   lookupJisho(term: string): Promise<JishoLookupResponse>;
   prefetchJisho(terms: string[]): void;
   onJishoResult(callback: (payload: { query: string; result: JishoResult | null }) => void): () => void;
+  getKanji(character: string): Promise<KanjiDetail | null>;
+  aiRecall(payload: RecallRequest, refresh?: boolean): Promise<AiResult<WordRecall>>;
+  getTtsState(): Promise<TtsState>;
+  installTtsModel(id: string): Promise<TtsState>;
+  cancelTtsInstall(id: string): Promise<TtsState>;
+  removeTtsModel(id: string): Promise<TtsState>;
+  selectTtsModel(id: string): Promise<TtsState>;
+  onTtsState(callback: (state: TtsState) => void): () => void;
+  speak(payload: { text: string; kind?: 'word' | 'sentence' | 'test' }): Promise<SpeakResult>;
   aiOverview(payload: { text: string; sentences: string[]; refresh?: boolean }): Promise<AiResult<PassageOverview>>;
   aiSentence(payload: {
     passage: string;

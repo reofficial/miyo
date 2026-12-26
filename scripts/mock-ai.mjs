@@ -214,6 +214,83 @@ function buildDetail({ target, tokens }) {
   };
 }
 
+function buildRecall(user) {
+  const match = /<recall_data>\s*([\s\S]*?)\s*<\/recall_data>/.exec(user);
+  let data = {};
+  try {
+    data = match ? JSON.parse(match[1]) : {};
+  } catch {
+    data = {};
+  }
+  const word = data.word || 'この言葉';
+  const surface = data.surface || word;
+  const reading = data.reading || '';
+  const meanings = Array.isArray(data.meanings) ? data.meanings.filter(Boolean) : [];
+  const meaning = meanings[0] || 'a useful word';
+  const context = data.contextSentence || '';
+  const kanjiInput = Array.isArray(data.kanji) ? data.kanji : [];
+
+  const known = new Map([
+    [
+      '推し',
+      {
+        wordHook: 'Picture a fan holding up a glowing 推し sign at a concert: “oshi” is the one you push for and cheer for.',
+        soundHook: '“Oshi” sounds like “oh, she!” — the favourite you are rooting for.',
+        remember: '推し = the one you cheer for',
+        hooks: {
+          推: '扌 is a hand and 隹 is a short-tailed bird — imagine gently pushing your favourite bird forward to centre stage. 推 means to push or recommend.',
+        },
+      },
+    ],
+    [
+      '新曲',
+      {
+        wordHook: 'A fresh song drops: 新 (new) + 曲 (song) = 新曲, the new track you have had on repeat all week.',
+        soundHook: 'しんきょく — “shin” (new) + “kyoku” (tune) — a shiny new tune.',
+        remember: '新曲 = a brand-new song',
+        hooks: {
+          新: 'Imagine a young tree springing up beside an axe — fresh, new growth. 新 means new.',
+          曲: 'Picture a song winding its way out of a bent box — a tune with a curve. 曲 means song or tune.',
+        },
+      },
+    ],
+    [
+      '頑張る',
+      {
+        wordHook: 'Imagine planting your feet firmly and refusing to budge — 頑張る is the “I’ll do my best!” word you hear in every sports anime.',
+        soundHook: 'がんばる — “gan-bar-u” sounds like “gun-bar” — stiffen up like a steel bar and keep going.',
+        remember: '頑張る = do your best',
+        hooks: {
+          頑: 'Imagine a stubborn page (頁) refusing to turn — 頑 means stubborn or firm.',
+          張: 'Picture a bow (弓) stretched tight and long (長) — 張 means to stretch or hold firm.',
+        },
+      },
+    ],
+  ]);
+  const seed = known.get(word) || known.get(surface) || null;
+  const hooks = {};
+  for (const entry of kanjiInput) {
+    const char = entry.character;
+    const parts = Array.isArray(entry.components) ? entry.components.map((p) => p.character) : [];
+    hooks[char] =
+      seed?.hooks?.[char] ||
+      `Picture ${parts.length ? parts.join(' + ') + ' building ' : ''}${char} into a little scene that means ${(entry.meanings || []).slice(0, 2).join(' / ') || 'this kanji'}.`;
+  }
+  return {
+    wordHook:
+      seed?.wordHook ||
+      `Picture the scene from the sentence and attach the sound “${reading}” to it: ${surface} means ${meaning}.`,
+    soundHook:
+      seed?.soundHook ||
+      (reading ? `Say “${reading}” out loud and link its rhythm to the meaning: ${meaning}.` : ''),
+    remember: seed?.remember || `${surface} = ${meaning}`,
+    kanji: kanjiInput.map((entry) => ({
+      char: entry.character,
+      hook: hooks[entry.character] || '',
+    })),
+  };
+}
+
 const server = http.createServer((req, res) => {
   if (req.method !== 'POST' || !req.url?.endsWith('/chat/completions')) {
     res.writeHead(404, { 'Content-Type': 'application/json' });
@@ -242,7 +319,9 @@ const server = http.createServer((req, res) => {
         const user = messages.filter((m) => m.role === 'user').map((m) => m.content).join('\n');
         let content = 'OK';
         if (body.response_format?.type === 'json_object') {
-          if (user.includes('<tokens>')) {
+          if (user.includes('<recall_data>')) {
+            content = JSON.stringify(buildRecall(user));
+          } else if (user.includes('<tokens>')) {
             content = JSON.stringify(buildDetail(parseDetailRequest(user)));
           } else if (user.includes('<passage>') && user.includes('"highlights"')) {
             content = JSON.stringify(buildOverview(parseOverviewRequest(user)));

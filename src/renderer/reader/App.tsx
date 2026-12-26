@@ -410,6 +410,7 @@ export default function App() {
           prefs={prefs}
           onPrefsChange={updatePrefs}
           onSettingsChanged={setSettings}
+          notify={notify}
           onClose={closeModal}
         />
       )}

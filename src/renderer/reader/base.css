@@ -98,8 +98,10 @@
   --font-ui: 'Inter Variable', 'Inter', 'Segoe UI Variable', 'Segoe UI', 'Yu Gothic UI', 'Noto Sans JP',
     sans-serif;
   --font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Yu Mincho', serif;
-  --font-jp-serif: 'Miyo JP Serif', 'Noto Serif JP', 'Yu Mincho', 'YuMincho', 'MS PMincho', serif;
-  --font-jp-sans: 'Miyo JP Sans', 'Noto Sans JP', 'Yu Gothic UI', 'Yu Gothic', 'Meiryo', sans-serif;
+  --font-jp-serif: 'Miyo JP Serif', 'Noto Serif JP', 'Yu Mincho', 'YuMincho', 'MS PMincho', 'SimSun',
+    'Microsoft YaHei', serif;
+  --font-jp-sans: 'Miyo JP Sans', 'Noto Sans JP', 'Yu Gothic UI', 'Yu Gothic', 'Meiryo', 'Microsoft YaHei',
+    'SimSun', sans-serif;
   --font-mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
   --window-pad: 14px;
   --reading-size: 25px;

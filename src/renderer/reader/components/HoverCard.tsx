@@ -20,6 +20,10 @@ import { getEffectiveToken } from '../lib/tokens';
 import { highlightMeta } from '../lib/highlights';
 import { metaForCategory } from '../lib/pos';
 import { makeSavedWordId, type SavedWord } from '../lib/storage';
+import { isKanji } from '@shared/kanji-text';
+import type { SettingsTab } from '../types';
+import { RecallPanel } from './RecallPanel';
+import { SpeakButton } from './SpeakButton';
 
 interface HoverCardProps {
   sentence: Sentence;
@@ -37,8 +41,11 @@ interface HoverCardProps {
   onClose: () => void;
   onKeepOpen: () => void;
   onScheduleClose: () => void;
+  onPin: () => void;
+  onOpenKanji: (character: string) => void;
+  ttsSalt: string;
   notify: (message: string, kind?: 'success' | 'info' | 'error') => void;
-  onOpenSettings: () => void;
+  onOpenSettings: (tab?: SettingsTab) => void;
 }
 
 interface CardLayout {
@@ -67,6 +74,9 @@ export function HoverCard({
   onClose,
   onKeepOpen,
   onScheduleClose,
+  onPin,
+  onOpenKanji,
+  ttsSalt,
   notify,
   onOpenSettings,
 }: HoverCardProps) {
@@ -189,6 +199,39 @@ export function HoverCard({
     if (url) void window.miyo.openExternal(url);
   };
 
+  const recallMeanings = useMemo(() => {
+    const out: string[] = [];
+    const add = (value?: string) => {
+      const clean = value?.trim();
+      if (clean && !out.includes(clean)) out.push(clean);
+    };
+    add(note?.gloss);
+    for (const sense of senses) add(sense.english.join('; '));
+    return out;
+  }, [note, senses]);
+
+  const renderKanjiText = (text: string) =>
+    Array.from(text).map((char, index) =>
+      isKanji(char) ? (
+        <button
+          type="button"
+          className="hc-kanji-link"
+          key={`${char}-${index}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            onPin();
+            onOpenKanji(char);
+          }}
+          title={`Open kanji details for ${char}`}
+          aria-label={`Open kanji details for ${char}`}
+        >
+          {char}
+        </button>
+      ) : (
+        <span key={`${char}-${index}`}>{char}</span>
+      ),
+    );
+
   const jlpt = jishoResult?.jlpt?.[0];
   const nearestEntry =
     jishoResult &&
@@ -225,15 +268,24 @@ export function HoverCard({
       <div className="hc-head">
         <div className="hc-word-row">
           <div className="hc-word-block">
-            <div className="hc-word jp">{effective.word}</div>
+            <div className="hc-word jp">{renderKanjiText(effective.word)}</div>
             <div className="hc-reading">
               <span className="jp-sans">{effective.reading}</span>
               {effective.romaji && <span className="hc-romaji"> · {effective.romaji}</span>}
             </div>
           </div>
-          <button type="button" className="icon-btn hc-close" onClick={onClose} aria-label="Close word card">
-            <X size={16} strokeWidth={2} />
-          </button>
+          <div className="hc-head-actions">
+            <SpeakButton
+              text={effective.surfaceWord || effective.word}
+              label={`Hear ${effective.surfaceWord || effective.word}`}
+              cacheSalt={ttsSalt}
+              onNeedsVoice={() => onOpenSettings('voice')}
+              notify={notify}
+            />
+            <button type="button" className="icon-btn hc-close" onClick={onClose} aria-label="Close word card">
+              <X size={16} strokeWidth={2} />
+            </button>
+          </div>
         </div>
 
         <div className="hc-meta">
@@ -247,7 +299,7 @@ export function HoverCard({
         {effective.isInflected && (
           <div className="hc-surface-line">
             <span className="hc-surface-label">In this text</span>
-            <span className="jp">{effective.surfaceWord}</span>
+            <span className="jp">{renderKanjiText(effective.surfaceWord)}</span>
             <span className="hc-surface-reading">
               {effective.surfaceReading}
               {effective.surfaceRomaji ? ` · ${effective.surfaceRomaji}` : ''}
@@ -257,6 +309,22 @@ export function HoverCard({
       </div>
 
       <div className="hc-body scroll-thin">
+        <RecallPanel
+          key={`${sentence.id}-${token.i}-${effective.word}|${effective.reading}`}
+          word={effective.word}
+          surface={effective.surfaceWord}
+          reading={effective.reading}
+          romaji={effective.romaji}
+          posLabel={effective.posLabel}
+          meanings={recallMeanings}
+          sentence={sentence.text}
+          contextTranslation={contextTranslation}
+          contextLoading={detailLoading}
+          senseiConfigured={senseiConfigured}
+          onOpenSettings={() => onOpenSettings('sensei')}
+          onPin={onPin}
+          onOpenKanji={onOpenKanji}
+        />
         {(hasContext || detailLoading || (!note && !detailLoading)) && (
           <div className="hc-context">
             {hasContext && (
@@ -304,7 +372,11 @@ export function HoverCard({
                     <Sparkles size={12} />
                     <span>
                       For context and nuance,{' '}
-                      <button type="button" className="link-btn hc-inline-link" onClick={onOpenSettings}>
+                      <button
+                        type="button"
+                        className="link-btn hc-inline-link"
+                        onClick={() => onOpenSettings('sensei')}
+                      >
                         add an AI key
                       </button>
                       .

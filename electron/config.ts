@@ -32,6 +32,9 @@ interface ConfigFile extends StoredKeys {
   alwaysOnTop: boolean;
   launchAtLogin: boolean;
   startInTray: boolean;
+  ttsModel: string;
+  ttsSpeaker: number;
+  ttsSpeed: number;
   readerBounds?: { width: number; height: number };
 }
 
@@ -46,9 +49,18 @@ const DEFAULTS: ConfigFile = {
   alwaysOnTop: true,
   launchAtLogin: false,
   startInTray: false,
+  ttsModel: '',
+  ttsSpeaker: 0,
+  ttsSpeed: 1,
   encryptedApiKeys: {},
   plainApiKeys: {},
 };
+
+function clampNumber(value: unknown, min: number, max: number, fallback: number): number {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(max, Math.max(min, number));
+}
 
 /** Strip presentation noise from a pasted endpoint. Empty stays empty. */
 export function normalizeBaseUrl(value: string, fallback = ''): string {
@@ -126,6 +138,9 @@ export class ConfigStore {
         model,
         hotkey: normalizeHotkey(parsed.hotkey ?? '') ?? DEFAULT_HOTKEY,
         ocrLanguage: parsed.ocrLanguage || DEFAULTS.ocrLanguage,
+        ttsModel: typeof parsed.ttsModel === 'string' ? parsed.ttsModel.trim().slice(0, 80) : '',
+        ttsSpeaker: Math.round(clampNumber(parsed.ttsSpeaker, 0, 19, 0)),
+        ttsSpeed: Math.round(clampNumber(parsed.ttsSpeed, 0.7, 1.5, 1) * 100) / 100,
         encryptedApiKeys,
         plainApiKeys,
       };
@@ -243,6 +258,18 @@ export class ConfigStore {
     return this.data.startInTray;
   }
 
+  get ttsModel(): string {
+    return this.data.ttsModel;
+  }
+
+  get ttsSpeaker(): number {
+    return this.data.ttsSpeaker;
+  }
+
+  get ttsSpeed(): number {
+    return this.data.ttsSpeed;
+  }
+
   get readerBounds(): { width: number; height: number } | undefined {
     return this.data.readerBounds;
   }
@@ -329,6 +356,20 @@ export class ConfigStore {
     if (patch.alwaysOnTop !== undefined) this.data.alwaysOnTop = !!patch.alwaysOnTop;
     if (patch.launchAtLogin !== undefined) this.data.launchAtLogin = !!patch.launchAtLogin;
     if (patch.startInTray !== undefined) this.data.startInTray = !!patch.startInTray;
+    if (patch.ttsModel !== undefined) {
+      if (typeof patch.ttsModel !== 'string') throw new Error('Choose a voice model.');
+      this.data.ttsModel = patch.ttsModel.trim().slice(0, 80);
+    }
+    if (patch.ttsSpeaker !== undefined) {
+      const speaker = Number(patch.ttsSpeaker);
+      if (!Number.isInteger(speaker) || speaker < 0 || speaker > 19) throw new Error('Choose a valid voice.');
+      this.data.ttsSpeaker = speaker;
+    }
+    if (patch.ttsSpeed !== undefined) {
+      const speed = Number(patch.ttsSpeed);
+      if (!Number.isFinite(speed)) throw new Error('Choose a valid speaking speed.');
+      this.data.ttsSpeed = Math.round(clampNumber(speed, 0.7, 1.5, 1) * 100) / 100;
+    }
     this.save();
   }
 
@@ -347,6 +388,9 @@ export class ConfigStore {
       alwaysOnTop: this.data.alwaysOnTop,
       launchAtLogin: this.data.launchAtLogin,
       startInTray: this.data.startInTray,
+      ttsModel: this.data.ttsModel,
+      ttsSpeaker: this.data.ttsSpeaker,
+      ttsSpeed: this.data.ttsSpeed,
       aiConfigured: !!this.secretKey,
     };
   }

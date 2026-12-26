@@ -13,6 +13,8 @@ import './reader.css';
 import './sensei.css';
 import './hovercard.css';
 import './modals.css';
+import './study.css';
+import './voice.css';
 import './themes.css';
 import App from './App';
 import { applyTheme, loadPrefs } from './lib/storage';

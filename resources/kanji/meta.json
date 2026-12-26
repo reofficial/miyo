@@ -1,0 +1,757 @@
+{
+  "schemaVersion": 1,
+  "dataset": "miyo-kanji",
+  "generator": "scripts/build-kanji-data.mjs",
+  "files": {
+    "index": {
+      "file": "index.json",
+      "description": "map kanji -> { strokes, grade, jlpt, radical, radicalNumber, on, kun, meanings, components, componentsSource, examples }",
+      "bytes": 4440561,
+      "sha256": "b15c0bed9cec8dffa438d1caed8bab1476b11959e639d5291dbc43c660e6e14d"
+    },
+    "strokes": {
+      "file": "strokes.json",
+      "description": "map kanji -> { viewBox, paths[] } in KanjiVG stroke order",
+      "bytes": 6731100,
+      "sha256": "511305c86abb0d08e6932b99438cd85221b925bbd67432048fa3a78960a13c6b"
+    }
+  },
+  "counts": {
+    "indexEntries": 13122,
+    "kanjidic2Entries": 13108,
+    "kanjivgEntriesTotal": 6703,
+    "kanjivgKanji": 6431,
+    "kanjivgInKanjidic2": 6417,
+    "kanjivgOnly": 14,
+    "kanjidic2Only": 6691,
+    "withStrokeOrder": 6431,
+    "withGrade": 2999,
+    "withLegacyJlpt": 2230,
+    "withRadical": 13108,
+    "withOnReading": 12161,
+    "withKunReading": 9827,
+    "withMeanings": 10384,
+    "componentsFromKanjivg": 6302,
+    "componentsFromKradfile": 6818,
+    "componentsEmpty": 2,
+    "componentsSelfOnly": 97
+  },
+  "strokes": {
+    "viewBox": "0 0 109 109",
+    "strokePaths": 79194,
+    "pathDataBytes": 6223409,
+    "strokeOrderSource": "KanjiVG r20260714",
+    "strokeCountSource": "KANJIDIC2 (KANJIDIC2 stroke_count; KVG-only kanji use KanjiVG path count)",
+    "kanjidic2VsKanjivgPathCount": {
+      "compared": 6417,
+      "matching": 6309,
+      "mismatching": 108,
+      "deltas": {
+        "1": 64,
+        "2": 3,
+        "4": 1,
+        "-1": 35,
+        "-2": 4,
+        "-3": 1
+      },
+      "note": "Disagreements are variant-glyph stroke-count differences between KANJIDIC2 and KanjiVG. index.json 'strokes' is KANJIDIC2's count. For animation/stroke-count labels, use strokes[kanji].paths.length when stroke order exists so the label and animation agree.",
+      "examples": [
+        {
+          "char": "倏",
+          "kanjidic2": 10,
+          "kanjivg": 11
+        },
+        {
+          "char": "倦",
+          "kanjidic2": 11,
+          "kanjivg": 10
+        },
+        {
+          "char": "僅",
+          "kanjidic2": 12,
+          "kanjivg": 13
+        },
+        {
+          "char": "僊",
+          "kanjidic2": 13,
+          "kanjivg": 14
+        },
+        {
+          "char": "儲",
+          "kanjidic2": 17,
+          "kanjivg": 18
+        },
+        {
+          "char": "兎",
+          "kanjidic2": 8,
+          "kanjivg": 7
+        },
+        {
+          "char": "厩",
+          "kanjidic2": 12,
+          "kanjivg": 14
+        },
+        {
+          "char": "呀",
+          "kanjidic2": 8,
+          "kanjivg": 7
+        },
+        {
+          "char": "呰",
+          "kanjidic2": 9,
+          "kanjivg": 8
+        },
+        {
+          "char": "噌",
+          "kanjidic2": 14,
+          "kanjivg": 15
+        },
+        {
+          "char": "噓",
+          "kanjidic2": 14,
+          "kanjivg": 15
+        },
+        {
+          "char": "嚔",
+          "kanjidic2": 17,
+          "kanjivg": 18
+        },
+        {
+          "char": "圍",
+          "kanjidic2": 13,
+          "kanjivg": 12
+        },
+        {
+          "char": "堵",
+          "kanjidic2": 11,
+          "kanjivg": 12
+        },
+        {
+          "char": "娩",
+          "kanjidic2": 11,
+          "kanjivg": 10
+        },
+        {
+          "char": "嫂",
+          "kanjidic2": 13,
+          "kanjivg": 12
+        },
+        {
+          "char": "屠",
+          "kanjidic2": 11,
+          "kanjivg": 12
+        },
+        {
+          "char": "嶐",
+          "kanjidic2": 14,
+          "kanjivg": 15
+        },
+        {
+          "char": "幃",
+          "kanjidic2": 13,
+          "kanjivg": 12
+        },
+        {
+          "char": "廐",
+          "kanjidic2": 13,
+          "kanjivg": 14
+        },
+        {
+          "char": "惓",
+          "kanjidic2": 12,
+          "kanjivg": 11
+        },
+        {
+          "char": "戠",
+          "kanjidic2": 13,
+          "kanjivg": 12
+        },
+        {
+          "char": "搜",
+          "kanjidic2": 13,
+          "kanjivg": 12
+        },
+        {
+          "char": "旡",
+          "kanjidic2": 5,
+          "kanjivg": 4
+        },
+        {
+          "char": "晦",
+          "kanjidic2": 10,
+          "kanjivg": 11
+        },
+        {
+          "char": "榊",
+          "kanjidic2": 13,
+          "kanjivg": 14
+        },
+        {
+          "char": "榔",
+          "kanjidic2": 13,
+          "kanjivg": 14
+        },
+        {
+          "char": "槌",
+          "kanjidic2": 13,
+          "kanjivg": 14
+        },
+        {
+          "char": "樋",
+          "kanjidic2": 14,
+          "kanjivg": 15
+        },
+        {
+          "char": "櫛",
+          "kanjidic2": 17,
+          "kanjivg": 19
+        },
+        {
+          "char": "欝",
+          "kanjidic2": 26,
+          "kanjivg": 25
+        },
+        {
+          "char": "歎",
+          "kanjidic2": 14,
+          "kanjivg": 15
+        },
+        {
+          "char": "沛",
+          "kanjidic2": 8,
+          "kanjivg": 7
+        },
+        {
+          "char": "漣",
+          "kanjidic2": 13,
+          "kanjivg": 14
+        },
+        {
+          "char": "潛",
+          "kanjidic2": 17,
+          "kanjivg": 15
+        },
+        {
+          "char": "瀕",
+          "kanjidic2": 20,
+          "kanjivg": 19
+        },
+        {
+          "char": "瀞",
+          "kanjidic2": 17,
+          "kanjivg": 19
+        },
+        {
+          "char": "瀦",
+          "kanjidic2": 18,
+          "kanjivg": 19
+        },
+        {
+          "char": "灘",
+          "kanjidic2": 21,
+          "kanjivg": 22
+        },
+        {
+          "char": "煉",
+          "kanjidic2": 12,
+          "kanjivg": 13
+        },
+        {
+          "char": "煕",
+          "kanjidic2": 13,
+          "kanjivg": 14
+        },
+        {
+          "char": "牙",
+          "kanjidic2": 5,
+          "kanjivg": 4
+        },
+        {
+          "char": "甑",
+          "kanjidic2": 16,
+          "kanjivg": 17
+        },
+        {
+          "char": "祁",
+          "kanjidic2": 7,
+          "kanjivg": 8
+        },
+        {
+          "char": "祇",
+          "kanjidic2": 8,
+          "kanjivg": 9
+        },
+        {
+          "char": "祓",
+          "kanjidic2": 9,
+          "kanjivg": 10
+        },
+        {
+          "char": "禰",
+          "kanjidic2": 18,
+          "kanjivg": 19
+        },
+        {
+          "char": "禱",
+          "kanjidic2": 18,
+          "kanjivg": 19
+        },
+        {
+          "char": "离",
+          "kanjidic2": 11,
+          "kanjivg": 10
+        },
+        {
+          "char": "稗",
+          "kanjidic2": 14,
+          "kanjivg": 13
+        },
+        {
+          "char": "穿",
+          "kanjidic2": 10,
+          "kanjivg": 9
+        },
+        {
+          "char": "窿",
+          "kanjidic2": 16,
+          "kanjivg": 17
+        },
+        {
+          "char": "笈",
+          "kanjidic2": 9,
+          "kanjivg": 10
+        },
+        {
+          "char": "筬",
+          "kanjidic2": 13,
+          "kanjivg": 12
+        },
+        {
+          "char": "絳",
+          "kanjidic2": 13,
+          "kanjivg": 12
+        },
+        {
+          "char": "縋",
+          "kanjidic2": 15,
+          "kanjivg": 16
+        },
+        {
+          "char": "繡",
+          "kanjidic2": 18,
+          "kanjivg": 19
+        },
+        {
+          "char": "繦",
+          "kanjidic2": 17,
+          "kanjivg": 18
+        },
+        {
+          "char": "纛",
+          "kanjidic2": 25,
+          "kanjivg": 24
+        },
+        {
+          "char": "耂",
+          "kanjidic2": 6,
+          "kanjivg": 4
+        },
+        {
+          "char": "腿",
+          "kanjidic2": 13,
+          "kanjivg": 14
+        },
+        {
+          "char": "艹",
+          "kanjidic2": 6,
+          "kanjivg": 3
+        },
+        {
+          "char": "菟",
+          "kanjidic2": 11,
+          "kanjivg": 12
+        },
+        {
+          "char": "葛",
+          "kanjidic2": 11,
+          "kanjivg": 12
+        },
+        {
+          "char": "蓬",
+          "kanjidic2": 13,
+          "kanjivg": 14
+        },
+        {
+          "char": "蕚",
+          "kanjidic2": 16,
+          "kanjivg": 15
+        },
+        {
+          "char": "蕣",
+          "kanjidic2": 16,
+          "kanjivg": 15
+        },
+        {
+          "char": "薯",
+          "kanjidic2": 16,
+          "kanjivg": 17
+        },
+        {
+          "char": "藷",
+          "kanjidic2": 18,
+          "kanjivg": 19
+        },
+        {
+          "char": "蝕",
+          "kanjidic2": 14,
+          "kanjivg": 15
+        },
+        {
+          "char": "襖",
+          "kanjidic2": 17,
+          "kanjivg": 18
+        },
+        {
+          "char": "訝",
+          "kanjidic2": 12,
+          "kanjivg": 11
+        },
+        {
+          "char": "諛",
+          "kanjidic2": 16,
+          "kanjivg": 15
+        },
+        {
+          "char": "謎",
+          "kanjidic2": 16,
+          "kanjivg": 17
+        },
+        {
+          "char": "譖",
+          "kanjidic2": 21,
+          "kanjivg": 19
+        },
+        {
+          "char": "谺",
+          "kanjidic2": 12,
+          "kanjivg": 11
+        },
+        {
+          "char": "賭",
+          "kanjidic2": 15,
+          "kanjivg": 16
+        },
+        {
+          "char": "赱",
+          "kanjidic2": 7,
+          "kanjivg": 6
+        },
+        {
+          "char": "辻",
+          "kanjidic2": 5,
+          "kanjivg": 6
+        },
+        {
+          "char": "辿",
+          "kanjidic2": 6,
+          "kanjivg": 7
+        },
+        {
+          "char": "迂",
+          "kanjidic2": 6,
+          "kanjivg": 7
+        },
+        {
+          "char": "迄",
+          "kanjidic2": 6,
+          "kanjivg": 7
+        },
+        {
+          "char": "迦",
+          "kanjidic2": 8,
+          "kanjivg": 9
+        },
+        {
+          "char": "逗",
+          "kanjidic2": 10,
+          "kanjivg": 11
+        },
+        {
+          "char": "這",
+          "kanjidic2": 10,
+          "kanjivg": 11
+        },
+        {
+          "char": "逢",
+          "kanjidic2": 10,
+          "kanjivg": 11
+        },
+        {
+          "char": "逼",
+          "kanjidic2": 12,
+          "kanjivg": 13
+        },
+        {
+          "char": "遁",
+          "kanjidic2": 12,
+          "kanjivg": 13
+        },
+        {
+          "char": "遏",
+          "kanjidic2": 12,
+          "kanjivg": 13
+        },
+        {
+          "char": "遜",
+          "kanjidic2": 13,
+          "kanjivg": 14
+        },
+        {
+          "char": "遡",
+          "kanjidic2": 13,
+          "kanjivg": 14
+        },
+        {
+          "char": "邁",
+          "kanjidic2": 17,
+          "kanjivg": 16
+        },
+        {
+          "char": "邉",
+          "kanjidic2": 18,
+          "kanjivg": 17
+        },
+        {
+          "char": "鄰",
+          "kanjidic2": 16,
+          "kanjivg": 15
+        },
+        {
+          "char": "鎚",
+          "kanjidic2": 17,
+          "kanjivg": 18
+        },
+        {
+          "char": "鑁",
+          "kanjidic2": 22,
+          "kanjivg": 21
+        },
+        {
+          "char": "鑓",
+          "kanjidic2": 21,
+          "kanjivg": 22
+        },
+        {
+          "char": "陟",
+          "kanjidic2": 11,
+          "kanjivg": 10
+        },
+        {
+          "char": "隧",
+          "kanjidic2": 15,
+          "kanjivg": 16
+        },
+        {
+          "char": "霈",
+          "kanjidic2": 16,
+          "kanjivg": 15
+        },
+        {
+          "char": "頤",
+          "kanjidic2": 15,
+          "kanjivg": 16
+        },
+        {
+          "char": "飴",
+          "kanjidic2": 13,
+          "kanjivg": 14
+        },
+        {
+          "char": "餅",
+          "kanjidic2": 14,
+          "kanjivg": 15
+        },
+        {
+          "char": "餌",
+          "kanjidic2": 14,
+          "kanjivg": 15
+        },
+        {
+          "char": "鴉",
+          "kanjidic2": 16,
+          "kanjivg": 15
+        },
+        {
+          "char": "麭",
+          "kanjidic2": 12,
+          "kanjivg": 16
+        },
+        {
+          "char": "龜",
+          "kanjidic2": 18,
+          "kanjivg": 16
+        },
+        {
+          "char": "𦥑",
+          "kanjidic2": 6,
+          "kanjivg": 7
+        }
+      ]
+    }
+  },
+  "components": {
+    "primary": "KanjiVG top-level kvg:element groups (direct child groups of the per-kanji root; unnamed wrappers are descended; the kanji itself is never listed)",
+    "fallback": "KRADFILE (kradfile-u) when KanjiVG has no usable component hierarchy or contains only IDS/CDP placeholders (e.g. 原, 武, 穆, 暹); self-references are dropped unless the kanji is atomic, and equivalent kana/radical shapes are normalised to unified glyphs",
+    "fontUnsafeComponents": {
+      "glyphs": [
+        "𬀷",
+        "𣬉",
+        "𢆶",
+        "𠫯",
+        "𠂇",
+        "𤴡",
+        "𤕻",
+        "𢆉",
+        "𪪷",
+        "𣶒",
+        "𦔮",
+        "𡰪",
+        "𠩺",
+        "𡕰",
+        "𩾏",
+        "𥝢"
+      ],
+      "handling": "Glyphs that are absent from Noto Sans JP and the common Windows CJK fallbacks are replaced by their direct KanjiVG children (e.g. 幸 -> 土 + 䒑 + 干; 傷 -> 亻 + 𠂉 + 昜); if there are no children (友), the kanji uses KRADFILE instead. Other Noto-missing component glyphs (e.g. 业, 龶, 戋, 习, 显) are kept as KanjiVG writes them and require a Windows CJK fallback font in the component-chip style (see README)."
+    },
+    "normalisation": {
+      "kanjivg": {
+        "⺕": "彐",
+        "⺤": "爪",
+        "⺨": "犭",
+        "⻖": "阝",
+        "⻏": "阝",
+        "⻌": "辶",
+        "⻞": "飠",
+        "⺦": "丬",
+        "⺗": "心",
+        "⺷": "羊",
+        "⺶": "羊",
+        "⺅": "亻",
+        "⺾": "艹",
+        "辶": "辶",
+        "㇒": "丿"
+      },
+      "kradfile": {
+        "⺕": "彐",
+        "⺤": "爪",
+        "⺨": "犭",
+        "⻖": "阝",
+        "⻏": "阝",
+        "⻌": "辶",
+        "⻞": "飠",
+        "⺦": "丬",
+        "⺗": "心",
+        "⺷": "羊",
+        "⺶": "羊",
+        "⺅": "亻",
+        "⺾": "艹",
+        "辶": "辶",
+        "㇒": "丿",
+        "｜": "丨",
+        "扎": "扌",
+        "𠆢": "人",
+        "ノ": "丿",
+        "ハ": "八",
+        "ヨ": "彐"
+      }
+    },
+    "caveat": "Components are visual parts, not an exhaustive stroke decomposition. KanjiVG may leave simple strokes ungrouped (e.g. 本 -> 木, with 一 an ungrouped stroke; 曲 -> 日 + 廾; 語 -> 言 + 吾). Atomic kanji can yield [the kanji itself] from KRADFILE (e.g. 日, 食). Components are single glyphs; a few rare kanji use CJK Radicals Supplement or Ext-B shapes.",
+    "selfOnlyExamples": [
+      "日: [\"日\"]",
+      "食: [\"食\"]",
+      "一: [\"一\"]",
+      "人: [\"人\"]",
+      "木: [\"木\"]",
+      "山: [\"山\"]",
+      "川: [\"川\"]",
+      "手: [\"手\"]",
+      "目: [\"目\"]",
+      "耳: [\"耳\"]"
+    ]
+  },
+  "examples": {
+    "enabled": true,
+    "source": "JMdict (English edition), EDRDG, CC BY-SA 4.0",
+    "selection": "Up to 3 words per kanji containing that kanji. Candidates are ordinary JMdict entries: first sense only; archaic/obsolete/rare/slang/vulgar/derogatory/colloquial/poetic/dated/sensitive/children's/gendered/slang senses and iK/oK/rK/sK spellings are excluded. Words longer than 6 characters and numeric notation containing 〇 (e.g. 一〇〇) are skipped. Scores prefer JMdict priority tags (ichi1/2, news1/2, spec1/2, gai1/2, nf01–nf48), short words and short readings; usually-kana (uk), abbreviations, yojijukugo, proverbs, historical/idiomatic senses are penalised. Reading = first priority-tagged reading (gikun allowed; ok/rk/sk readings avoided). Gloss = first sense, up to 2 plain glosses joined with '; ' (max 60 chars, explanatory/trademark glosses excluded, hard cap 90). Duplicate (reading, meaning) pairs are removed. 'common' means at least one JMdict priority tag on the chosen kanji form or reading. Non-common examples are only likely for rare kanji.",
+    "entriesParsed": 219572,
+    "entriesWithTargets": 178936,
+    "targets": 13122,
+    "kanjiWithExamples": 5228,
+    "kanjiWithThree": 3926,
+    "totalExamples": 13525,
+    "commonExamples": 7359,
+    "nonCommonExamples": 6166,
+    "kanjiWithAtLeastOneCommon": 3063,
+    "kanjiWithThreeCommon": 1987,
+    "examplesWithCommonFlag": true
+  },
+  "radicals": {
+    "source": "Kangxi radical number from KANJIDIC2 (<rad_value rad_type=\"classical\">), mapped to the canonical radical glyph via Unicode Kangxi Radicals U+2F00–U+2FD5 NFKC-normalised to unified ideographs",
+    "tableSize": 214
+  },
+  "jlpt": {
+    "note": "KANJIDIC2's jlpt field is the legacy 4-level JLPT (1 = most advanced … 4 = most elementary). It is not the post-2010 N1–N5 scale. Only 2,230 of 13,108 KANJIDIC2 kanji carry it; most KanjiVG-covered kanji are missing it. 頑 is level 1 in KANJIDIC2 (the illustrative task example said 2); 日 is level 4."
+  },
+  "grade": {
+    "note": "KANJIDIC2 grade: 1–6 = kyōiku (elementary school year), 8 = remaining jōyō (junior high), 9/10 = jinmeiyō variants. null = not in those lists."
+  },
+  "licenses": {
+    "dataset": "CC BY-SA 4.0 (combined work). KanjiVG-derived stroke paths are also available under CC BY-SA 3.0; CC BY-SA 4.0 is permitted for adaptations of CC BY-SA 3.0 material (later BY-SA version).",
+    "files": [
+      "licenses/CC-BY-SA-4.0.txt",
+      "licenses/CC-BY-SA-3.0.txt",
+      "licenses/KanjiVG-COPYING.txt",
+      "licenses/EDRDG-LICENCE.txt"
+    ],
+    "attribution": "See README.md and the license files in this directory. EDRDG requires attribution and links to its licence; KanjiVG requires attribution to Ulrich Apel / KanjiVG and share-alike."
+  },
+  "validation": {
+    "ok": true,
+    "checks": 594125,
+    "strokePathsParsed": 79194,
+    "pathDataGlobalBounds": {
+      "minX": 5.5,
+      "maxX": 105.64,
+      "minY": 4.13,
+      "maxY": 111
+    },
+    "sampleCharacters": [
+      "頑",
+      "張",
+      "推",
+      "新",
+      "曲",
+      "読",
+      "日",
+      "本",
+      "語",
+      "食"
+    ],
+    "samplesPassed": 10,
+    "selfOnlyComponents": 97,
+    "nonCjkComponents": [],
+    "examples": {
+      "enabled": true,
+      "total": 13525,
+      "common": 7359,
+      "nonCommon": 6166,
+      "notContainingKey": 0,
+      "nonKanaReadings": 0,
+      "maxMeaningLength": 90
+    },
+    "warnings": [
+      "KanjiVG root kvg:element != codepoint (upstream quirk; child components still used): 橅≠機",
+      "Some stroke control points lie slightly outside 0..109 (x 5.50..105.64, y 4.13..111.00)"
+    ]
+  }
+}

@@ -7,13 +7,18 @@ import type {
   CaptureResultPayload,
   JishoLookupResponse,
   JishoResult,
+  KanjiDetail,
   PassageOverview,
   PublicSettings,
   ReaderBridge,
+  RecallRequest,
   SentenceDetail,
+  SpeakResult,
   SettingsPatch,
   TokenizedText,
+  TtsState,
   UpdateState,
+  WordRecall,
 } from '../shared/types';
 
 function subscribe<T>(channel: string, callback: (payload: T) => void): () => void {
@@ -40,6 +45,18 @@ const bridge: ReaderBridge = {
   prefetchJisho: (terms: string[]) => ipcRenderer.send('jisho:prefetch', terms),
   onJishoResult: (callback: (payload: { query: string; result: JishoResult | null }) => void) =>
     subscribe('jisho:result', callback),
+  getKanji: (character: string) =>
+    ipcRenderer.invoke('kanji:get', character) as Promise<KanjiDetail | null>,
+  aiRecall: (payload: RecallRequest, refresh?: boolean) =>
+    ipcRenderer.invoke('ai:recall', payload, !!refresh) as Promise<AiResult<WordRecall>>,
+  getTtsState: () => ipcRenderer.invoke('tts:state') as Promise<TtsState>,
+  installTtsModel: (id: string) => ipcRenderer.invoke('tts:install', id) as Promise<TtsState>,
+  cancelTtsInstall: (id: string) => ipcRenderer.invoke('tts:cancel', id) as Promise<TtsState>,
+  removeTtsModel: (id: string) => ipcRenderer.invoke('tts:remove', id) as Promise<TtsState>,
+  selectTtsModel: (id: string) => ipcRenderer.invoke('tts:select', id) as Promise<TtsState>,
+  onTtsState: (callback: (state: TtsState) => void) => subscribe('tts:state', callback),
+  speak: (payload: { text: string; kind?: 'word' | 'sentence' | 'test' }) =>
+    ipcRenderer.invoke('tts:speak', payload) as Promise<SpeakResult>,
   aiOverview: (payload: { text: string; sentences: string[] }) =>
     ipcRenderer.invoke('ai:overview', payload) as Promise<AiResult<PassageOverview>>,
   aiSentence: (payload: {

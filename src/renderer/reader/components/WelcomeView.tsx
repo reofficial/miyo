@@ -8,6 +8,7 @@ import {
   ScanText,
   ShieldCheck,
   Sparkles,
+  Volume2,
 } from 'lucide-react';
 import type { OcrStatus, PublicSettings } from '@shared/types';
 import type { LastSessionData } from '../hooks/useReadingSession';
@@ -89,6 +90,7 @@ export function WelcomeView({
 }: WelcomeViewProps) {
   const senseiOn = settings.aiConfigured;
   const ocrOn = ocrStatus.available && ocrStatus.japaneseAvailable;
+  const voiceOn = !!settings.ttsModel;
   const hotkey = settings.hotkey;
   const hotkeyFallback = settings.hotkeyFallback;
   const resumeSnippet = lastSession
@@ -111,8 +113,8 @@ export function WelcomeView({
 
         <p className="welcome-lead">
           Point Miyo at any Japanese on your screen — a game line, a manga panel, a post, a menu. Hover a
-          word for its meaning, click it to pin the card, or click a sentence to have Sensei unpack the
-          grammar, slang and nuance.
+          word for its meaning, click it to pin the card, click a sentence to have Sensei unpack the grammar,
+          slang and nuance, study kanji with stroke order, or hear it with a local voice.
         </p>
 
         <div className="welcome-actions">
@@ -217,13 +219,25 @@ export function WelcomeView({
             {!ocrOn && <span className="status-chip-detail">how to fix</span>}
             <ChevronRight size={13} />
           </button>
+          <button
+            type="button"
+            className={`status-chip ${voiceOn ? 'is-ok' : 'is-off'}`}
+            onClick={() => onSettings('voice')}
+          >
+            <span className="status-dot" />
+            <Volume2 size={13} />
+            <span className="status-chip-title">Local voice {voiceOn ? 'ready' : 'not set up'}</span>
+            {!voiceOn && <span className="status-chip-detail">add a voice</span>}
+            <ChevronRight size={13} />
+          </button>
         </div>
 
         <div className="welcome-foot">
           <ShieldCheck size={14} />
           <span>
-            Screenshots and OCR stay on your PC. Looked-up words go to Jisho; passages go to your AI provider
-            only while Sensei is on.
+            Screenshots, OCR, kanji and voice stay on your PC. Looked-up words go to Jisho; passages and recall
+            data go to your AI provider only while Sensei is on; voice models come from Hugging Face only when
+            you install one.
           </span>
         </div>
       </section>

@@ -55,6 +55,20 @@ try {
   await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(shots, 'welcome.png') });
 
+  // Install the local Japanese voice from Hugging Face for the voice settings
+  // and playback screenshots. Offline doc captures can still proceed: the
+  // Voice tab then shows its empty state.
+  let voiceReady = false;
+  try {
+    voiceReady = await page.evaluate(async () => {
+      const state = await window.miyo.installTtsModel('supertonic-3-ja');
+      return state.activeModelId === 'supertonic-3-ja';
+    });
+  } catch (error) {
+    console.warn('Voice install skipped for docs capture:', error?.message ?? error);
+  }
+  console.log('Voice ready for docs:', voiceReady);
+
   await page.getByRole('button', { name: /Try a sample passage/i }).click();
   await page.waitForSelector('.overview-content .translation-card', { timeout: 15000 });
   await page.waitForTimeout(500);
@@ -80,6 +94,20 @@ try {
   await page.mouse.move(90, 560);
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(shots, 'sentence-breakdown.png') });
+
+  // "How to recall" study panel + offline kanji sheet for the pinned word.
+  await page.locator('.hover-card .hc-recall-trigger').click();
+  await page.waitForSelector('.hover-card .recall-block', { timeout: 12000 });
+  await page.mouse.move(90, 560);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: path.join(shots, 'recall.png') });
+  await page.locator('.hover-card .recall-kanji-char').first().click();
+  await page.waitForSelector('.kanji-modal .kanji-svg', { timeout: 10000 });
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: path.join(shots, 'kanji.png') });
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.kanji-modal', { state: 'detached', timeout: 5000 });
+  await page.waitForTimeout(350);
 
   // Save 推し, then save two more words from other sentences for the library shot.
   await page.locator('.hc-save-btn').click();
@@ -125,9 +153,16 @@ try {
   await page.getByRole('button', { name: 'Close library' }).click();
   await page.waitForTimeout(300);
 
-  // Settings → Reading, Capture & OCR, About.
+  // Settings → Voice, Reading, Capture & OCR, About.
   await page.getByRole('button', { name: 'Open settings' }).click();
   await page.waitForSelector('.settings-modal');
+  await page.getByRole('button', { name: 'Voice', exact: true }).click();
+  await page.waitForSelector('.voice-tab');
+  if (voiceReady) await page.waitForSelector('.voice-control-card', { timeout: 8000 });
+  await page.waitForTimeout(600);
+  await page.mouse.move(35, 35);
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(shots, 'settings-voice.png') });
   await page.getByRole('button', { name: 'Reading', exact: true }).click();
   await page.waitForTimeout(450);
   await page.mouse.move(35, 35);

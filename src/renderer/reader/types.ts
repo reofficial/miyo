@@ -1,4 +1,4 @@
-export type SettingsTab = 'sensei' | 'reading' | 'capture' | 'about';
+export type SettingsTab = 'sensei' | 'voice' | 'reading' | 'capture' | 'about';
 
 export interface ToastItem {
   id: number;

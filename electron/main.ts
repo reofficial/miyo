@@ -20,21 +20,26 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ConfigStore, normalizeBaseUrl } from './config';
-import { AiService } from './ai';
+import { AiService, type RecallKanjiContext } from './ai';
+import { TtsService } from './tts';
+import { KanjiStore } from './kanji';
 import { JishoService } from './jisho';
 import { cleanOcrResult, getOcrStatus, OcrError, recognizeImageFile } from './ocr';
 import { initTokenizer, tokenizeText } from './tokenizer';
 import { checkForUpdates, getUpdateState, initUpdater, installUpdate } from './updater';
 import { DEFAULT_HOTKEY, hotkeyCandidates } from '../shared/hotkey';
+import { extractKanji, isKanji } from '../shared/kanji-text';
 import type {
   BootstrapInfo,
   CaptureInfo,
   CaptureResultPayload,
   AiTestResult,
   PublicSettings,
+  RecallRequest,
   SettingsPatch,
   TokenizedText,
   UpdateState,
+  WordRecall,
 } from '../shared/types';
 
 const READER_DEFAULT_WIDTH = 1120;
@@ -47,6 +52,9 @@ const SCREEN_OCR_MAX_DIMENSION = 2600;
 let config: ConfigStore;
 let jisho: JishoService;
 let ai: AiService;
+let tts: TtsService;
+let kanji: KanjiStore;
+const recallCache = new Map<string, WordRecall>();
 let readerWin: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let iconPath = '';
@@ -1047,6 +1055,9 @@ function registerIpc(): void {
       if (typeof patch.baseUrl === 'string') safePatch.baseUrl = normalizeBaseUrl(patch.baseUrl);
       if (typeof patch.model === 'string') safePatch.model = patch.model;
       if (typeof patch.hotkey === 'string') safePatch.hotkey = patch.hotkey;
+      if (typeof patch.ttsModel === 'string') safePatch.ttsModel = patch.ttsModel;
+      if (typeof patch.ttsSpeaker === 'number') safePatch.ttsSpeaker = patch.ttsSpeaker;
+      if (typeof patch.ttsSpeed === 'number') safePatch.ttsSpeed = patch.ttsSpeed;
       if (typeof patch.alwaysOnTop === 'boolean') safePatch.alwaysOnTop = patch.alwaysOnTop;
       if (typeof patch.launchAtLogin === 'boolean') safePatch.launchAtLogin = patch.launchAtLogin;
       if (typeof patch.startInTray === 'boolean') safePatch.startInTray = patch.startInTray;
@@ -1055,6 +1066,13 @@ function registerIpc(): void {
     if (safePatch.hotkey !== undefined) registerHotkeys();
     if (safePatch.alwaysOnTop !== undefined) applyAlwaysOnTop();
     if (safePatch.launchAtLogin !== undefined) applyLoginItem();
+    if (
+      safePatch.ttsModel !== undefined ||
+      safePatch.ttsSpeaker !== undefined ||
+      safePatch.ttsSpeed !== undefined
+    ) {
+      sendToReader('tts:state', tts.getState());
+    }
     const settings = currentSettings();
     broadcastSettings();
     return settings;
@@ -1179,6 +1197,128 @@ function registerIpc(): void {
     },
   );
 
+  ipcMain.handle('kanji:get', async (event, character: unknown) => {
+    if (!isReaderSender(event)) throw new Error('Unauthorized');
+    if (typeof character !== 'string') return null;
+    return kanji.get(character);
+  });
+
+  ipcMain.handle('ai:recall', async (event, payload: unknown, refresh: unknown) => {
+    if (!isReaderSender(event)) throw new Error('Unauthorized');
+    if (!payload || typeof payload !== 'object') {
+      return { ok: false, code: 'CONFIG', error: 'Invalid recall request.' };
+    }
+    const raw = payload as Record<string, unknown>;
+    const word = typeof raw.word === 'string' ? raw.word.trim().slice(0, 80) : '';
+    const reading = typeof raw.reading === 'string' ? raw.reading.trim().slice(0, 80) : '';
+    if (!word || !reading) {
+      return { ok: false, code: 'CONFIG', error: 'Sensei needs a word and reading to build a hook.' };
+    }
+    const surface = typeof raw.surface === 'string' ? raw.surface.trim().slice(0, 80) || word : word;
+    const input: RecallRequest = {
+      word,
+      surface,
+      reading,
+      romaji: typeof raw.romaji === 'string' ? raw.romaji.slice(0, 80) : undefined,
+      posLabel: typeof raw.posLabel === 'string' ? raw.posLabel.slice(0, 60) : undefined,
+      meanings: Array.isArray(raw.meanings)
+        ? raw.meanings.filter((item): item is string => typeof item === 'string').slice(0, 8)
+        : [],
+      context: typeof raw.context === 'string' ? raw.context.slice(0, 700) : undefined,
+      contextTranslation:
+        typeof raw.contextTranslation === 'string'
+          ? raw.contextTranslation.slice(0, 700)
+          : undefined,
+    };
+
+    const cacheKey = `${word}|${reading}|${surface}`;
+    if (!refresh) {
+      const cached = recallCache.get(cacheKey);
+      if (cached) return { ok: true, data: cached };
+    }
+
+    const chars = extractKanji(`${word} ${surface}`);
+    const kanjiContext: RecallKanjiContext[] = chars.map((character) => {
+      const info = kanji.get(character)?.info;
+      const parts: Array<{ character: string; meaning?: string }> = (info?.components ?? [])
+        .slice(0, 8)
+        .map((part) => {
+          const partInfo = isKanji(part) ? kanji.get(part)?.info : null;
+          const meaning = partInfo?.meanings[0] ?? (part === character ? info?.meanings[0] : undefined);
+          return { character: part, ...(meaning ? { meaning } : {}) };
+        });
+      const radical = info?.radical;
+      if (radical && radical !== character && !parts.some((part) => part.character === radical)) {
+        const radicalInfo = kanji.get(radical)?.info;
+        parts.push({
+          character: radical,
+          ...(radicalInfo?.meanings[0] ? { meaning: radicalInfo.meanings[0] } : {}),
+        });
+      }
+      return {
+        character,
+        components: parts,
+        // Keep enough meanings that the hook can reflect the sense used in
+        // context (e.g. 推 = "push / support", not only "infer").
+        meanings: info?.meanings.slice(0, 8) ?? [],
+        on: info?.on.slice(0, 6) ?? [],
+        kun: info?.kun.slice(0, 6) ?? [],
+      };
+    });
+
+    const result = await ai.recall({ ...input, kanji: kanjiContext });
+    if (result.ok && result.data) {
+      recallCache.set(cacheKey, result.data);
+      while (recallCache.size > 80) {
+        const oldest = recallCache.keys().next().value;
+        if (oldest === undefined) break;
+        recallCache.delete(oldest);
+      }
+    }
+    return result;
+  });
+
+  ipcMain.handle('tts:state', async (event) => {
+    if (!isReaderSender(event)) throw new Error('Unauthorized');
+    return tts.getState();
+  });
+
+  ipcMain.handle('tts:install', async (event, id: unknown) => {
+    if (!isReaderSender(event)) throw new Error('Unauthorized');
+    if (typeof id !== 'string') throw new Error('Invalid voice model.');
+    const state = await tts.install(id);
+    broadcastSettings();
+    return state;
+  });
+
+  ipcMain.handle('tts:cancel', async (event, id: unknown) => {
+    if (!isReaderSender(event)) throw new Error('Unauthorized');
+    if (typeof id !== 'string') throw new Error('Invalid voice model.');
+    return tts.cancelInstall(id);
+  });
+
+  ipcMain.handle('tts:remove', async (event, id: unknown) => {
+    if (!isReaderSender(event)) throw new Error('Unauthorized');
+    if (typeof id !== 'string') throw new Error('Invalid voice model.');
+    const state = await tts.remove(id);
+    broadcastSettings();
+    return state;
+  });
+
+  ipcMain.handle('tts:select', async (event, id: unknown) => {
+    if (!isReaderSender(event)) throw new Error('Unauthorized');
+    if (typeof id !== 'string') throw new Error('Invalid voice model.');
+    const state = await tts.select(id);
+    broadcastSettings();
+    return state;
+  });
+
+  ipcMain.handle('tts:speak', async (event, payload: { text?: unknown }) => {
+    if (!isReaderSender(event)) throw new Error('Unauthorized');
+    const text = typeof payload?.text === 'string' ? payload.text : '';
+    return tts.speak(text);
+  });
+
   ipcMain.handle('reader:start-capture', async (event) => {
     if (!isReaderSender(event)) throw new Error('Unauthorized');
     if (phase === 'idle') void startSelection();
@@ -1284,6 +1424,13 @@ if (!gotLock) {
       sendToReader('jisho:result', { query, result });
     });
     ai = new AiService(config);
+    tts = new TtsService(config);
+    tts.setStateListener((state) => sendToReader('tts:state', state));
+    kanji = new KanjiStore(
+      app.isPackaged
+        ? path.join(process.resourcesPath, 'kanji')
+        : path.join(app.getAppPath(), 'resources', 'kanji'),
+    );
 
     Menu.setApplicationMenu(null);
     registerIpc();
