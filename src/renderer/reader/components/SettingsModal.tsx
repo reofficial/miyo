@@ -20,11 +20,12 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  Timer,
   Type,
   X,
 } from 'lucide-react';
 import type { OcrStatus, PublicSettings, SettingsPatch } from '@shared/types';
-import type { ReaderPrefs, TextSize } from '../lib/storage';
+import { HOVER_DELAY_PRESETS, type ReaderPrefs, type TextSize } from '../lib/storage';
 import type { SettingsTab } from '../types';
 import { cleanError } from '../lib/errors';
 import { compactHotkey, spokenHotkey } from '../lib/hotkey';
@@ -518,6 +519,34 @@ export function SettingsModal({
                       className={prefs.textSize === value ? 'is-active' : ''}
                       onClick={() => onPrefsChange({ textSize: value })}
                       aria-pressed={prefs.textSize === value}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="setting-row">
+                <div className="setting-copy">
+                  <div className="setting-title-row">
+                    <Timer size={14} />
+                    <span className="setting-title">Word card delay</span>
+                  </div>
+                  <div className="setting-desc">
+                    How long to hover before a word card opens. Clicking a word still opens it instantly.
+                    Currently {prefs.hoverDelayMs} ms.
+                  </div>
+                </div>
+                <div className="segmented" role="group" aria-label="Word card hover delay">
+                  {HOVER_DELAY_PRESETS.map(({ ms, label }) => (
+                    <button
+                      key={ms}
+                      type="button"
+                      className={prefs.hoverDelayMs === ms ? 'is-active' : ''}
+                      onClick={() => onPrefsChange({ hoverDelayMs: ms })}
+                      aria-pressed={prefs.hoverDelayMs === ms}
+                      aria-label={`${label} (${ms} ms)`}
+                      title={`${ms} ms`}
                     >
                       {label}
                     </button>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ClipboardPaste, Copy, Monitor, PenLine } from 'lucide-react';
 import type { PassageOverview, PublicSettings, SentenceDetail, SentenceTokenNote } from '@shared/types';
 import type { OverviewState, Session } from '../hooks/useReadingSession';
-import type { ReaderPrefs, SavedWord } from '../lib/storage';
+import { DEFAULT_HOVER_DELAY_MS, type ReaderPrefs, type SavedWord } from '../lib/storage';
 import type { SettingsTab } from '../types';
 import { getEffectiveToken } from '../lib/tokens';
 import { LEGEND_ORDER, POS_META } from '../lib/pos';
@@ -39,8 +39,41 @@ interface HoverState {
   pinned: boolean;
 }
 
-const OPEN_DELAY = 150;
 const CLOSE_DELAY = 230;
+/** After a wheel tick, don't let hover cards pop open while the page is still moving. */
+const SCROLL_HOVER_SUPPRESS_MS = 220;
+
+function wheelDeltaY(event: WheelEvent, scroller: HTMLElement): number {
+  if (event.deltaMode === 1) return event.deltaY * 16;
+  if (event.deltaMode === 2) return event.deltaY * scroller.clientHeight;
+  return event.deltaY;
+}
+
+function scrollableAncestor(start: Element | null): HTMLElement | null {
+  let node: Element | null = start;
+  while (node && node !== document.body && node !== document.documentElement) {
+    const el = node as HTMLElement;
+    const overflowY = window.getComputedStyle(el).overflowY;
+    if (
+      (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') &&
+      el.scrollHeight > el.clientHeight + 1
+    ) {
+      return el;
+    }
+    node = node.parentElement;
+  }
+  return null;
+}
+
+/** Find the scroll container behind an open hover card at a screen point. */
+function scrollableUnder(card: HTMLElement, x: number, y: number): HTMLElement | null {
+  for (const element of document.elementsFromPoint(x, y)) {
+    if (element === card || card.contains(element)) continue;
+    const scroller = scrollableAncestor(element);
+    if (scroller) return scroller;
+  }
+  return null;
+}
 
 export function ReaderView({
   session,
@@ -68,6 +101,7 @@ export function ReaderView({
   const hoverRef = useRef<HoverState | null>(null);
   const openTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const hoverSuppressUntilRef = useRef(0);
 
   const clearOpenTimer = () => {
     if (openTimerRef.current !== null) {
@@ -104,18 +138,22 @@ export function ReaderView({
 
   const handleTokenEnter = (sentenceIndex: number, tokenIndex: number, el: HTMLElement) => {
     if (hoverRef.current?.pinned) return;
+    if (performance.now() < hoverSuppressUntilRef.current) return;
     clearCloseTimer();
     clearOpenTimer();
     if (hoverRef.current && hoverRef.current.sentenceIndex === sentenceIndex && hoverRef.current.tokenIndex === tokenIndex) {
       return;
     }
+    const delay = Number.isFinite(prefs.hoverDelayMs)
+      ? Math.max(0, prefs.hoverDelayMs)
+      : DEFAULT_HOVER_DELAY_MS;
     openTimerRef.current = window.setTimeout(() => {
       openTimerRef.current = null;
       if (hoverRef.current?.pinned) return;
       const next: HoverState = { sentenceIndex, tokenIndex, anchorEl: el, pinned: false };
       hoverRef.current = next;
       setHover(next);
-    }, OPEN_DELAY);
+    }, delay);
   };
 
   const handleTokenLeave = () => {
@@ -124,6 +162,8 @@ export function ReaderView({
   };
 
   const handleTokenClick = (sentenceIndex: number, tokenIndex: number, el: HTMLElement) => {
+    // Clicks deliberately bypass the hover delay and scroll suppression: a
+    // clicked word opens its card immediately.
     clearOpenTimer();
     clearCloseTimer();
     const next: HoverState = { sentenceIndex, tokenIndex, anchorEl: el, pinned: true };
@@ -173,6 +213,56 @@ export function ReaderView({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [modalOpen, closeHover]);
+
+  // Wheel handling keeps the word-by-word list scrollable while a word card is
+  // showing: a transient hover card yields to the content behind it and
+  // dismisses; a pinned card scrolls its own body first, then the page behind
+  // once the card reaches its edge. Scrolling never triggers a new hover card.
+  useEffect(() => {
+    const onWheel = (event: WheelEvent) => {
+      if (event.deltaY === 0) return;
+      const target = event.target instanceof Element ? event.target : null;
+      const card = target?.closest<HTMLElement>('[data-hover-card]') ?? null;
+      const current = hoverRef.current;
+      if (card) {
+        if (!current?.pinned) {
+          const scroller = scrollableUnder(card, event.clientX, event.clientY);
+          if (scroller) {
+            event.preventDefault();
+            scroller.scrollTop += wheelDeltaY(event, scroller);
+          }
+          hoverSuppressUntilRef.current = performance.now() + SCROLL_HOVER_SUPPRESS_MS;
+          closeHover();
+          return;
+        }
+        const body = card.querySelector<HTMLElement>('.hc-body');
+        if (body) {
+          const delta = wheelDeltaY(event, body);
+          const canScroll = body.scrollHeight > body.clientHeight + 1;
+          const atTop = body.scrollTop <= 1;
+          const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
+          if (canScroll && ((delta < 0 && !atTop) || (delta > 0 && !atBottom))) {
+            event.preventDefault();
+            body.scrollTop += delta;
+            return;
+          }
+        }
+        const scroller = scrollableUnder(card, event.clientX, event.clientY);
+        if (scroller) {
+          event.preventDefault();
+          scroller.scrollTop += wheelDeltaY(event, scroller);
+        }
+        return;
+      }
+      // Pointer is over the app itself: let normal scrolling happen, but stop a
+      // transient card from opening under a moving pointer.
+      hoverSuppressUntilRef.current = performance.now() + SCROLL_HOVER_SUPPRESS_MS;
+      if (current && !current.pinned) closeHover();
+      else clearOpenTimer();
+    };
+    window.addEventListener('wheel', onWheel, { passive: false, capture: true });
+    return () => window.removeEventListener('wheel', onWheel, true);
+  }, [closeHover]);
 
   useEffect(() => {
     return () => {

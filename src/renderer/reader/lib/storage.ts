@@ -20,9 +20,19 @@ export interface SavedWord {
 
 export type TextSize = 'sm' | 'md' | 'lg';
 
+export const DEFAULT_HOVER_DELAY_MS = 400;
+
+/** Presets shown in Settings → Reading. */
+export const HOVER_DELAY_PRESETS = [
+  { ms: 150, label: 'Fast' },
+  { ms: 400, label: 'Balanced' },
+  { ms: 700, label: 'Relaxed' },
+] as const;
+
 export interface ReaderPrefs {
   textSize: TextSize;
   colorize: boolean;
+  hoverDelayMs: number;
 }
 
 const SAVED_KEY = 'yomu.savedWords.v1';
@@ -63,13 +73,17 @@ export function persistSavedWords(words: SavedWord[]): void {
 }
 
 export function loadPrefs(): ReaderPrefs {
-  const fallback: ReaderPrefs = { textSize: 'md', colorize: true };
+  const fallback: ReaderPrefs = { textSize: 'md', colorize: true, hoverDelayMs: DEFAULT_HOVER_DELAY_MS };
   try {
     const raw = localStorage.getItem(PREFS_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<ReaderPrefs>;
     const textSize: TextSize = parsed.textSize === 'sm' || parsed.textSize === 'lg' ? parsed.textSize : 'md';
-    return { textSize, colorize: parsed.colorize !== false };
+    const hoverDelayMs =
+      typeof parsed.hoverDelayMs === 'number' && Number.isFinite(parsed.hoverDelayMs)
+        ? Math.min(1000, Math.max(100, Math.round(parsed.hoverDelayMs)))
+        : DEFAULT_HOVER_DELAY_MS;
+    return { textSize, colorize: parsed.colorize !== false, hoverDelayMs };
   } catch {
     return fallback;
   }

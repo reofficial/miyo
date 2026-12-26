@@ -19,6 +19,7 @@ Yomu (読む, “to read”) is a floating Japanese reading companion for anythi
 
 - **Select anything** — `Alt+J` opens a selection overlay on every monitor. Drag over a word, a line, a sentence, or a whole paragraph. Text is captured and recognised locally with Windows OCR.
 - **Hover words, not just look them up** — a floating card shows the dictionary form, hiragana reading, romaji, part of speech, JLPT level and Jisho/JMdict senses. Particles and endings get built-in grammar notes even before Sensei says a word.
+- **Calm, configurable hover cards** — word cards wait 400 ms by default before opening; choose **Fast (150 ms)**, **Balanced (400 ms)** or **Relaxed (700 ms)** in **Settings → Reading**. Cards never pop open while you are scrolling, and scrolling over a hover card moves the word-by-word list behind it. Clicking any word opens its card immediately.
 - **Click for Sensei** — click any word (or sentence) to pin its card and open a full sentence breakdown: natural translation, literal reading, tone, grammar and nuance notes, and a word-by-word gloss for every token.
 - **Context-aware corrections** — internet slang and game terms are where tokenizers stumble. Sensei can correct a mis-segmented word (for example 推し read as a verb form of 推す) and the hover card, underline colour and Jisho lookup immediately follow the corrected lemma.
 - **Whole-passage understanding** — natural translation, level estimate, tone, gist, a sentence-by-sentence list and “Worth noticing” cards for slang, idioms, keigo and tricky grammar.
@@ -81,7 +82,7 @@ If another app already uses `Alt+J`, Yomu automatically falls back to `Ctrl+Alt+
 1. **Press `Alt+J`** (or **Capture**). The reader hides and a dimmed overlay appears on every display.
 2. **Drag** over the Japanese text. Press `Esc` (or right-click / press `Alt+J` again) to cancel.
 3. Yomu captures the rectangle, reads it locally and opens the reader. The original capture stays available under **Edit text** so you can fix any OCR slips and re-read the passage.
-4. **Hover a word** for its card. Move the pointer into the card to scroll or click its buttons; click a word to pin its card and open that sentence in Sensei.
+4. **Hover a word** for its card after a short, configurable delay; **click a word** to open its card instantly and pin it. Move the pointer into a pinned card to scroll its content or click its buttons. Scrolling never opens a new card, and wheel-scrolling over a hover card lets the list behind it scroll.
 5. **Click a sentence** (in the reading pane, a sentence row, or a highlight) to see Sensei’s line-by-line breakdown. **Full passage** returns to the overview.
 6. **Save word** collects a word in the library. Copy puts the dictionary form on your clipboard; **Jisho** opens the search page in your browser.
 7. **Edit text** lets you correct OCR results or paste a passage from elsewhere. The editor shows the original capture side by side.
@@ -227,6 +228,7 @@ node scripts/e2e-hotkey.mjs        # real OS-level Alt+J + tray hide/show
 node scripts/e2e-smoke.mjs         # offline welcome → sample → hover → pin → settings
 node scripts/e2e-ocr.mjs           # synthetic screen window → overlay drag → OCR → edit → cancel → empty error
 node scripts/e2e-smallfont.mjs     # 11–18 px Japanese text through the OCR pipeline
+node scripts/e2e-hover.mjs         # hover delay setting, instant click, wheel-scrolling over a card
 node scripts/e2e-vertical.mjs      # synthetic tategaki: right-to-left columns, wrapped bubbles, merged fragments
 node scripts/e2e-manga.mjs         # real vertical manga speech bubble (CC BY-SA fixture in docs/evaluation)
 TARGET_SCALE=2 node scripts/e2e-multi.mjs  # capture on a 200% DPI secondary monitor
