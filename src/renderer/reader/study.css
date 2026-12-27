@@ -68,7 +68,7 @@
   border: 1px solid var(--line-strong);
   background: color-mix(in srgb, var(--paper-bright) 82%, transparent);
   color: var(--ink-2);
-  font-size: 9.8px;
+  font-size: calc(var(--hc-scale, 1) * 9.8px);
   font-weight: 600;
   letter-spacing: 0.01em;
   white-space: nowrap;
@@ -192,7 +192,7 @@
 }
 
 .hc-recall-copy strong {
-  font-size: 11.4px;
+  font-size: calc(var(--hc-scale, 1) * 11.4px);
   font-weight: 650;
   letter-spacing: 0.005em;
   color: var(--ink);
@@ -200,7 +200,7 @@
 
 .hc-recall-copy em {
   font-style: normal;
-  font-size: 9.5px;
+  font-size: calc(var(--hc-scale, 1) * 9.5px);
   letter-spacing: 0.01em;
   color: var(--ink-3);
 }
@@ -238,7 +238,7 @@
   align-items: center;
   gap: 7px;
   padding: 2px 1px;
-  font-size: 10.5px;
+  font-size: calc(var(--hc-scale, 1) * 10.5px);
   color: var(--ink-3);
 }
 
@@ -256,7 +256,7 @@
   background: color-mix(in srgb, var(--accent) 11%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 17%, transparent);
   color: var(--accent-deep);
-  font-size: 11.1px;
+  font-size: calc(var(--hc-scale, 1) * 11.1px);
   font-weight: 600;
   line-height: 1.45;
 }
@@ -275,7 +275,7 @@
   align-items: center;
   gap: 4px;
   margin-bottom: 3px;
-  font-size: 8.5px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   font-weight: 700;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -287,7 +287,7 @@
 }
 
 .recall-block p {
-  font-size: 11px;
+  font-size: calc(var(--hc-scale, 1) * 11px);
   line-height: 1.6;
   color: var(--ink-2);
   margin: 0;
@@ -311,7 +311,7 @@
 
 .recall-error-copy p {
   margin: 0;
-  font-size: 10.4px;
+  font-size: calc(var(--hc-scale, 1) * 10.4px);
   line-height: 1.5;
   color: var(--ink-2);
 }
@@ -351,7 +351,7 @@
   background: var(--paper-bright);
   color: var(--ink);
   font-family: var(--font-jp-serif);
-  font-size: 22px;
+  font-size: calc(var(--hc-scale, 1) * 22px);
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
@@ -386,7 +386,7 @@
 
 .recall-kanji-meanings {
   min-width: 0;
-  font-size: 10.8px;
+  font-size: calc(var(--hc-scale, 1) * 10.8px);
   font-weight: 650;
   line-height: 1.35;
   color: var(--ink-2);
@@ -402,7 +402,7 @@
   border: 0;
   background: none;
   color: var(--accent-deep);
-  font-size: 9.2px;
+  font-size: calc(var(--hc-scale, 1) * 9.2px);
   font-weight: 600;
   letter-spacing: 0.01em;
   cursor: pointer;
@@ -431,7 +431,7 @@
   border: 1px solid var(--line);
   background: var(--paper-bright);
   color: var(--ink-2);
-  font-size: 10px;
+  font-size: calc(var(--hc-scale, 1) * 10px);
   line-height: 1.5;
 }
 
@@ -455,7 +455,7 @@ button.recall-part-chip:hover {
 
 .recall-hook {
   margin: 5px 0 0;
-  font-size: 10.7px;
+  font-size: calc(var(--hc-scale, 1) * 10.7px);
   line-height: 1.55;
   color: var(--ink-2);
 }
@@ -477,7 +477,7 @@ button.recall-part-chip:hover {
   border-radius: 9px;
   background: color-mix(in srgb, var(--accent) 6%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 14%, transparent);
-  font-size: 10.3px;
+  font-size: calc(var(--hc-scale, 1) * 10.3px);
   line-height: 1.5;
   color: var(--ink-3);
 }
@@ -488,7 +488,7 @@ button.recall-part-chip:hover {
 }
 
 .recall-cta .link-btn {
-  font-size: 10.3px;
+  font-size: calc(var(--hc-scale, 1) * 10.3px);
 }
 
 .recall-foot {
@@ -499,7 +499,7 @@ button.recall-part-chip:hover {
   margin-top: 1px;
   padding-top: 7px;
   border-top: 1px dashed var(--line);
-  font-size: 8.9px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   line-height: 1.4;
   color: var(--ink-4);
 }
@@ -513,7 +513,7 @@ button.recall-part-chip:hover {
   border: 0;
   background: none;
   color: var(--accent-deep);
-  font-size: 9.2px;
+  font-size: calc(var(--hc-scale, 1) * 9.2px);
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -581,7 +581,7 @@ button.recall-part-chip:hover {
 }
 
 .kanji-card-note {
-  font-size: 9.3px;
+  font-size: calc(var(--hc-scale, 1) * 9.3px);
   color: var(--ink-3);
   letter-spacing: 0.02em;
 }
@@ -643,7 +643,7 @@ button.recall-part-chip:hover {
   border-radius: 999px;
   background: color-mix(in srgb, var(--paper-bright) 86%, transparent);
   border: 1px solid var(--line);
-  font-size: 8.8px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--ink-3);
@@ -673,7 +673,7 @@ button.recall-part-chip:hover {
   min-width: 98px;
   height: 30px;
   padding: 0 11px;
-  font-size: 10.5px;
+  font-size: calc(var(--hc-scale, 1) * 10.5px);
 }
 
 .kanji-card-foot {
@@ -683,7 +683,7 @@ button.recall-part-chip:hover {
   gap: 8px;
   padding: 8px 2px 0;
   border-top: 1px solid var(--line);
-  font-size: 8.5px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   color: var(--ink-4);
 }
 
@@ -703,14 +703,14 @@ button.recall-part-chip:hover {
 
 .kanji-static-stage p {
   margin: 0;
-  font-size: 9.6px;
+  font-size: calc(var(--hc-scale, 1) * 9.6px);
   line-height: 1.5;
   color: var(--ink-3);
 }
 
 .kanji-static-glyph {
   font-family: var(--font-jp-serif);
-  font-size: 116px;
+  font-size: calc(var(--hc-scale, 1) * 116px);
   line-height: 1;
   color: var(--ink);
 }
@@ -739,7 +739,7 @@ button.recall-part-chip:hover {
   background: linear-gradient(145deg, var(--seal-grad-1) 0%, var(--seal-grad-2) 48%, var(--seal-grad-3) 100%);
   color: var(--seal-ink);
   font-family: var(--font-jp-serif);
-  font-size: 42px;
+  font-size: calc(var(--hc-scale, 1) * 42px);
   font-weight: 600;
   line-height: 1;
   box-shadow:
@@ -756,7 +756,7 @@ button.recall-part-chip:hover {
 .kanji-meanings {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: calc(var(--hc-scale, 1) * 20px);
   font-weight: 560;
   line-height: 1.2;
   letter-spacing: -0.015em;
@@ -765,7 +765,7 @@ button.recall-part-chip:hover {
 
 .kanji-extra-meanings {
   margin: 4px 0 0;
-  font-size: 10px;
+  font-size: calc(var(--hc-scale, 1) * 10px);
   line-height: 1.45;
   color: var(--ink-3);
 }
@@ -780,7 +780,7 @@ button.recall-part-chip:hover {
 .kanji-meta-chip {
   height: 21px;
   padding: 0 7px;
-  font-size: 8.6px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   letter-spacing: 0.045em;
   color: var(--ink-3);
   background: color-mix(in srgb, var(--paper) 50%, var(--paper-bright));
@@ -794,7 +794,7 @@ button.recall-part-chip:hover {
 
 .kanji-section-title {
   margin: 0 0 7px;
-  font-size: 8.6px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   font-weight: 700;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -815,7 +815,7 @@ button.recall-part-chip:hover {
 
 .kanji-reading-label {
   flex: 0 0 52px;
-  font-size: 8.5px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--ink-3);
@@ -834,7 +834,7 @@ button.recall-part-chip:hover {
   border-radius: 6px;
   background: color-mix(in srgb, var(--paper) 46%, var(--paper-bright));
   border: 1px solid var(--line);
-  font-size: 11px;
+  font-size: calc(var(--hc-scale, 1) * 11px);
   line-height: 1.45;
   color: var(--ink-2);
 }
@@ -876,20 +876,20 @@ button.kanji-part-chip:hover {
 
 .kanji-part-char {
   font-family: var(--font-jp-serif);
-  font-size: 18px;
+  font-size: calc(var(--hc-scale, 1) * 18px);
   font-weight: 600;
   line-height: 1.1;
 }
 
 .kanji-part-meaning {
-  font-size: 8.8px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   line-height: 1.2;
   color: var(--ink-3);
 }
 
 .kanji-section-hint {
   margin: 5px 0 0;
-  font-size: 8.8px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   line-height: 1.45;
   color: var(--ink-4);
 }
@@ -918,7 +918,7 @@ button.kanji-part-chip:hover {
 
 .kanji-example-word {
   font-family: var(--font-jp-serif);
-  font-size: 13px;
+  font-size: calc(var(--hc-scale, 1) * 13px);
   font-weight: 600;
   line-height: 1.35;
   color: var(--ink);
@@ -930,7 +930,7 @@ button.kanji-part-chip:hover {
   justify-self: end;
   gap: 4px;
   align-self: center;
-  font-size: 9.6px;
+  font-size: calc(var(--hc-scale, 1) * 9.6px);
   color: var(--ink-3);
 }
 
@@ -940,7 +940,7 @@ button.kanji-part-chip:hover {
   background: color-mix(in srgb, var(--accent) 9%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
   font-family: var(--font-ui);
-  font-size: 7.6px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -949,7 +949,7 @@ button.kanji-part-chip:hover {
 
 .kanji-example-meaning {
   grid-column: 1 / -1;
-  font-size: 9.7px;
+  font-size: calc(var(--hc-scale, 1) * 9.7px);
   line-height: 1.45;
   color: var(--ink-3);
 }
@@ -965,7 +965,7 @@ button.kanji-part-chip:hover {
   margin-top: 14px;
   padding-top: 10px;
   border-top: 1px solid var(--line);
-  font-size: 8.7px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   line-height: 1.6;
   color: var(--ink-4);
   text-align: center;
@@ -1041,7 +1041,7 @@ button.kanji-part-chip:hover {
   background: linear-gradient(145deg, var(--seal-grad-1), var(--seal-grad-3));
   color: var(--seal-ink);
   font-family: var(--font-jp-serif);
-  font-size: 42px;
+  font-size: calc(var(--hc-scale, 1) * 42px);
   line-height: 1;
   margin-bottom: 4px;
 }
@@ -1049,7 +1049,7 @@ button.kanji-part-chip:hover {
 .kanji-missing h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: calc(var(--hc-scale, 1) * 18px);
   font-weight: 560;
   color: var(--ink);
 }
@@ -1057,7 +1057,7 @@ button.kanji-part-chip:hover {
 .kanji-missing p {
   margin: 0;
   max-width: 380px;
-  font-size: 10.5px;
+  font-size: calc(var(--hc-scale, 1) * 10.5px);
   line-height: 1.55;
   color: var(--ink-3);
 }
@@ -1095,7 +1095,7 @@ button.kanji-part-chip:hover {
   align-items: center;
   gap: 4px;
   margin-bottom: 5px;
-  font-size: 8.4px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   font-weight: 700;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -1111,7 +1111,7 @@ button.kanji-part-chip:hover {
   align-items: center;
   gap: 7px;
   padding: 2px 1px 6px;
-  font-size: 10.2px;
+  font-size: calc(var(--hc-scale, 1) * 10.2px);
   color: var(--ink-3);
 }
 
@@ -1139,7 +1139,7 @@ button.kanji-part-chip:hover {
 
 .study-error-copy p {
   margin: 0;
-  font-size: 10.2px;
+  font-size: calc(var(--hc-scale, 1) * 10.2px);
   line-height: 1.5;
   color: var(--ink-2);
 }
@@ -1157,7 +1157,7 @@ button.kanji-part-chip:hover {
   border-radius: 10px;
   background: color-mix(in srgb, var(--accent) 5%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 12%, transparent);
-  font-size: 10.6px;
+  font-size: calc(var(--hc-scale, 1) * 10.6px);
   line-height: 1.58;
   color: var(--ink-2);
 }
@@ -1212,7 +1212,7 @@ button.kanji-part-chip:hover {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 8.2px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -1257,7 +1257,7 @@ button.kanji-part-chip:hover {
 
 .mnemonic-card p {
   margin: 0;
-  font-size: 10.8px;
+  font-size: calc(var(--hc-scale, 1) * 10.8px);
   line-height: 1.58;
   color: var(--ink-2);
 }
@@ -1272,7 +1272,7 @@ button.kanji-part-chip:hover {
   border: 1px dashed var(--line-strong);
   background: transparent;
   color: var(--ink-3);
-  font-size: 9.7px;
+  font-size: calc(var(--hc-scale, 1) * 9.7px);
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -1306,7 +1306,7 @@ button.kanji-part-chip:hover {
   background: var(--paper-bright);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 10.8px;
+  font-size: calc(var(--hc-scale, 1) * 10.8px);
   line-height: 1.5;
   outline: none;
 }
@@ -1322,7 +1322,7 @@ button.kanji-part-chip:hover {
 
 .study-note-error {
   margin: 4px 0 0;
-  font-size: 9.3px;
+  font-size: calc(var(--hc-scale, 1) * 9.3px);
   color: var(--danger);
 }
 
@@ -1335,12 +1335,12 @@ button.kanji-part-chip:hover {
 
 .study-note-actions .btn {
   height: 26px;
-  font-size: 9.6px;
+  font-size: calc(var(--hc-scale, 1) * 9.6px);
 }
 
 .study-note-count {
   margin-right: auto;
-  font-size: 8.6px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   color: var(--ink-4);
   font-variant-numeric: tabular-nums;
 }
@@ -1364,7 +1364,7 @@ button.kanji-part-chip:hover {
 .study-example-ja {
   margin: 0;
   font-family: var(--font-jp-serif);
-  font-size: 12.2px;
+  font-size: calc(var(--hc-scale, 1) * 12.2px);
   font-weight: 550;
   line-height: 1.65;
   color: var(--ink);
@@ -1372,14 +1372,14 @@ button.kanji-part-chip:hover {
 
 .study-example-en {
   margin: 2px 0 0;
-  font-size: 9.8px;
+  font-size: calc(var(--hc-scale, 1) * 9.8px);
   line-height: 1.45;
   color: var(--ink-3);
 }
 
 .study-generated {
   margin: 5px 0 0;
-  font-size: 8.4px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   line-height: 1.4;
   color: var(--ink-4);
 }
@@ -1394,7 +1394,7 @@ button.kanji-part-chip:hover {
   border-radius: 9px;
   background: color-mix(in srgb, var(--accent) 6%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 14%, transparent);
-  font-size: 10.2px;
+  font-size: calc(var(--hc-scale, 1) * 10.2px);
   line-height: 1.5;
   color: var(--ink-3);
 }
@@ -1405,7 +1405,7 @@ button.kanji-part-chip:hover {
 }
 
 .study-cta .link-btn {
-  font-size: 10.2px;
+  font-size: calc(var(--hc-scale, 1) * 10.2px);
 }
 
 .recall-kanji-readings {
@@ -1413,7 +1413,7 @@ button.kanji-part-chip:hover {
   flex-wrap: wrap;
   gap: 2px 8px;
   margin-top: 4px;
-  font-size: 9.4px;
+  font-size: calc(var(--hc-scale, 1) * 9.4px);
   line-height: 1.45;
   color: var(--ink-3);
 }
@@ -1421,7 +1421,7 @@ button.kanji-part-chip:hover {
 .recall-kanji-readings i {
   margin-right: 2px;
   font-style: normal;
-  font-size: 7.6px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -1456,20 +1456,20 @@ button.kanji-part-chip:hover {
 
 .study-related-word {
   font-family: var(--font-jp-serif);
-  font-size: 12px;
+  font-size: calc(var(--hc-scale, 1) * 12px);
   font-weight: 600;
   line-height: 1.35;
   color: var(--ink);
 }
 
 .study-related-reading {
-  font-size: 9.2px;
+  font-size: calc(var(--hc-scale, 1) * 9.2px);
   color: var(--ink-3);
 }
 
 .study-related-meaning {
   flex: 1 0 100%;
-  font-size: 9.5px;
+  font-size: calc(var(--hc-scale, 1) * 9.5px);
   line-height: 1.4;
   color: var(--ink-3);
 }
@@ -1481,7 +1481,7 @@ button.kanji-part-chip:hover {
   margin-top: 11px;
   padding-top: 8px;
   border-top: 1px dashed var(--line);
-  font-size: 8.7px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   line-height: 1.45;
   color: var(--ink-4);
 }
@@ -1495,7 +1495,7 @@ button.kanji-part-chip:hover {
   border: 0;
   background: none;
   color: var(--accent-deep);
-  font-size: 9.2px;
+  font-size: calc(var(--hc-scale, 1) * 9.2px);
   font-weight: 600;
   cursor: pointer;
 }
@@ -1522,12 +1522,12 @@ button.kanji-part-chip:hover {
 
 .study-panel-page .study-kicker {
   margin-bottom: 7px;
-  font-size: 9px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
 }
 
 .study-panel-page .study-usage > p {
   padding: 10px 12px;
-  font-size: 11.6px;
+  font-size: calc(var(--hc-scale, 1) * 11.6px);
   line-height: 1.65;
 }
 
@@ -1538,11 +1538,11 @@ button.kanji-part-chip:hover {
 }
 
 .study-panel-page .mnemonic-style {
-  font-size: 8.8px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
 }
 
 .study-panel-page .mnemonic-card p {
-  font-size: 11.8px;
+  font-size: calc(var(--hc-scale, 1) * 11.8px);
   line-height: 1.65;
 }
 
@@ -1551,35 +1551,35 @@ button.kanji-part-chip:hover {
 }
 
 .study-panel-page .study-example-ja {
-  font-size: 14px;
+  font-size: calc(var(--hc-scale, 1) * 14px);
 }
 
 .study-panel-page .study-example-en {
-  font-size: 10.6px;
+  font-size: calc(var(--hc-scale, 1) * 10.6px);
 }
 
 .study-panel-page .study-loading {
-  font-size: 11px;
+  font-size: calc(var(--hc-scale, 1) * 11px);
   padding-bottom: 8px;
 }
 
 .study-panel-page .study-add-note {
   margin-top: 8px;
   padding: 6px 10px;
-  font-size: 10.4px;
+  font-size: calc(var(--hc-scale, 1) * 10.4px);
 }
 
 .study-panel-page .study-related-word {
-  font-size: 13px;
+  font-size: calc(var(--hc-scale, 1) * 13px);
 }
 
 .study-panel-page .study-related-meaning {
-  font-size: 10.2px;
+  font-size: calc(var(--hc-scale, 1) * 10.2px);
 }
 
 .study-panel-page .study-foot {
   margin-top: 18px;
-  font-size: 9.3px;
+  font-size: calc(var(--hc-scale, 1) * 9.3px);
 }
 
 /* ==========================================================================
@@ -1610,7 +1610,7 @@ button.kanji-part-chip:hover {
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink-3);
-  font-size: 10.4px;
+  font-size: calc(var(--hc-scale, 1) * 10.4px);
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -1636,7 +1636,7 @@ button.kanji-part-chip:hover {
 
 .library-view-hint {
   margin-left: auto;
-  font-size: 8.5px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   line-height: 1.35;
   color: var(--ink-4);
   white-space: nowrap;
@@ -1663,12 +1663,12 @@ button.kanji-part-chip:hover {
 .library-study-intro .overline {
   display: block;
   margin-bottom: 3px;
-  font-size: 8.2px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
 }
 
 .library-study-intro p {
   margin: 0;
-  font-size: 10.2px;
+  font-size: calc(var(--hc-scale, 1) * 10.2px);
   line-height: 1.55;
   color: var(--ink-3);
 }

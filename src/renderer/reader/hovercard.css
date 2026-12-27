@@ -3,9 +3,10 @@
   z-index: 160;
   display: flex;
   flex-direction: column;
-  width: 388px;
+  width: min(var(--hc-width, 388px), calc(100vw - 28px));
   max-width: calc(100vw - 28px);
-  max-height: min(480px, calc(100vh - 30px));
+  max-height: min(calc(var(--hc-scale, 1) * 480px), calc(100vh - 30px));
+  font-size: calc(var(--hc-scale, 1) * 12px);
   border-radius: 18px;
   background: #fffcf6;
   border: 1px solid rgba(50, 36, 18, 0.18);
@@ -116,7 +117,7 @@
 
 .hc-word {
   font-family: var(--font-jp-serif);
-  font-size: 31px;
+  font-size: calc(var(--hc-scale, 1) * 31px);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.012em;
@@ -126,7 +127,7 @@
 
 .hc-reading {
   margin-top: 2px;
-  font-size: 12px;
+  font-size: calc(var(--hc-scale, 1) * 12px);
   line-height: 1.4;
   color: var(--ink-2);
 }
@@ -138,7 +139,7 @@
 
 .hc-romaji {
   font-family: var(--font-ui);
-  font-size: 11.5px;
+  font-size: calc(var(--hc-scale, 1) * 11.5px);
   color: var(--ink-3);
 }
 
@@ -167,14 +168,14 @@
 .hc-pos-chip {
   height: 21px;
   padding: 0 8px;
-  font-size: 8.8px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   letter-spacing: 0.06em;
 }
 
 .hc-jlpt-chip {
   height: 21px;
   padding: 0 7px;
-  font-size: 8.8px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   background: rgba(63, 93, 143, 0.09);
   color: #3f5d8f;
 }
@@ -185,7 +186,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--accent) 8.5%, transparent);
   color: var(--accent-deep);
-  font-size: 8.5px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 1.1;
@@ -198,14 +199,14 @@
   flex-wrap: wrap;
   gap: 5px;
   margin-top: 8px;
-  font-size: 10.5px;
+  font-size: calc(var(--hc-scale, 1) * 10.5px);
   line-height: 1.5;
   color: var(--ink-3);
 }
 
 .hc-surface-label {
   margin-right: 1px;
-  font-size: 8.4px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -214,14 +215,14 @@
 
 .hc-surface-line .jp {
   font-family: var(--font-jp-serif);
-  font-size: 13px;
+  font-size: calc(var(--hc-scale, 1) * 13px);
   font-weight: 600;
   color: var(--ink-2);
 }
 
 .hc-surface-reading {
   font-family: var(--font-jp-sans);
-  font-size: 10px;
+  font-size: calc(var(--hc-scale, 1) * 10px);
   color: var(--ink-3);
 }
 
@@ -238,7 +239,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 8.6px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -252,7 +253,7 @@
 
 .hc-gloss {
   margin-top: 5px;
-  font-size: 13px;
+  font-size: calc(var(--hc-scale, 1) * 13px);
   font-weight: 600;
   line-height: 1.45;
   color: var(--ink);
@@ -260,7 +261,7 @@
 
 .hc-note {
   margin-top: 4px;
-  font-size: 11.6px;
+  font-size: calc(var(--hc-scale, 1) * 11.6px);
   line-height: 1.6;
   color: var(--ink-2);
 }
@@ -270,7 +271,7 @@
   padding: 6px 8px;
   border-radius: 8px;
   background: rgba(60, 45, 25, 0.045);
-  font-size: 10.3px;
+  font-size: calc(var(--hc-scale, 1) * 10.3px);
   line-height: 1.5;
   color: var(--ink-3);
 }
@@ -293,12 +294,12 @@
 .hc-highlight-chip {
   height: 19px;
   padding: 0 6px;
-  font-size: 8.3px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
 }
 
 .hc-highlight-text {
   font-family: var(--font-jp-serif);
-  font-size: 12px;
+  font-size: calc(var(--hc-scale, 1) * 12px);
   font-weight: 600;
   line-height: 1.4;
   color: var(--ink);
@@ -306,7 +307,7 @@
 
 .hc-highlight p {
   margin-top: 5px;
-  font-size: 10.9px;
+  font-size: calc(var(--hc-scale, 1) * 10.9px);
   line-height: 1.55;
   color: var(--ink-2);
 }
@@ -316,7 +317,7 @@
   align-items: center;
   gap: 7px;
   padding: 3px 0 4px;
-  font-size: 11.3px;
+  font-size: calc(var(--hc-scale, 1) * 11.3px);
   color: var(--ink-3);
 }
 
@@ -329,7 +330,7 @@
   align-items: flex-start;
   gap: 6px;
   padding: 2px 0 3px;
-  font-size: 10.9px;
+  font-size: calc(var(--hc-scale, 1) * 10.9px);
   line-height: 1.55;
   color: var(--ink-3);
 }
@@ -341,7 +342,7 @@
 }
 
 .hc-inline-link {
-  font-size: 10.9px;
+  font-size: calc(var(--hc-scale, 1) * 10.9px);
   vertical-align: baseline;
 }
 
@@ -355,7 +356,7 @@
 
 .hc-section-kicker {
   font-family: var(--font-ui);
-  font-size: 8.6px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   font-weight: 700;
   letter-spacing: 0.11em;
   line-height: 1.45;
@@ -365,7 +366,7 @@
 
 .hc-grammar-summary {
   margin-top: 4px;
-  font-size: 12.1px;
+  font-size: calc(var(--hc-scale, 1) * 12.1px);
   font-weight: 600;
   line-height: 1.5;
   color: var(--ink);
@@ -373,7 +374,7 @@
 
 .hc-grammar-detail {
   margin-top: 4px;
-  font-size: 11.2px;
+  font-size: calc(var(--hc-scale, 1) * 11.2px);
   line-height: 1.6;
   color: var(--ink-2);
 }
@@ -398,7 +399,7 @@
 }
 
 .hc-dict-source {
-  font-size: 8.8px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--ink-4);
@@ -426,7 +427,7 @@
   margin-top: 1px;
   border-radius: 50%;
   background: rgba(60, 45, 25, 0.07);
-  font-size: 8.8px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
   font-weight: 700;
   color: var(--ink-3);
 }
@@ -437,7 +438,7 @@
 }
 
 .hc-sense-copy p {
-  font-size: 11.9px;
+  font-size: calc(var(--hc-scale, 1) * 11.9px);
   font-weight: 480;
   line-height: 1.5;
   color: var(--ink);
@@ -445,7 +446,7 @@
 
 .hc-sense-meta {
   margin-top: 2px;
-  font-size: 9.3px;
+  font-size: calc(var(--hc-scale, 1) * 9.3px);
   line-height: 1.45;
   color: var(--ink-4);
 }
@@ -455,7 +456,7 @@
   padding: 5px 8px;
   border-radius: 7px;
   background: rgba(60, 45, 25, 0.045);
-  font-size: 9.8px;
+  font-size: calc(var(--hc-scale, 1) * 9.8px);
   line-height: 1.45;
   color: var(--ink-3);
 }
@@ -497,13 +498,13 @@
   border-radius: 10px;
   background: rgba(179, 58, 43, 0.06);
   border: 1px solid rgba(179, 58, 43, 0.13);
-  font-size: 10.8px;
+  font-size: calc(var(--hc-scale, 1) * 10.8px);
   line-height: 1.5;
   color: #8e2f23;
 }
 
 .hc-dict-empty {
-  font-size: 11.3px;
+  font-size: calc(var(--hc-scale, 1) * 11.3px);
   line-height: 1.5;
   color: var(--ink-3);
 }
@@ -517,7 +518,7 @@
   align-items: center;
   gap: 2px;
   row-gap: 4px;
-  padding: 8px 10px 9px 12px;
+  padding: 8px 26px 9px 12px;
   border-top: 1px solid var(--line);
   border-radius: 0 0 18px 18px;
   background: #fbf6ed;
@@ -525,7 +526,7 @@
 
 .hc-foot .btn {
   height: 30px;
-  font-size: 11.3px;
+  font-size: calc(var(--hc-scale, 1) * 11.3px);
 }
 
 .hc-save-btn {
@@ -563,8 +564,57 @@
   color: var(--accent-deep);
 }
 
-@media (max-width: 820px) {
-  .hover-card {
-    width: 360px;
-  }
+/* Resize grip: dragging scales the card and its typography; double-click
+   resets. Pinning happens on pointer move so a plain click stays harmless. */
+.hc-resize {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-4);
+  opacity: 0.62;
+  cursor: ew-resize;
+  touch-action: none;
+  transition:
+    opacity 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.hc-resize:hover,
+.hc-resize:focus-visible,
+.hc-resize.is-resizing {
+  opacity: 1;
+  color: var(--accent-deep);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.hc-resize:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.hc-resize-badge {
+  position: absolute;
+  right: 9px;
+  bottom: 31px;
+  z-index: 6;
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: var(--ink);
+  color: var(--paper-bright);
+  font-size: calc(var(--hc-scale, 1) * 10px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(24, 14, 3, 0.22);
 }

@@ -102,6 +102,24 @@ try {
   await page.mouse.move(90, 560);
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(shots, 'recall.png') });
+
+  // Resize the card so the README can show that typography scales with it.
+  // Drag the corner grip 120 px wider, capture, then double-click to reset.
+  const gripBox = await page.locator('.hover-card .hc-resize').boundingBox();
+  if (!gripBox) throw new Error('Card resize grip missing');
+  await page.mouse.move(gripBox.x + gripBox.width / 2, gripBox.y + gripBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(gripBox.x + gripBox.width / 2 + 120, gripBox.y + gripBox.height / 2, { steps: 10 });
+  await page.waitForTimeout(350);
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  await page.mouse.move(90, 560);
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: path.join(shots, 'card-size.png') });
+  console.log('Card width for card-size screenshot:', await page.locator('.hover-card').getAttribute('data-card-width'));
+  await page.locator('.hover-card .hc-resize').dblclick();
+  await page.waitForTimeout(400);
+
   await page.locator('.hover-card .recall-kanji-char').first().click();
   await page.waitForSelector('.kanji-modal .kanji-svg', { timeout: 10000 });
   await page.waitForTimeout(900);

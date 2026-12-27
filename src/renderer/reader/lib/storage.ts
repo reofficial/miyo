@@ -1,4 +1,5 @@
 import type { PosCategory } from '@shared/types';
+import { CARD_WIDTH_DEFAULT, clampCardWidth } from './cardSize';
 
 export interface SavedWord {
   id: string;
@@ -75,6 +76,8 @@ export interface ReaderPrefs {
   textSize: TextSize;
   colorize: boolean;
   hoverDelayMs: number;
+  /** Width of floating word cards in px; typography scales with it. */
+  cardWidth: number;
 }
 
 const SAVED_KEY = 'miyo.savedWords.v1';
@@ -143,6 +146,7 @@ export function loadPrefs(): ReaderPrefs {
     textSize: 'md',
     colorize: true,
     hoverDelayMs: DEFAULT_HOVER_DELAY_MS,
+    cardWidth: CARD_WIDTH_DEFAULT,
   };
   try {
     const raw = readStored(PREFS_KEY, LEGACY_PREFS_KEY);
@@ -158,6 +162,7 @@ export function loadPrefs(): ReaderPrefs {
       textSize,
       colorize: parsed.colorize !== false,
       hoverDelayMs,
+      cardWidth: clampCardWidth(parsed.cardWidth),
     };
   } catch {
     return fallback;

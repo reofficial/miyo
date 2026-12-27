@@ -12,6 +12,7 @@ import {
   Keyboard,
   Languages,
   MonitorUp,
+  MoveHorizontal,
   Palette,
   Pin,
   Power,
@@ -32,6 +33,7 @@ import type { OcrStatus, PublicSettings, SettingsPatch, UpdateState } from '@sha
 import { AI_PROVIDERS, CUSTOM_MODEL_VALUE, getProvider, type ProviderId } from '@shared/ai-providers';
 import { DEFAULT_HOTKEY, hotkeyFromKeyEvent } from '@shared/hotkey';
 import { HOVER_DELAY_PRESETS, THEME_PRESETS, type ReaderPrefs, type TextSize } from '../lib/storage';
+import { CARD_WIDTH_PRESETS, cardScalePercent } from '../lib/cardSize';
 import type { SettingsTab } from '../types';
 import { cleanError } from '../lib/errors';
 import { compactHotkey, spokenHotkey } from '../lib/hotkey';
@@ -825,7 +827,7 @@ export function SettingsModal({
             <div className="settings-tab">
               <div className="settings-tab-head">
                 <h3>Reading</h3>
-                <p>Make the reading pane feel right for your eyes.</p>
+                <p>Make the reading pane and word cards feel right for your eyes.</p>
               </div>
 
               <div className="theme-block">
@@ -885,6 +887,34 @@ export function SettingsModal({
                       className={prefs.textSize === value ? 'is-active' : ''}
                       onClick={() => onPrefsChange({ textSize: value })}
                       aria-pressed={prefs.textSize === value}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="setting-row">
+                <div className="setting-copy">
+                  <div className="setting-title-row">
+                    <MoveHorizontal size={14} />
+                    <span className="setting-title">Word card size</span>
+                  </div>
+                  <div className="setting-desc">
+                    Scales a word card and its text together. Drag the corner of any card to fine-tune, or
+                    double-click its grip to reset. Currently {prefs.cardWidth} px ({cardScalePercent(prefs.cardWidth)}%).
+                  </div>
+                </div>
+                <div className="segmented" role="group" aria-label="Word card size">
+                  {CARD_WIDTH_PRESETS.map(({ width, label }) => (
+                    <button
+                      key={width}
+                      type="button"
+                      className={prefs.cardWidth === width ? 'is-active' : ''}
+                      onClick={() => onPrefsChange({ cardWidth: width })}
+                      aria-pressed={prefs.cardWidth === width}
+                      aria-label={`${label} word card (${width} px)`}
+                      title={`${width} px`}
                     >
                       {label}
                     </button>
@@ -1294,6 +1324,12 @@ export function SettingsModal({
                       <kbd>Speaker</kbd>
                     </span>
                     <span>Card header: word · end of the passage: whole text · opened sentence: Hear sentence</span>
+                  </li>
+                  <li>
+                    <span>
+                      <kbd>Card corner</kbd>
+                    </span>
+                    <span>Drag to resize a word card and its text; double-click the grip to reset</span>
                   </li>
                 </ul>
               </div>

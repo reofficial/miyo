@@ -1,12 +1,13 @@
-# Study, navigation & sound — implementation notes (1.3.0)
+# Study, navigation, cards & sound — implementation notes (1.4.0)
 
-This document covers the study, navigation and audio work in Miyo 1.3.0:
+This document covers the study, navigation, card-sizing and audio work through Miyo 1.4.0:
 
 1. **How to recall** — a standalone, Renshuu-inspired study sheet: multiple mnemonics, a usage note, standalone examples, per-kanji mnemonics, related words and your own mnemonics. It is deliberately **context-free**.
 2. **Library → Study** — the same sheet for saved words, alongside the existing Details view.
 3. **Kanji sheet** — offline readings, meanings, components, KanjiVG stroke order and browser-like part history.
 4. **Local voice** — a word speaker, one whole-passage speaker at the end of the reading text, and a sentence-only speaker after you explicitly open a sentence.
 5. **Navigation & scrolling** — Backspace / Alt+← / Alt+→ history for menus and drill-downs, plus eased wheel scrolling throughout the reader.
+6. **Word-card size & readability** — resizable floating cards whose typography scales with the card, a larger default, presets in Settings, keyboard/reset controls and the UX reasoning for choosing width-linked sizing.
 
 For user-facing instructions see the [README](../README.md). For full licence texts see [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) and [`licenses/`](../licenses/).
 
@@ -78,18 +79,18 @@ interface WordRecall {
   mnemonics: RecallMnemonic[];
   examples: RecallExample[];
   kanji: RecallKanjiHook[];
-  // Deprecated mirrors kept only for older consumers; the 1.3.0 UI ignores them.
+  // Deprecated mirrors kept only for older consumers; the 1.4.0 UI ignores them.
   wordHook?: string; soundHook?: string; remember?: string;
 }
 ```
 
 - `normalizeRecall` validates styles (with sensible aliases/fallback), deduplicates, caps at 4 word mnemonics, 3 per kanji and 3 examples, trims overlong strings (560/380/520/200/260 code points), requires both Japanese and English for examples, and maps one kanji entry per expected kanji in order. It lifts legacy `wordHook`/`soundHook`/`remember`/`hook` fields into the new shape so an older or partially compliant response still works. A response with only a usage note is rejected as `BAD_RESPONSE`; the UI shows a retryable error.
-- `RecallRequest` retains optional `context?`/`contextTranslation?` only for old-renderer compile compatibility; the 1.3.0 renderer never sends them and `ai.recall` ignores them. Legacy `WordRecall` mirrors are transitional and ignored by the UI.
+- `RecallRequest` retains optional `context?`/`contextTranslation?` only for old-renderer compile compatibility; the 1.4.0 renderer never sends them and `ai.recall` ignores them. Legacy `WordRecall` mirrors are transitional and ignored by the UI.
 - A capture-proxy test verified the real payload from the running app: corrected word/reading (推し / おし), meanings, kanji components including 扌/隹/手 and all six 推 meanings; 17 calls produced 12 provider requests and 5 cache hits; decoy context never appeared in any request.
 
 ### Memory-aid rules
 
-Mnemonics are creative aids, **not etymology**. The prompt forbids inventing extra components or presenting associations as historical facts; the UI labels each style (`Parts story`, `Sound-alike`, `Meaning picture`) and tells the reader that examples/usage are study aids. No WaniKani/Koohii content is used. This is not a full SRS: there is no review queue, scheduling, grading or quiz in 1.3.0. Renshuu is a design reference only.
+Mnemonics are creative aids, **not etymology**. The prompt forbids inventing extra components or presenting associations as historical facts; the UI labels each style (`Parts story`, `Sound-alike`, `Meaning picture`) and tells the reader that examples/usage are study aids. No WaniKani/Koohii content is used. This is not a full SRS: there is no review queue, scheduling, grading or quiz in 1.4.0. Renshuu is a design reference only.
 
 ### Your own mnemonics
 
@@ -164,13 +165,13 @@ The generated dataset is a derivative work distributed under **CC BY-SA 4.0** (C
 ### Engine and model
 
 - Runtime: [`sherpa-onnx-node`](https://www.npmjs.com/package/sherpa-onnx-node) **2.0.4** (Apache-2.0) with the `sherpa-onnx-win-x64` 2.0.4 prebuilt N-API addon (ONNX Runtime 1.28.2, MIT). No `node-gyp` or `electron-rebuild`; it loads unmodified in Electron 45.8.2 (N-API 10).
-- Model catalog: [`electron/tts-catalog.ts`](../electron/tts-catalog.ts). 1.3.0 ships one curated entry:
+- Model catalog: [`electron/tts-catalog.ts`](../electron/tts-catalog.ts). 1.4.0 ships one curated entry:
   - **Supertonic 3 — Compact** (`supertonic-3-ja`), Suptone, 10 upstream voice styles (F1–F5, M1–M5), 44.1 kHz mono, ~145.3 MB required files + 15 KB OpenRAIL-M licence text, 8 diffusion steps.
   - Files download from the sherpa-onnx int8 export `csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11` at revision `cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4`; the licence comes from `Supertone/supertonic-3` at revision `3cadd1ee6394adea1bd021217a0e650ede09a323`. Every URL is revision-pinned and every file has an exact byte size and SHA-256.
   - Licence: **BigScience OpenRAIL-M** for the weights; the mirror's MIT `LICENSE` applies to Suptone sample code, not the weights. The install folder includes `LICENSE-openrail.txt`, a manifest with per-file hashes, and all model files. The UI shows attribution and a licence link before install and requires an explicit consent step; it states Miyo is not affiliated with or endorsed by Suptone.
 - No weights are bundled in the installer; the app never downloads during playback, only from an explicit Install action.
 
-### Why only one model in 1.3.0
+### Why only one model in 1.4.0
 
 The model browser is intentionally curated against three gates: lightweight and runnable in this engine; Japanese verified; terms that allow download/use.
 
@@ -209,7 +210,7 @@ The catalog type is engine-aware (`supertonic` / `vits` config builders exist), 
   - A `NO_VOICE`/`NOT_INSTALLED` result shows a toast and opens **Settings → Voice**; other errors show the message. Stop while loading/playing is handled without leaving a stuck spinner.
   - Cache keys include the text and a salt of model/speaker/speed, so changing voice settings changes the key and regenerates.
   - `SpeakButton` supports an icon variant and a pill variant, and an optional more specific `ariaLabel` while keeping the visible label short.
-- UI (1.3.0):
+- UI (1.4.0, including card sizing):
   - **Word** — small speaker icon in a word card's header; reads the surface/dictionary word.
   - **Whole passage** — one small circular speaker at the end of the left reading text, next to “That’s the whole selection”; reads `session.tokenized.text` in full. It is the only audio control in the left pane; there is no speaker after each sentence.
   - **One sentence** — `Hear sentence` pill in the right-hand sentence breakdown bar (`Sentence 2 of 3`), visible only after the user explicitly opens a sentence under **Sentence by sentence**. There is no audio on the sentence rows themselves, and the word card no longer carries a sentence-audio button.
@@ -290,14 +291,55 @@ The catalog type is engine-aware (`supertonic` / `vits` config builders exist), 
 - `scripts/e2e-scroll.mjs` — verifies eased reading/Sensei/Library/Settings/card/modals scrolling, frame progression, chaining, tall/short/pinned hover-card semantics, hover safety after wheel, reduced motion, and scroll preservation during nav history.
 - `scripts/e2e-hover.mjs` — updated timings and assertions for the smooth path while keeping hover delay, tall-card internal scroll, short-card forwarding, pinning and instant click semantics.
 
-## Verification summary (1.3.0 work)
+## Word-card size & readability
 
-- `npm run typecheck` and `npm run build` pass on the final tree; `npm run dist` produced `Miyo-Setup-1.3.0.exe` (173,507,622 bytes; SHA-256 `8ac63a702e8ba7fea4c72c5674b5753bc0e7cc77a9da0b7585808fe77f48ff1f`).
-- **Full core Playwright suite on the final build:** `e2e-tokenizer`, `e2e-ai`, `e2e-ai2`, `e2e-resume`, `e2e-manual-library`, `e2e-hotkey`, `e2e-hotkey-remap`, `e2e-smoke`, `e2e-ocr`, `e2e-smallfont`, `e2e-hover`, `e2e-scroll`, `e2e-study`, `e2e-recall-states`, `e2e-nav`, `e2e-themes`, `e2e-vertical`, `e2e-manga` — all passed; `e2e-multi` passed on the 200% DPI secondary display; `e2e-voice` passed on the final build.
-- Study/recall: `e2e-study` → `STUDY_OK`; `e2e-recall-states` → `RECALL_STATES_OK`; backend capture-proxy test → 124/124 checks, decoy context never sent (17 calls → 12 provider requests, 5 cache hits). The 608-character passage produced a 111.96 s WAV (~9.9 MB) in ~22.4 s.
-- Navigation: `e2e-nav` → `NAV_OK` (sentence history, Library Details/Study, nested kanji over Library, Settings tabs, Backspace in fields, recording suppression).
-- Voice: `e2e-voice` → `VOICE_OK` on the final build (real model install, word/whole-passage/opened-sentence audio, 608-character passage synthesis, no per-sentence buttons, remove, no-voice recovery).
-- Smooth scroll: `e2e-scroll` → `SCROLL_E2E_OK` (16 checks); `e2e-hover` passed with the original semantics; design and measurements in `.scratch/scroll-report.md`.
-- **Packaged 1.3.0 build** (`release/win-unpacked`): version 1.3.0; native TTS loads from `app.asar.unpacked`, seeded model detected, synthesis returns a valid 44.1 kHz WAV; whole-passage and word audio play; the study sheet loads; kanji data loads from `resources/kanji`; Backspace/Alt+← at the kanji root closes only the sheet; page-error free.
-- **Updater:** the packaged 1.3.0 build downloaded a fake 9.9.9 feed (100%) and surfaced “ready to restart”; the real 1.2.0 → 1.3.0 GitHub feed path was verified after publishing. Full results are in `.scratch/release-notes-1.3.0.md`.
-- Docs screenshots recaptured from the final build, including `recall.png`, `library-study.png`, `sentence-breakdown.png`, `whole-passage-audio.png` and the refreshed Voice settings.
+### Problem and approach
+
+The floating word card was fixed at 388 px with much of its body text at 10.4–11.3 px and secondary labels at 8.2–8.8 px. On a 1120×780 reader window that is readable on a large monitor but cramped on smaller screens or for anyone who wants larger type, and the reading-pane **Text size** setting intentionally does not affect cards.
+
+The chosen model is **width-linked scaling**: a card has one comfortable ratio between its width and its typography, so making the card bigger makes the text bigger instead of only adding empty space. That matches the user's mental model (“resize the card to make the font bigger”), avoids a second unrelated slider, and makes the default simply more readable.
+
+### Defaults and math
+
+- **Default width:** 440 px (was 388 px), with a default typography scale of 440 / 388 = **1.134**.
+- **Range:** 360–640 px, clamped. **Typography scale:** `clamp(width / 388, 0.9, 1.65)`. At 640 px the scale is 1.65; at 360 px it is 0.928.
+- **Max height:** `min(480px × scale, 100vh − 30px)`, so a larger card can show more content while never exceeding the viewport.
+- **Controls:** a small grip at the card's bottom-right corner (`MoveHorizontal` icon); drag horizontally to resize. The card's text, header, buttons and study sheet scale live through a `--hc-scale` custom property. The card pins when the grip is pressed so it cannot close mid-drag or shrink away from the pointer.
+- **Reset:** double-click the grip (or **Settings → Reading → Word card size → Comfortable**). Resets to 440 px.
+- **Keyboard:** focus the grip (it is a `role="slider"` with `aria-valuemin/max/now/valuetext`). `←`/`→` step by 20 px, `Shift+←/→` by 60 px, `Home` goes to 360 px, `End` to 640 px.
+- **Settings:** **Settings → Reading → Word card size** offers **Compact (370) / Comfortable (440) / Large (520) / XL (600)**, shows the current `N px (N%)`, and is independent of the reading-pane text-size buttons and the reading sample. Custom dragged widths leave no preset highlighted and display their exact size/percentage.
+- **Persistence:** stored as `cardWidth` in the existing `miyo.prefs.v1` prefs. Older prefs without the field load the 440 px default; invalid/out-of-range values clamp. Width survives closing cards, settings changes and app restarts.
+- **Viewport:** the card width is `min(width, 100vw − 28px)` and the existing layout code clamps left/top, so a wide card on a narrow window still fits. The `e2e-card-size` test checks no horizontal document overflow at 640 px.
+
+### Typography implementation
+
+- `src/renderer/reader/lib/cardSize.ts` owns `CARD_WIDTH_BASE/MIN/MAX/DEFAULT/STEP`, `CARD_WIDTH_PRESETS`, `clampCardWidth`, `cardScaleForWidth` and `cardScalePercent`.
+- `hovercard.css` and `study.css` wrap every pixel `font-size` in `calc(var(--hc-scale, 1) * Npx)`. In a word card the `--hc-scale` set on `.hover-card` cascades into both the card chrome and the embedded `StudyPanel`/recall/kanji-row content. In Library → Study and the kanji sheet the variable is unset, so `var(--hc-scale, 1)` is **1** and those surfaces keep their existing page typography. This is why the same study components can scale inside the card without turning the Library page into a poster.
+- Tiny labels were raised to a **9 px floor before scaling** (≈10.2 px at the default 1.134), so 8.2–8.8 px uppercase kickers and footer text are no longer microscopic. Body sizes in the card (usage, mnemonics, examples, related words) land around **12.0–12.6 px at default** and **15.3–15.6 px at 560 px**; the mapped word title is ~35 px at default. Example measured by `e2e-card-size`: default `usageFont = 12.02`, `mnemonicFont = 12.25`; at 560 px `15.30` / `15.59`.
+- The card root also receives `font-size: calc(var(--hc-scale, 1) * 12px)` for any inherited text. Structural spacing (padding, gaps, fixed chip heights) stays in px so the enlargement prioritises text; the icon/grip hit areas remain comfortable.
+- `data-card-width` on the card root and the visible `N px` badge while dragging give feedback during resize; the card repositions through its existing `ResizeObserver` + layout effect.
+
+### UX recommendations and choices
+
+- **Make the unmodified card readable first.** Raising the default from 388 px/10.8 px to 440 px/12.2 px and applying the 9 px label floor fixes the “too small by default” complaint without requiring any interaction.
+- **One intuitive control instead of two competing size settings.** Width and text scale move together; the reading-pane **Text size** remains for Japanese body text only. If a text-only scale is wanted later, it should be a separate explicit "Card text" control, not silently mixed into width.
+- **Resize directly where the reader is looking.** The corner grip gives immediate manipulation and a percentage-free `px` readout; Settings presets give discoverability and precision. Double-click reset and keyboard arrows cover non-drag users and accessibility.
+- **Pin on interaction, not on hover.** Pressing the grip pins a transient card so shrinking, resetting or dragging past the card edge cannot dismiss it unexpectedly.
+- **Keep long study sessions on the page layout.** Library → Study already uses a wider, calmer page with larger type; for sustained review, saving the word and reading it there is more comfortable than an enlarged card. The README recommends this; the card stays the quick “in-context look-up” surface.
+- **Not attributed to card size:** the kanji sheet is a separate dialog and keeps its own fixed sizing; Japanese reading text follows **Settings → Reading → Text size**; Windows display scaling and app window size still affect overall density. A future pass could offer a text-only zoom for the kanji sheet and a full-card “expand” mode, but both are deliberately out of scope here.
+
+### Tests
+
+- `scripts/e2e-card-size.mjs` covers: default 440 px and larger word typography; dragging +100 px on a transient card (pins, resizes, scales text, persists); close/reopen persistence; double-click reset; study-sheet body-size floor and proportional growth at 560 px; Home/End clamping and Arrow keys; on-screen/overflow checks at 640 px; Settings presets and current-size text; preset applied to the next card; restart persistence; reset through Settings.
+- `scripts/e2e-hover.mjs`, `e2e-scroll.mjs`, `e2e-study.mjs`, `e2e-recall-states.mjs`, `e2e-nav.mjs` and `e2e-voice.mjs` were re-run after the default/typography change; hover-card sizing assumptions in the scroll/hover checks are computed from the live card, not hardcoded.
+- `scripts/capture-docs.mjs` recaptures the larger default card and the Reading settings row; `settings-reading.png` shows **Word card size**.
+
+## Verification summary (1.4.0 work)
+
+- `npm run typecheck`, `npm run build` and `npm run dist` pass on the final tree; `Miyo-Setup-1.4.0.exe` is 173,508,861 bytes with SHA-256 `a2d642702d70fa647f30750c1ae7d6c0e02e2674f4d48e1d04a0458c3f99fdb6` (blockmap SHA-256 `a48cd14a1930d7c2d1b1063a05161d441f3c33c56aa269986c9a7e0664b3143e`).
+- **Full core Playwright suite on the final 1.4.0 build:** `e2e-tokenizer`, `e2e-ai`, `e2e-ai2`, `e2e-resume`, `e2e-manual-library`, `e2e-hotkey`, `e2e-hotkey-remap`, `e2e-smoke`, `e2e-ocr`, `e2e-smallfont`, `e2e-hover`, `e2e-scroll`, `e2e-study`, `e2e-recall-states`, `e2e-nav`, `e2e-card-size`, `e2e-themes`, `e2e-vertical`, `e2e-manga` — all passed; `e2e-multi` passed on the 200% DPI secondary display; `e2e-voice` → `VOICE_OK` on the final build.
+- **Card size (`e2e-card-size` → `CARD_SIZE_OK`):** default 440 px / scale 1.134 / ~35 px word title; +100 px drag on a transient card → 540 px, pinned, typography scaled, prefs persisted, no page overflow; close/reopen keeps 540; double-click resets to 440; study body fonts 12.02/12.25 px at default → 15.30/15.59 px at 560 px; Home/End clamps 360/640; Settings **Large** preset (520) applies to the next card and survives an app restart; **Comfortable** resets to 440 and the row shows `440 px (113%)`.
+- **Regression coverage:** hover semantics, 16 smooth-scroll checks, study/recall states, navigation, voice and 200% DPI multi-display all passed with the larger default card and scaled typography. Study payload capture still passes 124/124 (decoy context never sent). The 608-character whole-passage synthesis test remains green.
+- **Packaged 1.4.0 build** (`release/win-unpacked`): reports version 1.4.0; native TTS loads from `app.asar.unpacked`, seeded model detected, synthesis returns valid 44.1 kHz WAV; whole-passage and word audio play; a default card measures 440 px / scale 1.134 with a 35.15 px word title; dragging to 540 px pins it, scales the title to 43.14 px, persists `cardWidth: 540`, and stays on-screen; double-click resets; study fonts 12.02/12.25 px; kanji data loads; Backspace/Alt+← at the kanji root closes only the sheet; Reading shows Word card size at `440 px (113%)` with all presets; page-error free.
+- **Updater:** the packaged 1.4.0 build downloaded a fake 9.9.9 feed (100%) and surfaced “ready to restart”; the real 1.3.0 → 1.4.0 GitHub feed path was verified after publishing. Full results are in `.scratch/release-notes-1.4.0.md`.
+- Docs screenshots recaptured from the final build, including `card-size.png` (560 px card with scaled study text), `recall.png`, `settings-reading.png` (with Word card size), `library.png` / `library-study.png`, and the voice/kanji screenshots.

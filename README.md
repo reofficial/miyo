@@ -29,7 +29,7 @@ OCR, kanji data and the local voice run on your PC. Word meanings come from [Jis
 - **Understand it** — Hover a word for its dictionary form, reading, POS, JLPT and meanings, plus particle/ending notes. Click a sentence for a plain-English breakdown, tone and grammar with **Sensei** (optional AI, your own key).
 - **Study it** — **How to recall** is a standalone study sheet: usage, several mnemonics, examples, per-kanji hooks, related words and your own notes, built from the word — never the sentence. Open any kanji for an offline **kanji sheet** with stroke order and clickable parts.
 - **Hear it** — A local Japanese voice reads a word from its card, the **whole passage** from one small speaker at the end of the left text, or the sentence you opened on the right (**Hear sentence**). Install the ~139 MB voice model once in **Settings → Voice**.
-- **Keep it & make it yours** — Save words for **Library → Details/Study**; choose Clover, Washi, Indigo or Sumi, adjust text size and hover delay, and use smooth scrolling with Backspace / Alt+← / Alt+→ navigation through menus and kanji parts.
+- **Keep it & make it yours** — Save words for **Library → Details/Study**; choose Clover, Washi, Indigo or Sumi; adjust reading text, hover delay and **word-card size**; drag any card’s corner to resize it and its text; and use smooth scrolling with Backspace / Alt+← / Alt+→ navigation through menus and kanji parts.
 - **Private by default** — OCR, kanji and voice run locally; screenshots are deleted and there is no telemetry or account. Only what you ask Sensei about leaves your PC; free and open source under MIT.
 - **Stays current** — Installed copies update themselves from GitHub Releases in the background.
 
@@ -53,6 +53,14 @@ OCR, kanji data and the local voice run on your PC. Word meanings come from [Jis
 <td align="center"><em>Kanji sheet: KanjiVG stroke order, readings, clickable parts and common example words. Data credits are below.</em></td>
 </tr>
 <tr>
+<td width="50%"><img src="docs/screenshots/card-size.png" alt="Resized word card with larger study text" /></td>
+<td width="50%"><img src="docs/screenshots/library.png" alt="Library Details view with source sentence and note" /></td>
+</tr>
+<tr>
+<td align="center"><em>Word cards resize with their text: drag the corner grip, pick a size under <strong>Settings → Reading</strong>, or double-click the grip to reset.</em></td>
+<td align="center"><em>Library → <strong>Details</strong>: saved words keep their reading, source sentence and Sensei’s note alongside the Study view.</em></td>
+</tr>
+<tr>
 <td width="50%"><img src="docs/screenshots/settings-voice.png" alt="Miyo settings — Voice, with local voice controls and a Hugging Face model" /></td>
 <td width="50%"><img src="docs/screenshots/library-study.png" alt="Library Study view with usage, mnemonics, examples and kanji" /></td>
 </tr>
@@ -65,7 +73,7 @@ OCR, kanji data and the local voice run on your PC. Word meanings come from [Jis
 <td width="50%"><img src="docs/screenshots/settings-capture.png" alt="Miyo settings — Capture and OCR" /></td>
 </tr>
 <tr>
-<td align="center"><em>Reading settings: theme, text size, colour coding and word-card delay.</em></td>
+<td align="center"><em>Reading settings: theme, text size, word-card size, colour coding and hover delay.</em></td>
 <td align="center"><em>Capture and OCR settings, with OCR driven by Windows’ built-in engine.</em></td>
 </tr>
 <tr>
@@ -115,7 +123,7 @@ If the shortcut you chose is already held by another app, Miyo falls back to `Al
 1. **Press your capture shortcut** (`Alt+J` by default) or click **Capture**. The reader hides and a dimmed overlay appears on every display.
 2. **Drag** over the Japanese text. Press `Esc` (or right-click / press the shortcut again) to cancel.
 3. Miyo captures the rectangle, reads it locally and opens the reader. The original capture stays available under **Edit text** so you can fix any OCR slips and re-read the passage.
-4. **Hover a word** for its card after a short, configurable delay (400 ms by default; choose **Fast 150 ms**, **Balanced 400 ms** or **Relaxed 700 ms** in **Settings → Reading**); **click a word** to open its card instantly and pin it. Pinning a word only opens the card — Sensei’s panel on the right stays exactly as it was. Wheel scrolling is eased: the reading pane, Sensei, tall hover cards and dialogs glide to a stop instead of jumping. If a hover card is taller than the window, scroll inside it to read the rest — it stays open even when you reach the end. Short hover cards have nothing to scroll, so wheel-scrolling over one moves the list behind it. Move the pointer into a pinned card to scroll its content or click its buttons. Scrolling never opens a new card, and stopping a glide never opens one by accident.
+4. **Hover a word** for its card after a short, configurable delay (400 ms by default; choose **Fast 150 ms**, **Balanced 400 ms** or **Relaxed 700 ms** in **Settings → Reading**); **click a word** to open its card instantly and pin it. Pinning a word only opens the card — Sensei’s panel on the right stays exactly as it was. **Resize a card** by dragging the small grip at its bottom-right corner; the text scales with the card and the size is remembered. Double-click the grip to reset. You can also pick **Compact / Comfortable / Large / XL** under **Settings → Reading → Word card size**. Wheel scrolling is eased: the reading pane, Sensei, tall hover cards and dialogs glide to a stop instead of jumping. If a hover card is taller than the window, scroll inside it to read the rest — it stays open even when you reach the end. Short hover cards have nothing to scroll, so wheel-scrolling over one moves the list behind it. Move the pointer into a pinned card to scroll its content or click its buttons. Scrolling never opens a new card, and stopping a glide never opens one by accident.
 5. **Click a sentence** — its row in Sensei, a highlight, or the sentence text around its words — to see Sensei’s line-by-line breakdown. **Full passage** (or `Alt+←` / `Backspace`) returns to the overview; `Alt+→` reopens the sentence you left, and several sentences you opened form a small back/forward history. Clicking the left pane’s sentence text never plays audio; audio is opt-in.
 6. **Hear it** — three deliberate controls, no speaker on every line:
    - **Word** — the speaker in a word card’s header.
@@ -181,7 +189,18 @@ The page is inspired by the multi-angle vocabulary pages on [Renshuu](https://ww
 
 **Context-free by construction:** the request contains the word, surface, reading, romaji, part of speech, meanings and local kanji data (character, parts with glosses, meanings, on/kun readings). It contains no sentence, translation or surrounding text. The prompt explicitly tells the model never to refer to a sentence/passage/reading context, and the main process ignores any context fields even if an older renderer sends them.
 
-This is standalone study content, **not a full spaced-repetition system**: there is no review queue, scheduling, grading or quiz in 1.3.0, and no WaniKani or Koohii content. Renshuu is an inspiration for the layout and multi-angle notes, not an affiliation or endorsement.
+This is standalone study content, **not a full spaced-repetition system**: there is no review queue, scheduling, grading or quiz in 1.4.0, and no WaniKani or Koohii content. Renshuu is an inspiration for the layout and multi-angle notes, not an affiliation or endorsement.
+
+### Word-card size &amp; readability
+
+Floating cards are no longer fixed-width: they default to **440 px** (about 13% larger text than the old 388 px card) and can be resized between **360 and 640 px**. Typography scales with the card, so making it wider makes the body text, labels, examples and study sheet larger — not just the empty space. Tiny labels are raised to a 9 px floor before scaling, and the card’s maximum height grows with it.
+
+- **Resize:** drag the small grip at a card’s bottom-right corner. The card pins when you start, so it can’t close mid-drag, and the size is remembered. Double-click the grip to reset.
+- **Presets:** **Settings → Reading → Word card size** — **Compact (370)**, **Comfortable (440)**, **Large (520)** or **XL (600)**; the row shows the current pixel width and scale percentage.
+- **Keyboard:** focus the grip and use `←` / `→` (20 px, or 60 px with Shift), `Home` (360) and `End` (640).
+- **Readability tip:** for a long study session, use **Library → Study** instead of the floating card — it already uses a full-page layout with larger type. The kanji sheet is a separate dialog and keeps its own sizing.
+
+The reading pane’s **Text size** setting controls the Japanese passage only; card size is independent. Details and measurements are in [docs/STUDY-AND-VOICE.md](docs/STUDY-AND-VOICE.md).
 
 ### Kanji sheet
 
@@ -211,7 +230,7 @@ Voice is optional and modelled as a small, honest model browser rather than a hi
 
 **What runs under the hood:** [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 2.0.4 (Apache-2.0) with ONNX Runtime (MIT). The current catalog contains **Supertonic 3 — Compact** by Suptone (~139 MB, 10 voices, 44.1 kHz, OpenRAIL-M; int8 export by the sherpa-onnx project from the official `Supertone/supertonic-3` weights). No model weights are bundled in the installer. Models are stored under `%APPDATA%\Miyo\tts\models\<model-id>\` with their licence text and a manifest; the app can switch, remove and reinstall them independently of updates.
 
-The browser is deliberately curated: a model only appears if it is lightweight enough, loads in this engine, is verified for Japanese, and has terms that allow download and use. At 1.3.0 that means one recommended model with ten voices. VITS zh/ja conversions were rejected (unclear voice/weight rights), and Japanese Kokoro is not yet available in sherpa-onnx 2.0.4; the catalog architecture is ready for more models when they qualify. See [docs/STUDY-AND-VOICE.md](docs/STUDY-AND-VOICE.md) for the evaluation notes and licences.
+The browser is deliberately curated: a model only appears if it is lightweight enough, loads in this engine, is verified for Japanese, and has terms that allow download and use. At 1.4.0 that means one recommended model with ten voices. VITS zh/ja conversions were rejected (unclear voice/weight rights), and Japanese Kokoro is not yet available in sherpa-onnx 2.0.4; the catalog architecture is ready for more models when they qualify. See [docs/STUDY-AND-VOICE.md](docs/STUDY-AND-VOICE.md) for the evaluation notes and licences.
 
 ## OCR accuracy
 
@@ -312,6 +331,7 @@ src/renderer/
   reader/lib/navigation.ts   back/forward controller registry, Backspace/Alt+←/Alt+→ hotkeys
   reader/lib/smoothScroll.ts rAF-eased wheel scrolling and shared scroll helpers
   reader/lib/studyNotes.ts   localStorage store for your own mnemonics
+  reader/lib/cardSize.ts     word-card width presets, clamping and typography scale
   reader/components/StudyPanel.tsx  standalone study sheet (card and Library → Study)
   reader/study.css      study sheet, library study, kanji sheet and stroke-player styles
   reader/voice.css      local voice settings and model-browser styles
@@ -368,6 +388,7 @@ node scripts/e2e-scroll.mjs        # eased wheel scrolling across reading/Sensei
 node scripts/e2e-study.mjs         # standalone study sheet, multiple mnemonics, own notes, examples, per-kanji hooks, kanji part history
 node scripts/e2e-recall-states.mjs # no-key CTA, bad-key recovery, kana-only words, header-kanji pinning
 node scripts/e2e-nav.mjs           # Backspace / Alt+← / Alt+→ across sentences, kanji parts, Library views, Settings tabs; typing and hotkey-recording safety
+node scripts/e2e-card-size.mjs     # word-card resizing, typography scaling, persistence, presets, keyboard control and reset
 node scripts/e2e-themes.mjs        # theme picker, contrast, persistence, legacy prefs, minimize/restore
 node scripts/e2e-vertical.mjs      # synthetic tategaki: right-to-left columns, wrapped bubbles, merged fragments
 node scripts/e2e-manga.mjs         # real vertical manga speech bubble (CC BY-SA fixture in docs/evaluation)
@@ -398,9 +419,10 @@ The GitHub Actions workflow runs `npm ci`, typecheck and the production build on
 - **Shortcut conflict** with another app triggers the `Alt+J` → `Ctrl+Alt+J` → `Ctrl+Shift+J` fallback (shown prominently). Remap the shortcut in **Settings → Capture & OCR**, or free the conflicting combination and choose it again; no restart is needed. Very small key sets (single keys or modified punctuation) are rejected to avoid accidental triggers.
 - **Remapping records one key combination.** Function keys can be used alone; other shortcuts need at least one of Ctrl, Alt, Shift or Win. `Alt+F4` is reserved by Windows and cannot be recorded.
 - **Back/forward is menu history, not browser history.** `Alt+←` / `Backspace` / `Alt+→` act on the topmost open menu or drill-down (kanji parts, Settings tabs, Library views, sentence breakdowns); at the root, Back closes that menu/sheet, and closed dialogs are not reopened by Forward. Keys are ignored in text fields and during shortcut recording. Smooth wheel scrolling respects `prefers-reduced-motion`; rapid wheel ticks are coalesced into one eased target, and hover cards deliberately ignore a glide that is still settling.
+- **Word-card resizing is width-driven.** Dragging a card’s corner changes its width (360–640 px); all card typography scales with it, and the card’s maximum height scales up to the viewport. Height still follows content (bounded by the viewport) rather than being dragged independently. Resizing a transient card pins it, the choice is remembered on this PC, and double-click or **Settings → Reading → Word card size → Comfortable** resets it. For a full-page study layout at any size, use **Library → Study**; the kanji sheet is a separate dialog and does not follow the card size.
 - **Jisho API** is a public, unofficial endpoint. The client uses a descriptive User-Agent, concurrency limits and caching, but the endpoint could rate-limit or change.
 - **AI providers** may make mistakes, especially with obscure slang or smaller models; treat Sensei’s answers as a study aid and trust your own reading for anything important. Model availability, pricing, rate limits and JSON-mode support are the provider’s responsibility. A curated model list may age; use **Other model ID…** or **Custom** for current models. Automated checks cover the protocol via a local mock; live provider endpoints are not tested here.
-- **Study content is a creative aid, not a dictionary.** "How to recall" gives multiple mnemonics plus an AI usage note and example sentences. Sensei is instructed to use only the supplied components, readings and meanings, never to refer to the passage, and not to invent history, but a mnemonic can still be odd or unhelpful and an example or usage note can contain a mistake; use **Regenerate**, edit or ignore them, and confirm real usage in your reading. Kanji parts come from KanjiVG/KRADFILE and are shown as memory aids. There is **no spaced-repetition queue, review scheduling, quiz, WaniKani sync or Anki export** in 1.3.0 — the Library → Study sheet is standalone reference material, inspired by Renshuu-style vocabulary pages but not a full SRS.
+- **Study content is a creative aid, not a dictionary.** "How to recall" gives multiple mnemonics plus an AI usage note and example sentences. Sensei is instructed to use only the supplied components, readings and meanings, never to refer to the passage, and not to invent history, but a mnemonic can still be odd or unhelpful and an example or usage note can contain a mistake; use **Regenerate**, edit or ignore them, and confirm real usage in your reading. Kanji parts come from KanjiVG/KRADFILE and are shown as memory aids. There is **no spaced-repetition queue, review scheduling, quiz, WaniKani sync or Anki export** in 1.4.0 — the Library → Study sheet is standalone reference material, inspired by Renshuu-style vocabulary pages but not a full SRS.
 - **Kanji coverage is broad, not universal.** The bundled dataset has 13,122 entries (KANJIDIC2 ∪ KanjiVG), 6,431 with stroke animation and 5,228 with example words; rarer characters may show readings only or a "no details" state. JLPT labels are approximate mappings from KANJIDIC2’s legacy 4-level scale, not official assignments. A few rare component glyphs are missing from Noto CJK and rely on Windows’ CJK fallback fonts; those parts remain static chips when no kanji data exists.
 - **One voice model today.** The voice browser lists Supertonic 3 — Compact (10 voices) because it is the only lightweight Japanese model in this engine that is both turnkey and clearly licensed for download; VITS game-voice conversions and unavailable Kokoro Japanese builds are intentionally not listed. More models can be added to the catalog when they qualify. Naturalness varies by voice and text, and names, numbers, emoji or unusual readings may be spoken imperfectly; the UI and docs do not claim a listening-tested quality score. Voice playback covers a word, the sentence you opened on the right, or the whole captured passage from the small speaker at the end of the left text (up to ~3,000 characters). Whole-passage synthesis is one sequential job: on long passages the spinner can show for several seconds before audio starts, and there is no word-level highlighting or audio export. Single-sentence playback deliberately appears only after you open a sentence; there is no speaker on every sentence line.
 - **Voice downloads are network-bound.** Installing a model streams ~139 MB from Hugging Face and verifies each file; a blocked or unstable connection can make installation fail (retries and a clear error are shown). The model is downloaded, not bundled; models survive app updates. A loaded voice uses a few hundred MB of RAM, so close Miyo or remove the model if you need the memory. Supertonic’s weights are OpenRAIL-M: review its use restrictions before installing (Miyo shows the licence and requires an explicit install step).

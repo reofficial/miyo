@@ -40,6 +40,7 @@ interface ReaderViewProps {
   onRetryDetail: (index: number) => void;
   onOpenSettings: (tab?: SettingsTab) => void;
   onToggleSave: (entry: SavedWord) => void;
+  onCardWidthChange: (width: number) => void;
   notify: (message: string, kind?: 'success' | 'info' | 'error') => void;
 }
 
@@ -89,6 +90,7 @@ export function ReaderView({
   onRetryDetail,
   onOpenSettings,
   onToggleSave,
+  onCardWidthChange,
   notify,
 }: ReaderViewProps) {
   const [hover, setHover] = useState<HoverState | null>(null);
@@ -550,6 +552,8 @@ export function ReaderView({
           ttsSalt={`${settings.ttsModel}|${settings.ttsSpeaker}|${settings.ttsSpeed}`}
           notify={notify}
           onOpenSettings={onOpenSettings}
+          cardWidth={prefs.cardWidth}
+          onCardWidthChange={onCardWidthChange}
         />
       );
     }

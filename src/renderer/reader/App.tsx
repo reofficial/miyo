@@ -386,6 +386,7 @@ export default function App() {
                 onRetryDetail={retryDetail}
                 onOpenSettings={(tab) => setModal({ type: 'settings', tab: tab ?? 'sensei' })}
                 onToggleSave={toggleSavedWord}
+                onCardWidthChange={(cardWidth) => updatePrefs({ cardWidth })}
                 notify={notify}
               />
             ) : (

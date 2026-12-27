@@ -1,10 +1,20 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowUpRight,
   Bookmark,
   BookmarkCheck,
   Copy,
+  MoveHorizontal,
   RefreshCw,
   Sparkles,
   X,
@@ -20,6 +30,14 @@ import { getEffectiveToken } from '../lib/tokens';
 import { highlightMeta } from '../lib/highlights';
 import { metaForCategory } from '../lib/pos';
 import { makeSavedWordId, type SavedWord } from '../lib/storage';
+import {
+  CARD_WIDTH_DEFAULT,
+  CARD_WIDTH_MAX,
+  CARD_WIDTH_MIN,
+  CARD_WIDTH_STEP,
+  cardScaleForWidth,
+  clampCardWidth,
+} from '../lib/cardSize';
 import { isKanji } from '@shared/kanji-text';
 import type { SettingsTab } from '../types';
 import { RecallPanel } from './RecallPanel';
@@ -46,6 +64,9 @@ interface HoverCardProps {
   ttsSalt: string;
   notify: (message: string, kind?: 'success' | 'info' | 'error') => void;
   onOpenSettings: (tab?: SettingsTab) => void;
+  /** Persisted card width in px; typography scales with it. */
+  cardWidth: number;
+  onCardWidthChange: (width: number) => void;
 }
 
 interface CardLayout {
@@ -79,6 +100,8 @@ export function HoverCard({
   ttsSalt,
   notify,
   onOpenSettings,
+  cardWidth,
+  onCardWidthChange,
 }: HoverCardProps) {
   const jishoVersion = useJishoVersion();
   const effective = useMemo(() => getEffectiveToken(token, note), [token, note]);
@@ -99,6 +122,96 @@ export function HoverCard({
 
   const cardRef = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<CardLayout | null>(null);
+  const [width, setWidth] = useState(() => clampCardWidth(cardWidth));
+  const [resizing, setResizing] = useState(false);
+  const widthRef = useRef(width);
+  const resizeRef = useRef<{
+    startX: number;
+    startWidth: number;
+    currentWidth: number;
+    moved: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    if (resizeRef.current) return;
+    const next = clampCardWidth(cardWidth);
+    widthRef.current = next;
+    setWidth(next);
+  }, [cardWidth]);
+
+  const applyCardWidth = useCallback(
+    (next: number) => {
+      const clamped = clampCardWidth(next);
+      widthRef.current = clamped;
+      setWidth(clamped);
+      onCardWidthChange(clamped);
+    },
+    [onCardWidthChange],
+  );
+
+  const handleResizePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    // Interacting with the grip pins a transient card, so it cannot close
+    // mid-drag, or vanish when a shrink/reset moves the card away from the
+    // pointer. It also keeps the card open while the reader compares sizes.
+    onPin();
+    onKeepOpen();
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* pointer capture is best effort */
+    }
+    resizeRef.current = {
+      startX: event.clientX,
+      startWidth: widthRef.current,
+      currentWidth: widthRef.current,
+      moved: false,
+    };
+    setResizing(true);
+  };
+
+  const handleResizePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = resizeRef.current;
+    if (!drag) return;
+    const dx = event.clientX - drag.startX;
+    if (!drag.moved && Math.abs(dx) > 3) drag.moved = true;
+    if (!drag.moved) return;
+    const next = clampCardWidth(drag.startWidth + dx);
+    drag.currentWidth = next;
+    widthRef.current = next;
+    setWidth(next);
+  };
+
+  const finishResize = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = resizeRef.current;
+    if (!drag) return;
+    resizeRef.current = null;
+    setResizing(false);
+    try {
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      /* ignore */
+    }
+    if (drag.moved) onCardWidthChange(clampCardWidth(drag.currentWidth));
+  };
+
+  const handleResizeKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+    const step = event.shiftKey ? CARD_WIDTH_STEP * 3 : CARD_WIDTH_STEP;
+    let next: number | null = null;
+    if (event.key === 'ArrowLeft') next = widthRef.current - step;
+    else if (event.key === 'ArrowRight') next = widthRef.current + step;
+    else if (event.key === 'Home') next = CARD_WIDTH_MIN;
+    else if (event.key === 'End') next = CARD_WIDTH_MAX;
+    if (next === null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    onPin();
+    applyCardWidth(next);
+  };
 
   useEffect(() => {
     if (term) requestJisho(term);
@@ -154,6 +267,12 @@ export function HoverCard({
       window.removeEventListener('resize', updateLayout);
     };
   }, [updateLayout, jishoVersion]);
+
+  // Reposition immediately when the reader resizes the card; the ResizeObserver
+  // handles later content changes and viewport reflows.
+  useLayoutEffect(() => {
+    updateLayout();
+  }, [width, updateLayout]);
 
   // Re-measure when the content changes height (Jisho results, Sensei notes).
   useEffect(() => {
@@ -246,6 +365,8 @@ export function HoverCard({
         pinned ? 'is-pinned' : ''
       }`}
       data-hover-card="true"
+      data-card-width={Math.round(width)}
+      data-resizing={resizing ? 'true' : undefined}
       role="dialog"
       aria-label={`Meaning of ${effective.word}`}
       style={{
@@ -253,6 +374,8 @@ export function HoverCard({
         top: layout?.top ?? -9999,
         ['--pos-color' as string]: posMeta.color,
         ['--pos-soft' as string]: posMeta.soft,
+        ['--hc-width' as string]: `${width}px`,
+        ['--hc-scale' as string]: cardScaleForWidth(width),
       }}
       onMouseEnter={onKeepOpen}
       onMouseLeave={onScheduleClose}
@@ -483,6 +606,37 @@ export function HoverCard({
           </button>
         )}
       </div>
+
+      <button
+        type="button"
+        className={`hc-resize ${resizing ? 'is-resizing' : ''}`}
+        role="slider"
+        aria-label="Word card size"
+        aria-orientation="horizontal"
+        aria-valuemin={CARD_WIDTH_MIN}
+        aria-valuemax={CARD_WIDTH_MAX}
+        aria-valuenow={Math.round(width)}
+        aria-valuetext={`${Math.round(width)} pixels`}
+        title="Drag to resize the card and its text · double-click to reset"
+        onPointerDown={handleResizePointerDown}
+        onPointerMove={handleResizePointerMove}
+        onPointerUp={finishResize}
+        onPointerCancel={finishResize}
+        onDoubleClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          onPin();
+          applyCardWidth(CARD_WIDTH_DEFAULT);
+        }}
+        onKeyDown={handleResizeKeyDown}
+      >
+        <MoveHorizontal size={12} aria-hidden="true" />
+      </button>
+      {resizing && (
+        <span className="hc-resize-badge" aria-hidden="true">
+          {Math.round(width)} px
+        </span>
+      )}
     </div>
   );
 
