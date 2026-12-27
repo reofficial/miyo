@@ -157,9 +157,17 @@ await readerPage.waitForTimeout(1500);
 const capturedText = await readerPage.locator('.reading-text').innerText();
 const stats = await readerPage.locator('.reading-stats').innerText();
 const source = await readerPage.locator('.reading-source').innerText();
+const ocrEngine = await readerPage.locator('.reading-pane').getAttribute('data-ocr-engine');
 console.log('CAPTURED TEXT:', JSON.stringify(capturedText));
 console.log('STATS:', stats);
-console.log('SOURCE:', source);
+console.log('SOURCE:', source, 'OCR ENGINE:', ocrEngine);
+const expectedEngine = process.env.MIYO_OCR_ENGINE === 'windows' ? 'windows' : 'local';
+if (ocrEngine !== expectedEngine) {
+  throw new Error(`Expected OCR engine ${expectedEngine}, got ${ocrEngine}`);
+}
+for (const phrase of ['今日はとてもいい天気ですね', 'ちょっと待って', '彼女は駅前のカフェで友達と待ち合わせをしている']) {
+  if (!capturedText.includes(phrase)) throw new Error(`Captured text missed ${JSON.stringify(phrase)}: ${JSON.stringify(capturedText)}`);
+}
 await readerPage.screenshot({ path: path.join(outDir, '13-reader-after-ocr.png') });
 
 // Hover the first token and capture the card.

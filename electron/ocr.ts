@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { OcrLine, OcrRawResult, OcrStatus, OcrWord } from '../shared/types';
+import { getLocalOcrStatus, recognizeLocalImage } from './ocr-local';
 
 const SCRIPT_NAME = 'ocr.ps1';
 
@@ -71,54 +72,85 @@ function runPowerShell(args: string[], timeoutMs: number): Promise<PsResult> {
   });
 }
 
-let cachedStatus: OcrStatus | null = null;
+let cachedWindowsStatus: OcrStatus | null = null;
 
-export async function getOcrStatus(force = false): Promise<OcrStatus> {
-  if (cachedStatus && !force) return cachedStatus;
+/**
+ * Windows OCR (Windows.Media.Ocr via the PowerShell helper) is Miyo's fallback
+ * engine. The primary engine is the bundled local PP-OCRv6 model.
+ */
+async function getWindowsOcrStatus(force = false): Promise<OcrStatus> {
+  if (cachedWindowsStatus && !force) return cachedWindowsStatus;
   if (process.platform !== 'win32') {
-    cachedStatus = { available: false, japaneseAvailable: false, languages: [], error: 'Windows OCR is only available on Windows.' };
-    return cachedStatus;
+    cachedWindowsStatus = { available: false, japaneseAvailable: false, languages: [], error: 'Windows OCR is only available on Windows.' };
+    return cachedWindowsStatus;
   }
   try {
     if (!fs.existsSync(helperPath())) {
-      cachedStatus = { available: false, japaneseAvailable: false, languages: [], error: 'OCR helper is missing.' };
-      return cachedStatus;
+      cachedWindowsStatus = { available: false, japaneseAvailable: false, languages: [], error: 'Windows OCR helper is missing.' };
+      return cachedWindowsStatus;
     }
     const { stdout, stderr } = await runPowerShell(['-List'], 20000);
     const start = stdout.indexOf('{');
     const end = stdout.lastIndexOf('}');
     if (start < 0 || end < start) {
-      cachedStatus = {
+      cachedWindowsStatus = {
         available: false,
         japaneseAvailable: false,
         languages: [],
         error: stderr.trim() || 'Windows OCR did not respond.',
       };
-      return cachedStatus;
+      return cachedWindowsStatus;
     }
     const parsed = JSON.parse(stdout.slice(start, end + 1)) as { ok: boolean; languages?: string[]; error?: string };
     if (!parsed.ok) {
-      cachedStatus = {
+      cachedWindowsStatus = {
         available: false,
         japaneseAvailable: false,
         languages: [],
         error: parsed.error || 'Windows OCR is unavailable.',
       };
-      return cachedStatus;
+      return cachedWindowsStatus;
     }
     const languages = parsed.languages || [];
     const japaneseAvailable = languages.some((tag) => tag.toLowerCase() === 'ja' || tag.toLowerCase().startsWith('ja-'));
-    cachedStatus = { available: true, japaneseAvailable, languages };
-    return cachedStatus;
+    cachedWindowsStatus = { available: true, japaneseAvailable, languages };
+    return cachedWindowsStatus;
   } catch (err) {
-    cachedStatus = {
+    cachedWindowsStatus = {
       available: false,
       japaneseAvailable: false,
       languages: [],
       error: err instanceof Error ? err.message : 'Windows OCR is unavailable.',
     };
-    return cachedStatus;
+    return cachedWindowsStatus;
   }
+}
+
+export async function getOcrStatus(force = false): Promise<OcrStatus> {
+  const local = getLocalOcrStatus();
+  const windows = await getWindowsOcrStatus(force);
+  const localEngineAvailable = local.available;
+  const windowsOcrAvailable = windows.available;
+  const windowsJapaneseAvailable = windows.japaneseAvailable;
+  const available = localEngineAvailable || windowsOcrAvailable;
+  const japaneseAvailable = localEngineAvailable || windowsJapaneseAvailable;
+  const engine = localEngineAvailable ? 'local' : windowsOcrAvailable ? 'windows' : undefined;
+  const localEngineError = local.error || local.lastError;
+  const error = available
+    ? undefined
+    : local.error || windows.error || 'OCR is not available on this PC.';
+  return {
+    available,
+    japaneseAvailable,
+    languages: windows.languages,
+    ...(error ? { error } : {}),
+    ...(engine ? { engine } : {}),
+    localEngineAvailable,
+    localEngineVersion: local.version,
+    ...(localEngineError ? { localEngineError } : {}),
+    windowsOcrAvailable,
+    windowsJapaneseAvailable,
+  };
 }
 
 export class OcrError extends Error {
@@ -130,8 +162,9 @@ export class OcrError extends Error {
   }
 }
 
-export async function recognizeImageFile(imagePath: string, language = 'ja'): Promise<OcrRawResult> {
-  const status = await getOcrStatus();
+/** Windows OCR fallback — also used when MIYO_OCR_ENGINE=windows. */
+async function recognizeWindowsImageFile(imagePath: string, language = 'ja'): Promise<OcrRawResult> {
+  const status = await getWindowsOcrStatus();
   if (!status.available) {
     throw new OcrError(status.error || 'Windows OCR is not available on this PC.', 'OCR_UNAVAILABLE');
   }
@@ -170,6 +203,7 @@ export async function recognizeImageFile(imagePath: string, language = 'ja'): Pr
       height: parsed.height || 0,
       language: parsed.language || language,
       lines: Array.isArray(parsed.lines) ? parsed.lines : [],
+      engine: 'windows',
     };
   } finally {
     try {
@@ -178,6 +212,98 @@ export async function recognizeImageFile(imagePath: string, language = 'ja'): Pr
       /* ignore */
     }
   }
+}
+
+/** Explicit escape hatch for tests and troubleshooting: auto | local | windows. */
+function ocrEnginePreference(): 'auto' | 'local' | 'windows' {
+  const value = (process.env.MIYO_OCR_ENGINE || '').trim().toLowerCase();
+  return value === 'local' || value === 'windows' ? value : 'auto';
+}
+
+function countJapaneseChars(text: string): number {
+  let count = 0;
+  for (const ch of text) if (JA_CHAR.test(ch)) count++;
+  return count;
+}
+
+function localResultAcceptable(raw: OcrRawResult): boolean {
+  const text = raw.text.trim();
+  if (!raw.lines.length || !text) return false;
+  if (countJapaneseChars(text) > 0) return true;
+  // A confident Latin/number read is valid; a low-confidence non-Japanese read
+  // may be a misread selection, so let Windows OCR have a look.
+  return (raw.confidence ?? 1) >= 0.8;
+}
+
+function chooseOcrResult(localRaw: OcrRawResult, windowsRaw: OcrRawResult): OcrRawResult {
+  const localJapanese = countJapaneseChars(localRaw.text);
+  const windowsJapanese = countJapaneseChars(windowsRaw.text);
+  if (windowsJapanese > localJapanese) return windowsRaw;
+  const localLength = localRaw.text.replace(/\s+/g, '').length;
+  const windowsLength = windowsRaw.text.replace(/\s+/g, '').length;
+  if (windowsJapanese === localJapanese && windowsLength > localLength * 1.15) return windowsRaw;
+  return localRaw;
+}
+
+/**
+ * Recognise an image file. The bundled local model is primary; Windows OCR is
+ * attempted automatically when the local engine is missing, fails, returns
+ * nothing, or returns a low-confidence non-Japanese read.
+ */
+export async function recognizeImageFile(imagePath: string, language = 'ja'): Promise<OcrRawResult> {
+  const prefer = ocrEnginePreference();
+  const localStatus = getLocalOcrStatus();
+  let localRaw: OcrRawResult | null = null;
+  let localError: unknown = null;
+
+  if (prefer !== 'windows' && localStatus.available) {
+    try {
+      localRaw = await recognizeLocalImage(imagePath);
+    } catch (err) {
+      localError = err;
+    }
+  }
+  if (prefer === 'local') {
+    if (localRaw) return localRaw;
+    throw new OcrError(
+      localError instanceof Error ? localError.message : localStatus.error || 'Local OCR failed.',
+      'OCR_FAILED',
+    );
+  }
+  if (localRaw && localResultAcceptable(localRaw)) return localRaw;
+
+  let windowsRaw: OcrRawResult | null = null;
+  let windowsError: unknown = null;
+  try {
+    windowsRaw = await recognizeWindowsImageFile(imagePath, language);
+  } catch (err) {
+    windowsError = err;
+  }
+
+  if (prefer === 'windows') {
+    if (windowsRaw) return windowsRaw;
+    throw windowsError instanceof OcrError
+      ? windowsError
+      : new OcrError(windowsError instanceof Error ? windowsError.message : 'Windows OCR failed.', 'OCR_FAILED');
+  }
+  if (windowsRaw) {
+    return localRaw ? chooseOcrResult(localRaw, windowsRaw) : windowsRaw;
+  }
+  if (localRaw) return localRaw;
+
+  if (localStatus.available && localError) {
+    const localMessage = localError instanceof Error ? localError.message : 'Local OCR failed.';
+    const fallbackMessage = windowsError instanceof Error ? windowsError.message : 'Windows OCR is unavailable.';
+    throw new OcrError(
+      `Local OCR could not read that selection (${localMessage}). ${fallbackMessage}`,
+      windowsError instanceof OcrError ? windowsError.code : 'OCR_FAILED',
+    );
+  }
+  if (windowsError instanceof OcrError) throw windowsError;
+  throw new OcrError(
+    windowsError instanceof Error ? windowsError.message : 'OCR is unavailable on this PC.',
+    'OCR_UNAVAILABLE',
+  );
 }
 
 /* -------------------------- OCR text reconstruction ------------------------- */

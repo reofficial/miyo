@@ -489,6 +489,8 @@ export function SettingsModal({
   const hotkey = settings.hotkey;
   const hotkeyLabel = spokenHotkey(hotkey);
   const japaneseOcr = ocrStatus.available && ocrStatus.japaneseAvailable;
+  const localOcr = !!ocrStatus.localEngineAvailable;
+  const windowsFallback = !!ocrStatus.windowsJapaneseAvailable || (!localOcr && japaneseOcr);
 
   const formErrorBlock = formError ? (
     <div className="settings-form-error" role="alert">
@@ -1003,7 +1005,7 @@ export function SettingsModal({
             <div className="settings-tab">
               <div className="settings-tab-head">
                 <h3>Capture &amp; OCR</h3>
-                <p>Miyo reads text straight off your screen using the OCR engine built into Windows.</p>
+                <p>Miyo reads Japanese with a bundled local OCR model, with Windows OCR kept as a fallback.</p>
               </div>
 
               <div className={`capture-card ${recordingHotkey ? 'is-recording' : ''}`}>
@@ -1117,25 +1119,26 @@ export function SettingsModal({
                       </span>
                     </div>
                     <p>
-                      {japaneseOcr
-                        ? 'Windows OCR can recognise Japanese on this PC. Text stays local and is read in well under a second.'
-                        : ocrStatus.error ||
-                          'The Japanese OCR language feature is not installed. Add 日本語 in Windows language settings, then restart Miyo.'}
+                      {localOcr
+                        ? `The bundled ${ocrStatus.localEngineVersion || 'PP-OCRv6'} model recognises Japanese on this PC. Screenshots stay local; Windows OCR is used automatically if the local read fails.`
+                        : japaneseOcr
+                          ? 'Windows OCR can recognise Japanese on this PC. Text stays local and is read in well under a second.'
+                          : ocrStatus.error ||
+                            'Japanese OCR is not available. Reinstall Miyo or add 日本語 in Windows language settings, then restart Miyo.'}
                     </p>
                   </div>
                 </div>
-                {japaneseOcr && ocrStatus.languages.length > 0 && (
-                  <div className="ocr-langs">
-                    <span>Installed OCR languages</span>
-                    <div className="ocr-lang-list">
-                      {ocrStatus.languages.map((tag) => (
-                        <span className="ocr-lang-chip" key={tag}>
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
+                <div className="ocr-langs">
+                  <span>Engines</span>
+                  <div className="ocr-lang-list">
+                    <span className="ocr-lang-chip">
+                      Local model · {localOcr ? ocrStatus.localEngineVersion || 'Ready' : 'Unavailable'}
+                    </span>
+                    <span className="ocr-lang-chip">
+                      Windows fallback · {windowsFallback ? 'Ready' : 'Not installed'}
+                    </span>
                   </div>
-                )}
+                </div>
                 {!japaneseOcr && (
                   <button
                     type="button"
@@ -1150,7 +1153,7 @@ export function SettingsModal({
                   <strong>For the cleanest reads</strong>
                   <ul>
                     <li>Select just the text, with a little breathing room around it.</li>
-                    <li>Small text is automatically upscaled before OCR — select a line or two for the sharpest result.</li>
+                    <li>Small text is automatically upscaled and sharpened before OCR — select a line or two for the sharpest result.</li>
                     <li>Use borderless windowed mode for games so the overlay can appear over them.</li>
                     <li>Vertical text works too — columns are read right-to-left. In manga, select one speech bubble at a time for the cleanest read.</li>
                   </ul>
@@ -1338,8 +1341,12 @@ export function SettingsModal({
                 <h4>Built with</h4>
                 <ul className="about-credits">
                   <li>
+                    <span className="credit-name">PP-OCRv6 · PaddleOCR</span>
+                    <span>Bundled local Japanese OCR</span>
+                  </li>
+                  <li>
                     <span className="credit-name">Windows OCR</span>
-                    <span>Local Japanese text recognition</span>
+                    <span>Fallback text recognition</span>
                   </li>
                   <li>
                     <span className="credit-name">Kuromoji</span>

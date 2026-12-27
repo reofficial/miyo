@@ -67,7 +67,7 @@ export function LoadingView({ info, imageDataUrl }: LoadingViewProps) {
             </span>
             <span className="loading-step-copy">
               <strong>Recognising Japanese text</strong>
-              <span>Windows OCR runs locally — nothing is uploaded.</span>
+              <span>Local OCR runs on this PC — nothing is uploaded.</span>
             </span>
           </li>
           <li>

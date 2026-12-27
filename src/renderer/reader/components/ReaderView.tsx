@@ -574,7 +574,10 @@ export function ReaderView({
 
   return (
     <div className={`reader-split ${sizeClass}`}>
-      <section className="reading-pane">
+      <section
+        className="reading-pane"
+        data-ocr-engine={session.captureInfo?.ocrEngine ?? (session.source === 'screen' ? 'unknown' : 'pasted')}
+      >
         <div className="reading-head">
           <div className="reading-head-info">
             <div className="overline reading-source">

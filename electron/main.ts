@@ -25,6 +25,7 @@ import { TtsService } from './tts';
 import { KanjiStore } from './kanji';
 import { JishoService } from './jisho';
 import { cleanOcrResult, getOcrStatus, OcrError, recognizeImageFile } from './ocr';
+import { shutdownLocalOcr } from './ocr-local';
 import { initTokenizer, tokenizeText } from './tokenizer';
 import { checkForUpdates, getUpdateState, initUpdater, installUpdate } from './updater';
 import { DEFAULT_HOTKEY, hotkeyCandidates } from '../shared/hotkey';
@@ -815,14 +816,22 @@ function sharpenRgb(image: NativeImage): NativeImage {
     if (bitmap.length < width * height * 4) return image;
     const source = Buffer.from(bitmap);
     const row = width * 4;
-    for (let y = 1; y < height - 1; y++) {
+    // Include the border with clamped neighbours: a flat white selection then
+    // becomes a flat light grey instead of a bright frame that OCR can mistake
+    // for text. This matches the preparation used for the OCR benchmarks.
+    for (let y = 0; y < height; y++) {
       const rowStart = y * row;
-      for (let x = 1; x < width - 1; x++) {
-        const i = rowStart + x * 4;
+      const yUp = Math.max(0, y - 1) * row;
+      const yDown = Math.min(height - 1, y + 1) * row;
+      for (let x = 0; x < width; x++) {
+        const xLeft = Math.max(0, x - 1) * 4;
+        const xRight = Math.min(width - 1, x + 1) * 4;
+        const xHere = x * 4;
+        const i = rowStart + xHere;
         for (let c = 0; c < 3; c++) {
           const value =
             1.75 * source[i + c] -
-            0.25 * (source[i - 4 + c] + source[i + 4 + c] + source[i - row + c] + source[i + row + c]);
+            0.25 * (source[rowStart + xLeft + c] + source[rowStart + xRight + c] + source[yUp + xHere + c] + source[yDown + xHere + c]);
           bitmap[i + c] = value < 0 ? 0 : value > 255 ? 255 : Math.round(value);
         }
       }
@@ -1012,7 +1021,7 @@ async function beginCapture(display: Display, selection: { x: number; y: number;
       error: clean.hasJapanese
         ? 'No readable text was found in that selection. Try a tighter selection, or fix the text manually.'
         : 'No Japanese text was recognised. Make the selection a little tighter around the text and try again, or type it manually.',
-      info: { ...loadingInfo, imageDataUrl: shot.preview, ocrText: '', ocrLineCount: 0, durationMs },
+      info: { ...loadingInfo, imageDataUrl: shot.preview, ocrText: '', ocrLineCount: 0, ocrEngine: raw.engine, durationMs },
     } satisfies CaptureResultPayload);
     return;
   }
@@ -1022,6 +1031,7 @@ async function beginCapture(display: Display, selection: { x: number; y: number;
     imageDataUrl: shot.preview,
     ocrText: clean.text,
     ocrLineCount: clean.lineCount,
+    ocrEngine: raw.engine,
     durationMs,
   };
   sendToReader('capture:result', { ok: true, text: clean.text, info } satisfies CaptureResultPayload);
@@ -1496,6 +1506,7 @@ if (!gotLock) {
     appIsQuitting = true;
     phase = 'idle';
     captureSequence++;
+    shutdownLocalOcr();
     closeAllOverlays();
     globalShortcut.unregisterAll();
   });

@@ -1,133 +1,148 @@
-# OCR evaluation — real game and manga images
+# OCR evaluation — local PP-OCRv6 with Windows OCR fallback
 
-This note records how Miyo's OCR pipeline was checked against Japanese text that
-was **not** designed for OCR: in-game dialogue screenshots and vertical manga.
-Evaluation was run on 2026-12-26 on Windows 11 with the Japanese OCR language
-feature, 1920×1080 primary display at 100% scale, using the built app.
+*Miyo 1.5.0 · December 2026*
 
-The pipeline under test was: crop → upscale toward a 2600 px long edge → RGB
-5-point unsharp mask → Windows.Media.Ocr (`ja`) → geometry-aware cleanup
-(including vertical-column detection and right-to-left ordering).
+Miyo reads Japanese with a **bundled PP-OCRv6 (small) local model** running on
+ONNX Runtime in a separate worker process. Windows OCR is kept as an automatic
+fallback when the local model is unavailable, fails, or finds nothing. No
+screenshot leaves the PC and no Windows Japanese language pack is required for
+the local engine.
 
-The Genshin Impact screenshots are **not redistributed in this repository**
-(they belong to their respective rights holders; see the source link below).
-The CC BY-SA manga page is included unmodified in
-[`docs/evaluation/`](evaluation/) for reproducibility. The synthetic vertical
-test in [`scripts/e2e-vertical.mjs`](../scripts/e2e-vertical.mjs) needs no
-third-party images at all.
+The previous release used only `Windows.Media.Ocr`. It was strong on clean
+dialogue, but failed repeatedly on the cases people actually capture: small
+game UI, white outlined text over art, stylised titles, dense vertical manga
+bubbles and Japanese text with similar-looking kana. The 1.5.0 engine was chosen
+after benchmarking 29 labelled images against 8 alternatives; the full research
+report, per-item hypotheses, timings and licences are in
+[OCR-BENCHMARK.md](OCR-BENCHMARK.md).
 
-## 1. Genshin Impact Japanese dialogue
+## Chosen design
 
-Ten in-game dialogue screenshots were taken from Game8's Japanese guide for the
-"Promo-Ad-Venture" event ([game8.jp/genshin/668555](https://game8.jp/genshin/668555)).
-The images are small (436×220) and have white Japanese text over a dark gradient
-overlay on a colorful scene. Both full screenshots and tighter crops around the
-dialogue box were tried.
+| Part | Choice |
+| --- | --- |
+| Models | PP-OCRv6 small detection + recognition, bundled in `resources/ocr/` (31.16 MB det+rec) |
+| Runtime | `onnxruntime-node` 1.31.1 (CPU), pruned to Windows x64 CPU files; ONNX Runtime DLL isolated from sherpa's voice runtime in an Electron utility process |
+| Pre-processing | Existing Miyo pipeline: 2600 px long edge, 6× upscale cap, Lanczos, 5-point RGB unsharp with clamped borders |
+| Text layout | Detection boxes ordered into rows; vertical columns right-to-left; then Miyo's geometry cleanup joins wrapped lines, merges vertical fragments and restores punctuation |
+| Japanese text | OpenCC `t2jp` + `cn2jp` post-map for the rare Chinese variant (e.g. `时間` → `時間`, `攻擊力` → `攻撃力`); Japanese text is left unchanged |
+| Fallback | Windows OCR when local is missing/errors, returns no text, or returns a low-confidence non-Japanese read; `MIYO_OCR_ENGINE=auto\|local\|windows` overrides for tests |
+| Integrity | Three model files are SHA-256 verified at runtime; mismatch disables the local engine and falls back to Windows |
 
-| # | Expected dialogue | What Miyo read | Notes |
-| --- | --- | --- | --- |
-| 1 | …そんなポーションで大丈夫？ | ・・・そんなポーションで大丈夫？ | Correct words; ellipsis becomes ・・ |
-| 2 | 問題ありません！たぶん… | 問題ありません！たぶん・・ | Correct; trailing ellipsis shortened |
-| 3 | ううっ…昨日は夜遅くまで復習していたので、ちゃんと休めていなかったみたいです… | ううっ・・・昨日は夜遅くまで復習していたので、ちゃんと休めていなかったみたいです・・ | Correct words; ellipsis shortened |
-| 4 | ははっ——よくあることだ。 | ははっーよくあることだ。 / ははっよくあることだ。 | Long dash shortened or dropped, depending on the crop |
-| 5 | こういうことは、モンド中で起きている。君の身にも起こり得るかもしれないね。 | Exact | |
-| 6 | だが、君が人生最大の決断をするなら話は別だ… | だが、君が人生最大の決断をするなら話は別だ・・ | Correct words |
-| 7 | …そんなポーションで大丈夫？ | ・・・そんなポーションで大丈夫？ | Full screenshot also picked up `イ」幻3` from the background; a tight crop was clean |
-| 8 | 一番良いポーションをお願いします！ | Exact | |
-| 9 | さあ、全部綺麗にお掃除しますよ！ | Exact | |
-| 10 | 疲労にサヨナラして、本来の自分を取り戻そう！西風騎士団の専売特許、安全安心の錬金ポーション！ | Exact | Two-line dialogue |
+No whole-image rotation is used: the detector/recognizer already handles tall
+vertical crops, and rotating the whole capture hurt every recommended engine.
+The 0°/180° orientation classifier was unnecessary (bit-identical on all 29
+items) and is not bundled. Manga OCR 2025 was rejected: it is good on a single
+clean speech bubble but hallucinates prose on multi-block inputs, game UI and old
+scans. PP-OCRv4 japan was worse on nearly everything; PP-OCRv5 mobile/server and
+PP-OCRv6 medium were slower and/or less accurate.
 
-**Takeaway:** all ten dialogue lines were recovered with the correct words.
-The remaining errors were punctuation-width related (ellipses and long dashes
-shortened to `・・` / `ー`) and one noisy background prefix when the selection
-included non-text art. Selecting tightly around the dialogue box matters.
+## Results
 
-## 2. Vertical Japanese (manga / tategaki)
+Micro CER after Miyo preprocessing, layout ordering and cleanup. **CER-P**
+strips whitespace and keeps punctuation; **CER-L** also ignores punctuation and
+symbols. Lower is better. Numbers are from the research benchmark; the shipped
+Node pipeline reproduces the benchmark behaviour on the E2E fixtures.
 
-### Synthetic tategaki — automated
+### Stress fixtures (synthetic; `docs/evaluation/ocr-stress/`)
 
-[`scripts/e2e-vertical.mjs`](../scripts/e2e-vertical.mjs) renders right-to-left
-vertical text in a test window (using the bundled-style Noto Serif JP font),
-screens it, drags a selection around it, and checks the OCR result. It contains:
+| Engine | game-outlined | small-ui | manga-vertical | old-scan | stylized-title | mixed-ui | Stress micro |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Windows OCR (previous) | 6.1 / 7.1 | 14.0 / 15.4 | 22.7 / 19.0 | 0.0 / 0.0 | 16.7 / 18.8 | 2.3 / 2.7 | 9.1 / 9.5 |
+| PP-OCRv6 small (shipped) | 6.1 / 3.6 | **0.0 / 0.0** | **9.1 / 9.5** | **0.0 / 0.0** | 11.1 / 12.5 | **0.0 / 0.0** | **2.9 / 2.6** |
 
-- a one-column bubble: 今日はとてもいい天気ですね。
-- a one-column bubble: ちょっと待って、それマジ？
-- a wrapped two-column bubble: 彼女は駅前のカフェで友達と待ち合わせをしている。
-- a left-hand caption: 第一話　放課後の待ち合わせ
+### Real and vertical images
 
-Result (Windows OCR lines are tall columns with words ordered top-to-bottom):
+| Engine | Genshin full (10) | Genshin tight (10) | Wikipe-tan bubbles (2) | Synthetic vertical (1) |
+| --- | --- | --- | --- | --- |
+| Windows OCR (previous) | 9.1 / 1.9 | 9.1 / 1.5 | 16.0 / 10.9 | **0.0 / 0.0** |
+| PP-OCRv6 small (shipped) | **3.0 / 0.0** | **1.3 / 0.5** | **2.0 / 0.0** | 1.6 / 0.0 |
 
-```text
-今日はとてもいい天気ですね。
+- Genshin screenshots are local-only test material (Game8 guide); none are
+  redistributed. Ten 436×220 screenshots were checked both full and tightly
+  cropped around the dialogue box.
+- Wikipe-tan page 2 is CC BY-SA 3.0 (Kasuga, Wikimedia Commons) and is committed
+  unmodified in `docs/evaluation/`.
+- The synthetic stress fixtures are generated from the bundled Noto JP fonts and
+  committed with ground truth; see
+  [`docs/evaluation/ocr-stress/`](evaluation/ocr-stress/).
+- The synthetic vertical fixture is the one place Windows still edges out the
+  local model: it dropped a comma and a full stop there, while reading every
+  character and column in order.
 
-ちょっと待って、それマジ？
+Windows remains useful for old scans and as a safety net, so it was not removed.
+The fallback path is exercised in `e2e-ocr` (blank selection), and
+`MIYO_OCR_ENGINE=windows node scripts/e2e-ocr.mjs` runs the whole capture test
+through Windows OCR.
 
-彼女は駅前のカフェで友達と待ち合わせをしている。
+### Speed and size
 
-第一話放課麦の待ち合わせ
-```
+| | Windows OCR (previous) | PP-OCRv6 small (shipped) |
+| --- | --- | --- |
+| Warm latency (p50) | 741 ms | 503 ms (prep + OCR) |
+| First use | PowerShell spawn per capture | ~0.3 s worker/model load + first OCR |
+| Bundled models | none | 31.16 MB |
+| Installed engine | OS feature | pruned `onnxruntime-node` win-x64 CPU (~30 MB), worker + OpenCC |
 
-- Right-to-left column order is correct for all four blocks.
-- The three speech-bubble lines are correct, including マジ and 待ち合わせ.
-- Windows OCR split the caption into two overlapping lines (and read 後 as
-  彳/麦 in the process). Miyo merges overlapping same-column lines, eliminating
-  the duplicated glyph and the scrambled order; the caption still ends up with
-  one wrong kanji. This is an OCR-engine limitation, not an ordering bug.
+The worker starts on the first capture; TTS keeps its own sherpa/ONNX Runtime
+1.28 instance in the main process, so OCR and voice can be used in either order.
+The installer grew from 165.5 MiB (1.4.0) to **200.1 MiB** (209,846,441 bytes);
+most of the +34.7 MiB is the models (26.4 MiB compressed), with the pruned CPU
+runtime adding 7.8 MiB. Only Windows x64 CPU ONNX Runtime files are shipped.
 
-### Real manga — Wikipe-tan manga page 2
+## What still goes wrong
 
-A modern manga page from Wikimedia Commons was used for a real-world vertical
-check: [Wikipe-tan manga page 2](https://commons.wikimedia.org/wiki/File:Wikipe-tan_manga_page2.jpg)
-by Kasuga (User:Kasuga~commonswiki), licensed
-[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The page is
-540×720, has multiple speech bubbles, artwork and a title. It is included
-unmodified as [`docs/evaluation/wikipetan-manga-2.jpg`](evaluation/wikipetan-manga-2.jpg)
-(see [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)); the automated check is
-[`scripts/e2e-manga.mjs`](../scripts/e2e-manga.mjs).
+- **Punctuation and dashes:** `——` can come back as `ー` or `一`, and a comma or
+  full stop can occasionally be missed (the synthetic vertical test). Words are
+  right; punctuation is approximate. Miyo tidies ASCII `?`/`!` next to Japanese.
+- **Clipped glyphs at bubble borders:** in the synthetic manga fixture the first
+  `お` is partly covered by the border and is missed by every engine; Paddle also
+  read `みろ` as `Aろ`. On the real Wikipe-tan bubble the local engine read all
+  columns in right-to-left order with no missing text. Select one speech bubble
+  at a time.
+- **Full manga pages** remain unreliable for panel/bubble order; Edit text is
+  still the escape hatch.
+- **Old scans** are better than before (`hito-page12/28` qualitative checks were
+  clearly better than Windows or v4/v5), but very small vertical tables and
+  damaged print are not promised.
+- **Chinese variants:** PP-OCRv6 can occasionally emit a Chinese form for a
+  Japanese kanji. The OpenCC map fixes the common cases and the mixed-UI test
+  guards against `攻擊`/`时間`; unusual characters can still slip through.
+- **Small sample:** 29 labelled images (10 game screenshots, 2 manga bubbles, 6
+  synthetic, 1 vertical) plus qualitative old scans. This is enough to replace
+  Windows as the default, not enough to claim every font and scan works.
 
-<p align="center">
-  <img src="evaluation/wikipetan-manga-2.jpg" alt="Wikipe-tan manga page 2, a vertical-text manga page" width="300" />
-</p>
+## Tests and fixtures
 
-*Wikipe-tan manga page 2 by Kasuga (User:Kasuga~commonswiki), CC BY-SA 3.0,
-via Wikimedia Commons. Unmodified.*
+| Check | What it covers |
+| --- | --- |
+| `scripts/e2e-ocr.mjs` | Real overlay capture → local engine (`data-ocr-engine="local"`), exact text, hover, edit modal, cancel, blank-selection error and fallback |
+| `scripts/e2e-ocr-quality.mjs` | Five stress fixtures captured through the overlay: outlined game text, small UI, stylised title, mixed Latin/Japanese with kanji-variant traps, old scan |
+| `scripts/e2e-smallfont.mjs` | 11–18 px Japanese text through the real pipeline |
+| `scripts/e2e-vertical.mjs` | Synthetic tategaki: order, wrapped columns, マジ |
+| `scripts/e2e-manga.mjs` | Real Wikipe-tan bubble: right-to-left order and key phrases |
+| `scripts/e2e-multi.mjs` | Capture on a 200% DPI secondary display |
+| `MIYO_OCR_ENGINE=windows node scripts/e2e-ocr.mjs` | Windows OCR fallback path |
 
-- **Whole page selected:** output was noisy and bubble order was not reliable
-  (panels, title, art and bubbles interleave). This is not the intended
-  workflow for manga.
-- **Top-right speech bubble selected** (a six-column bubble):
-  - Expected: あーあ せっかくここから「みんな知ってるけど名前は知らない物」の話がふくらむとこだったのにさあ
-  - Miyo read: あーあせつかくここから第、.,.『みんな知ってるけど名前は知らない物」のノ言がふくらむとこだったのにさあ
-  - The columns were assembled right-to-left in the right order. Errors were
-    small-kana (`っ` → `つ`), `話` → `ノ言`, and stray noise from the bubble
-    edge/art. The gist remained readable.
-- **Small top-middle bubble selected:** `えっ!?` came back as `えつ` (small っ
-  and punctuation dropped).
-- **Old scanned manga** (public-domain NDL scans on Commons, small type with
-  furigana) performed poorly and slowly; that is beyond what Windows OCR can
-  reliably read.
+## Re-running the benchmark
 
-**Takeaway:** Miyo detects tall vertical columns, reads them top-to-bottom,
-groups wrapped columns, orders blocks right-to-left and separates caption-like
-gaps. For manga, **select one speech bubble at a time**. Stylised lettering,
-small kana and very small print can still be misread; **Edit text** shows the
-original crop and lets you fix the result.
+The research harness, raw predictions and model files live under
+`.scratch/ocr-bench/` (untracked). The report lists the scripts; they use a
+Python 3.12 virtualenv with RapidOCR 3.10.1, onnxruntime 1.22.0 and torch 2.8.
+The shipped Node path is covered by `scripts/e2e-ocr-quality.mjs` and the OCR
+E2E tests above.
 
-## Alternatives evaluated
+## Licences and sources
 
-Two open-source engines were tested as potential additions for manga:
+- PP-OCRv6 small det/rec and its dictionary: Apache-2.0, exported and distributed
+  by [RapidOCR](https://github.com/RapidAI/RapidOCR) v3.10.0, upstream
+  [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR). Files, URLs and SHA-256
+  hashes are in [`resources/ocr/README.md`](../resources/ocr/README.md).
+- ONNX Runtime 1.31.1 via `onnxruntime-node`: MIT.
+- OpenCC-js: MIT; OpenCC data: Apache-2.0.
+- Windows OCR: built-in Windows feature; no third-party bytes are bundled for
+  it.
+- Manga OCR 2025 (`jzhang533/manga-ocr-base-2025`, Apache-2.0) was evaluated but
+  is not bundled.
 
-- **Tesseract.js with `jpn_vert`** (v7, WASM). With `SINGLE_BLOCK_VERT_TEXT`
-  page-segmentation mode it read the synthetic vertical text well, but skipped a
-  speech bubble and misread マジ; on the real manga page it returned mostly
-  garbage or empty output. Not shipped.
-- **Manga OCR 2025 ONNX** (`jzhang533/manga-ocr-base-2025`, Apache-2.0; ~140 MB
-  encoder+decoder, plus ONNX Runtime). It handles single text blocks well —
-  e.g. it read `えっ!?` cleanly — but needs tightly cropped single bubbles and
-  hallucinated on multi-bubble or full-page inputs. Bundling it would add a
-  large model and a second OCR stack for a modest gain over the current
-  Windows OCR pipeline. Deferred rather than shipped in 1.0.
-
-If you have a game or manga page that Miyo struggles with, the most useful
-workaround today is a tight selection + **Edit text**. The test scripts make it
-easy to add new fixtures when tuning the pipeline.
+Full attributions are in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) and
+[`licenses/`](../licenses/).

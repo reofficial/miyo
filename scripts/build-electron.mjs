@@ -22,6 +22,12 @@ await build({
 
 await build({
   ...common,
+  entryPoints: [path.join(root, 'electron/ocr-worker.ts')],
+  outfile: path.join(root, 'dist/main/ocr-worker.cjs'),
+});
+
+await build({
+  ...common,
   entryPoints: [path.join(root, 'electron/preload-reader.ts')],
   outfile: path.join(root, 'dist/preload/reader.cjs'),
 });

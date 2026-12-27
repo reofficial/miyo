@@ -216,7 +216,13 @@ export function WelcomeView({
             <span className="status-chip-title">
               Japanese OCR {ocrOn ? 'ready' : 'not available'}
             </span>
-            {!ocrOn && <span className="status-chip-detail">how to fix</span>}
+            {!ocrOn ? (
+              <span className="status-chip-detail">how to fix</span>
+            ) : (
+              <span className="status-chip-detail">
+                {ocrStatus.localEngineAvailable ? 'local model' : 'Windows OCR'}
+              </span>
+            )}
             <ChevronRight size={13} />
           </button>
           <button

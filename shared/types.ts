@@ -70,6 +70,13 @@ export interface OcrStatus {
   japaneseAvailable: boolean;
   languages: string[];
   error?: string;
+  /** Preferred engine for the next capture: bundled local model or Windows fallback. */
+  engine?: 'local' | 'windows';
+  localEngineAvailable?: boolean;
+  localEngineVersion?: string;
+  localEngineError?: string;
+  windowsOcrAvailable?: boolean;
+  windowsJapaneseAvailable?: boolean;
 }
 
 export interface OcrWord {
@@ -95,6 +102,9 @@ export interface OcrRawResult {
   height: number;
   language: string;
   lines: OcrLine[];
+  engine?: 'local' | 'windows';
+  confidence?: number;
+  durationMs?: number;
 }
 
 export interface CaptureInfo {
@@ -105,6 +115,7 @@ export interface CaptureInfo {
   imageDataUrl?: string;
   ocrText?: string;
   ocrLineCount?: number;
+  ocrEngine?: 'local' | 'windows';
   durationMs?: number;
 }
 

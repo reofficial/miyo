@@ -25,7 +25,7 @@ OCR, kanji data and the local voice run on your PC. Word meanings come from [Jis
 
 ## Highlights
 
-- **Read anything on screen** — Press `Alt+J` over Japanese in a game, manga, browser or PDF, drag a box, and read. Works on every monitor; remap the shortcut if needed. Small game UI and vertical manga are supported; **Edit text** fixes any OCR slips.
+- **Read anything on screen** — Press `Alt+J` over Japanese in a game, manga, browser or PDF, drag a box, and read. Works on every monitor; remap the shortcut if needed. A bundled local OCR model handles small game UI, stylised text and vertical manga; **Edit text** fixes any slips.
 - **Understand it** — Hover a word for its dictionary form, reading, POS, JLPT and meanings, plus particle/ending notes. Click a sentence for a plain-English breakdown, tone and grammar with **Sensei** (optional AI, your own key).
 - **Study it** — **How to recall** is a standalone study sheet: usage, several mnemonics, examples, per-kanji hooks, related words and your own notes, built from the word — never the sentence. Open any kanji for an offline **kanji sheet** with stroke order and clickable parts.
 - **Hear it** — A local Japanese voice reads a word from its card, the **whole passage** from one small speaker at the end of the left text, or the sentence you opened on the right (**Hear sentence**). Install the ~139 MB voice model once in **Settings → Voice**.
@@ -74,7 +74,7 @@ OCR, kanji data and the local voice run on your PC. Word meanings come from [Jis
 </tr>
 <tr>
 <td align="center"><em>Reading settings: theme, text size, word-card size, colour coding and hover delay.</em></td>
-<td align="center"><em>Capture and OCR settings, with OCR driven by Windows’ built-in engine.</em></td>
+<td align="center"><em>Capture and OCR settings: bundled local PP-OCRv6 model with Windows OCR fallback.</em></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/settings-about.png" alt="Miyo About screen with the 見読 wordplay and clover emblem" /></td>
@@ -93,9 +93,9 @@ OCR, kanji data and the local voice run on your PC. Word meanings come from [Jis
 ## Download &amp; install
 
 1. Open the [latest release](https://github.com/reofficial/miyo/releases/latest) and download `Miyo-Setup-<version>.exe`.
-2. Run the installer. It installs per-user by default, so administrator rights are not required.
+2. Run the installer. It installs per-user by default, so administrator rights are not required. The download is about **200 MiB**; the bundled local OCR model and ONNX Runtime account for most of the growth since 1.4.0.
 3. Start **Miyo** from the Start menu or desktop shortcut.
-4. Make sure the **Japanese OCR** feature is installed in Windows (see [Requirements](#requirements)). Miyo shows the status on its welcome screen and in **Settings → Capture &amp; OCR**.
+4. OCR works out of the box: Miyo bundles its local PP-OCRv6 model. Windows OCR is an optional fallback; Miyo shows both under **Settings → Capture &amp; OCR**.
 5. Press your capture shortcut (`Alt+J` by default) anywhere, or click **Capture** in the title bar.
 
 > [!NOTE]
@@ -112,8 +112,8 @@ If the shortcut you chose is already held by another app, Miyo falls back to `Al
 
 ## Requirements
 
-- **Windows 10 or Windows 11 (x64)**. Windows OCR is a Windows feature; Miyo does not currently run on macOS or Linux.
-- **Japanese OCR language data** — Settings → Time &amp; language → Language &amp; region → Add a language → **日本語 (Japanese)** → Optional features → **Optical character recognition**. Miyo checks for it and links you to the right settings page if it is missing.
+- **Windows 10 or Windows 11 (x64)**. Miyo does not currently run on macOS or Linux.
+- **No OCR language pack is required.** A local PP-OCRv6 model and ONNX Runtime are bundled (about 31 MB of models). **Optional fallback:** add **日本語 (Japanese)** with its **Optical character recognition** feature under Settings → Time &amp; language → Language &amp; region → Add a language; Windows OCR is then used automatically if the local read fails.
 - **Internet access** for Jisho lookups (hover cards), your chosen AI provider (Sensei, if configured), GitHub Releases (update checks), and the one-time voice-model download from Hugging Face (if you use audio).
 - **Optional local voice** — the recommended Supertonic 3 Compact model is about 139 MB and needs roughly 200 MB of free disk. It runs offline once installed. Local synthesis uses extra memory while a voice is loaded; first playback after the app starts or the engine has idled can take a moment. No Windows speech voices or AI key are used.
 - For games: use **borderless windowed** mode. Exclusive fullscreen games can prevent the overlay from appearing; some anti-cheat systems may also block overlays. Miyo does not inject into or modify games.
@@ -189,7 +189,7 @@ The page is inspired by the multi-angle vocabulary pages on [Renshuu](https://ww
 
 **Context-free by construction:** the request contains the word, surface, reading, romaji, part of speech, meanings and local kanji data (character, parts with glosses, meanings, on/kun readings). It contains no sentence, translation or surrounding text. The prompt explicitly tells the model never to refer to a sentence/passage/reading context, and the main process ignores any context fields even if an older renderer sends them.
 
-This is standalone study content, **not a full spaced-repetition system**: there is no review queue, scheduling, grading or quiz in 1.4.0, and no WaniKani or Koohii content. Renshuu is an inspiration for the layout and multi-angle notes, not an affiliation or endorsement.
+This is standalone study content, **not a full spaced-repetition system**: there is no review queue, scheduling, grading or quiz in 1.5.0, and no WaniKani or Koohii content. Renshuu is an inspiration for the layout and multi-angle notes, not an affiliation or endorsement.
 
 ### Word-card size &amp; readability
 
@@ -230,27 +230,30 @@ Voice is optional and modelled as a small, honest model browser rather than a hi
 
 **What runs under the hood:** [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 2.0.4 (Apache-2.0) with ONNX Runtime (MIT). The current catalog contains **Supertonic 3 — Compact** by Suptone (~139 MB, 10 voices, 44.1 kHz, OpenRAIL-M; int8 export by the sherpa-onnx project from the official `Supertone/supertonic-3` weights). No model weights are bundled in the installer. Models are stored under `%APPDATA%\Miyo\tts\models\<model-id>\` with their licence text and a manifest; the app can switch, remove and reinstall them independently of updates.
 
-The browser is deliberately curated: a model only appears if it is lightweight enough, loads in this engine, is verified for Japanese, and has terms that allow download and use. At 1.4.0 that means one recommended model with ten voices. VITS zh/ja conversions were rejected (unclear voice/weight rights), and Japanese Kokoro is not yet available in sherpa-onnx 2.0.4; the catalog architecture is ready for more models when they qualify. See [docs/STUDY-AND-VOICE.md](docs/STUDY-AND-VOICE.md) for the evaluation notes and licences.
+The browser is deliberately curated: a model only appears if it is lightweight enough, loads in this engine, is verified for Japanese, and has terms that allow download and use. At 1.5.0 that means one recommended model with ten voices. VITS zh/ja conversions were rejected (unclear voice/weight rights), and Japanese Kokoro is not yet available in sherpa-onnx 2.0.4; the catalog architecture is ready for more models when they qualify. See [docs/STUDY-AND-VOICE.md](docs/STUDY-AND-VOICE.md) for the evaluation notes and licences.
 
 ## OCR accuracy
 
-Miyo uses the OCR engine built into Windows. The capture pipeline adds a few things that matter a lot for Japanese:
+Miyo 1.5.0 reads Japanese with a **bundled local PP-OCRv6 model** running on ONNX Runtime; Windows OCR is kept as an automatic fallback. The capture pipeline adds what matters for Japanese:
 
-- The crop is always resized toward a **2600 px long edge** — small fonts are upscaled (up to 6×), oversized captures are downscaled. This makes a large difference for small UI and game text.
-- Images stay in **RGB** and get a light 5-point unsharp mask. Converting to plain grayscale or leaving small text untouched made Windows OCR more likely to drop dakuten (ジ → シ, ブ → フ). In testing, the current pipeline read 11–18 px Japanese text — including マジ, 待ち合わせ and 準備 — correctly.
-- OCR lines are rebuilt from word geometry. Windows OCR splits Japanese into single-character “words” with artificial spaces and often ASCII `?`/`!`; Miyo removes those spaces, restores full-width punctuation next to Japanese, joins soft-wrapped lines and keeps paragraph gaps.
-- **Vertical text** is detected from tall, narrow OCR lines. Miyo rebuilds each column top-to-bottom, merges overlapping fragments of the same column, concatenates wrapped columns within a bubble, and orders blocks right-to-left. This works on clean tategaki and on individual manga speech bubbles; selecting a whole manga page can still mix panels and artwork.
-- **Real game text** was part of tuning. Ten Japanese dialogue screenshots from Genshin Impact (small 436×220 captures with white text over a dark gradient) were checked; all ten dialogue lines came back with the right words. The main errors were shortened ellipses/long dashes (`…` → `・・`, `——` → `ー`) and a noisy background prefix on one untight selection.
-- OCR is still OCR. Similar-looking kana, small print, stylised manga lettering, art-heavy backgrounds and very old scans can be misread. For manga, select one speech bubble at a time and use **Edit text** — it always shows the original capture for comparison.
+- The crop is resized toward a **2600 px long edge** — small fonts are upscaled (up to 6×), oversized captures are downscaled — then gets a light **RGB unsharp mask**. The preparation helps the local model too: on tight game screenshots it cut punctuation-insensitive CER from 4.3% to 1.3%, and on the stress set from 3.8% to 2.9%.
+- **Text boxes are ordered into rows and right-to-left columns** before Miyo joins wrapped lines, merges vertical fragments and restores full-width punctuation. No whole-image rotation is used: tall vertical crops are recognised directly.
+- **Vertical text** (tategaki) works: each column is read top-to-bottom and ordered right-to-left. In manga, select **one speech bubble at a time**; whole pages mix panels, artwork and sound effects.
+- The multilingual recogniser can occasionally return a Chinese form of a kanji; a small **OpenCC Japanese-orthography pass** corrects common cases (`时間` → `時間`, `攻擊力` → `攻撃力`) without touching normal Japanese text.
+- OCR is still OCR. Ellipses and long dashes can come back shorter (`…` → `・・`, `——` → `ー`), clipped glyphs at a bubble edge can be missed, and stylised lettering, tiny print and very old scans can still be misread. **Edit text** always shows the original capture for comparison.
 
-The test images, exact outputs and alternatives evaluated (Tesseract.js `jpn_vert` and Manga OCR 2025 ONNX) are written up in [docs/OCR-EVALUATION.md](docs/OCR-EVALUATION.md). Game screenshots stay out of the repository; the CC BY-SA manga test page is included unmodified in [docs/evaluation/](docs/evaluation/) and a self-contained synthetic tategaki test runs in `scripts/e2e-vertical.mjs`.
+### How it compares
+
+On 29 labelled images, the local model cut punctuation-sensitive character error roughly 3–8× on the previous engine's pain points: stress fixtures **9.1% → 2.9%**, tight Genshin dialogue **9.1% → 1.3%**, Wikipe-tan manga bubbles **16.0% → 2.0%**. Windows remained tied or slightly better only on the synthetic vertical fixture and the old-scan stress text. Warm local OCR was faster than the old Windows path (about 0.5 s vs 0.7 s median).
+
+The full research report — including PP-OCRv4/v5, PP-OCRv6 medium, Manga OCR 2025, hybrids, rotation and preprocessing ablations — is in [docs/OCR-BENCHMARK.md](docs/OCR-BENCHMARK.md); the current engine summary and limits are in [docs/OCR-EVALUATION.md](docs/OCR-EVALUATION.md). The synthetic stress fixtures live in [docs/evaluation/ocr-stress/](docs/evaluation/ocr-stress/), the CC BY-SA Wikipe-tan manga page stays unmodified in [docs/evaluation/](docs/evaluation/), and game screenshots remain local-only. `scripts/e2e-ocr-quality.mjs` captures the stress fixtures through the real overlay.
 
 ## Privacy
 
 | Data | Where it goes |
 | --- | --- |
 | Screenshot crop | Kept in memory and a temporary file only for the duration of OCR; deleted immediately afterwards. The small preview is passed to the reader window. |
-| Capture text and tokenization | Local only (Windows OCR + Kuromoji dictionary). |
+| Capture text and tokenization | Local only (bundled PP-OCRv6 local model + Windows OCR fallback; Kuromoji dictionary). |
 | AI provider API key | Stored encrypted for your Windows account via Electron `safeStorage` (DPAPI), one key per provider. An environment variable can be used instead. |
 | Passage text | Sent to your selected AI provider only when you have a key and Sensei analyses/refreshes it. |
 | How to recall | Kanji readings, meanings, parts, stroke order, related words and your own mnemonics are local. With a key, only the word, surface form, reading, romaji, part of speech, meanings and those local kanji parts are sent to your AI provider — **no sentence, translation or surrounding passage**. Results are cached in memory for the session. |
@@ -270,7 +273,7 @@ There is no analytics, telemetry or account system. The only network requests ar
 | Shell | Electron 45, frameless/transparent windows, tray, remappable global capture shortcut |
 | UI | React 19, TypeScript, hand-written CSS design system, Lucide icons, bundled Noto Serif/Sans JP, Inter and Fraunces |
 | Build | Vite 8 for the two renderer entries (reader + overlay), esbuild for main/preload, electron-builder for the NSIS installer |
-| OCR | Windows.Media.Ocr via a PowerShell WinRT helper; Node pre-processing to 2600 px + RGB unsharp; geometry cleanup with vertical-column detection and right-to-left reordering |
+| OCR | Bundled PP-OCRv6 small on `onnxruntime-node` in a utility process (CPU), with `Windows.Media.Ocr` as fallback; 2600 px RGB unsharp pre-processing; row/right-to-left ordering, geometry cleanup and OpenCC Japanese-orthography pass |
 | Japanese analysis | Kuromoji (IPADIC) — local, offline; sentence splitting keeps quoted speech together |
 | Dictionary | Jisho.org public word API (prefetch queue, in-flight de-duplication, persistent cache) |
 | Context AI | OpenAI-compatible Chat Completions (DeepSeek, OpenAI, OpenRouter, Google Gemini, Groq, Mistral, xAI, or custom endpoint), JSON object mode, provider/model picker, per-provider encrypted keys, optional environment keys |
@@ -288,8 +291,9 @@ Capture shortcut (Alt+J by default)
   └─ overlay BrowserWindow on each display (transparent, click-through hole)
        └─ drag rectangle → crop screen via desktopCapturer
             └─ scale toward a 2600 px long edge, keep RGB + apply a light unsharp mask
-                 └─ PowerShell: Windows.Media.Ocr → lines + word boxes
-                      └─ clean text (geometry, spaces, punctuation, paragraphs, vertical columns)
+                 └─ local OCR worker: PP-OCRv6 det + rec on ONNX Runtime → lines + boxes
+                      ├─ fallback: PowerShell Windows.Media.Ocr if the local read fails or is empty
+                      └─ order rows/right-to-left columns, then clean spaces, punctuation, paragraphs
                            └─ Kuromoji tokenize + sentence/paragraph structure
                                 ├─ renderer shows tokens immediately
                                 ├─ prefetch Jisho terms in background
@@ -310,7 +314,10 @@ While hovering, the card synthesizes: built-in particle/ending grammar + Jisho d
 ```text
 electron/               main process, preload scripts and services
   main.ts               windows, overlay, tray, shortcuts, capture pipeline, IPC
-  ocr.ts                PowerShell OCR bridge + geometry-aware text cleanup
+  ocr.ts                OCR orchestration (local primary + Windows fallback), status and geometry-aware text cleanup
+  ocr-local.ts          local PP-OCRv6 parent: utility process, model integrity, orthography normalisation
+  ocr-pipeline.cjs      PP-OCRv6 detection, perspective crop, CTC decode and box ordering
+  ocr-worker.ts         utility-process entry for the local OCR engine
   tokenizer.ts          Kuromoji setup, sentence splitting, token metadata
   jisho.ts              Jisho API client, cache and prefetch queue
   ai.ts                 OpenAI-compatible client, JSON-mode prompts, normalization and errors
@@ -319,7 +326,8 @@ electron/               main process, preload scripts and services
   tts-catalog.ts        curated Hugging Face voice models, pinned revisions and file hashes
   updater.ts            electron-updater wiring for GitHub Releases (background updates)
   config.ts             settings, provider/model/voice validation, per-provider DPAPI keys
-resources/ocr.ps1       Windows OCR helper (WinRT + PowerShell)
+resources/ocr.ps1       Windows OCR fallback helper (WinRT + PowerShell)
+resources/ocr/          bundled PP-OCRv6 models, checksums, provenance and Apache/MIT licence texts
 resources/kanji/        generated offline kanji data, schema README and license texts (KANJIDIC2/KRADFILE/KanjiVG/JMdict)
 shared/types.ts         contracts shared by main, preload and renderer
 shared/ai-providers.ts  provider catalogue, model lists, endpoints and env-key mapping
@@ -340,16 +348,17 @@ src/renderer/
 scripts/                build/dev helpers, mock AI server, kanji data builder, Playwright E2E tests
   build-kanji-data.mjs  reproducible KANJIDIC2/KRADFILE/KanjiVG/JMdict dataset builder (Node only)
 docs/screenshots/       README screenshots
-docs/evaluation/        CC BY-SA Wikipe-tan manga page used by the real-manga OCR test
-docs/OCR-EVALUATION.md  real game and vertical manga OCR checks, sources and alternatives
+docs/evaluation/        CC BY-SA Wikipe-tan manga page and synthetic OCR stress fixtures
+docs/OCR-EVALUATION.md  current engine, accuracy results, tests and limits
+docs/OCR-BENCHMARK.md   full OCR research benchmark (Windows, PP-OCR, Manga OCR; 29 labelled images)
 docs/STUDY-AND-VOICE.md study/voice architecture, data coverage, model evaluation and licenses
 build/                  app icon sources
-licenses/               third-party license texts (including KanjiVG, EDRDG, sherpa-onnx, ONNX Runtime and Supertonic)
+licenses/               third-party license texts (including KanjiVG, EDRDG, sherpa-onnx, ONNX Runtime, Supertonic, PaddleOCR/RapidOCR and OpenCC)
 ```
 
 ## Development
 
-Prerequisites: Windows 10/11 with the Japanese OCR feature, Node.js 22.12+ (24 recommended) and npm.
+Prerequisites: Windows 10/11 (x64), Node.js 22.12+ (24 recommended) and npm. Japanese OCR language data is optional (only for the Windows OCR fallback).
 
 ```powershell
 npm install
@@ -381,8 +390,10 @@ node scripts/e2e-manual-library.mjs # paste, two paragraphs, library search/remo
 node scripts/e2e-hotkey.mjs        # real OS-level Alt+J + tray hide/show
 node scripts/e2e-hotkey-remap.mjs  # record Ctrl+Alt+K, suspend during recording, OS trigger, restart persistence, reset
 node scripts/e2e-smoke.mjs         # offline welcome → sample → hover → pin → settings
-node scripts/e2e-ocr.mjs           # synthetic screen window → overlay drag → OCR → edit → cancel → empty error
+node scripts/e2e-ocr.mjs           # synthetic screen window → overlay drag → local OCR → edit → cancel → empty error + fallback
+node scripts/e2e-ocr-quality.mjs   # outlined game text, tiny UI, stylised title, mixed kanji, old scan through the real overlay
 node scripts/e2e-smallfont.mjs     # 11–18 px Japanese text through the OCR pipeline
+# MIYO_OCR_ENGINE=windows node scripts/e2e-ocr.mjs  # run the OCR E2E through the Windows fallback
 node scripts/e2e-hover.mjs         # hover delay, tall-card internal scroll, short-card wheel forwarding, instant click, smooth-scroll hover safety
 node scripts/e2e-scroll.mjs        # eased wheel scrolling across reading/Sensei/cards/modals, edge chaining, reduced motion, nav scroll preservation
 node scripts/e2e-study.mjs         # standalone study sheet, multiple mnemonics, own notes, examples, per-kanji hooks, kanji part history
@@ -410,11 +421,11 @@ The GitHub Actions workflow runs `npm ci`, typecheck and the production build on
 
 ## Known limitations & notes
 
-- **Windows only.** OCR uses `Windows.Media.Ocr`; the main process is written for Windows paths and PowerShell.
+- **Windows only.** The local OCR runtime (`onnxruntime-node` win-x64) and main process are Windows-specific; the Windows OCR fallback additionally needs Windows' Japanese OCR language data, which is optional because the local model works without it.
 - **Unsigned installer.** SmartScreen may warn until the project is code-signed. Auto-updates download the same unsigned GitHub release; code-signing is recommended before treating updates as tamper-proof.
-- **Manga and vertical text are best-effort.** Vertical columns are detected and read right-to-left, and individual speech bubbles work reasonably in our tests, but stylised lettering, small kana, furigana, sound effects and full-page layouts can still be misread. Select one bubble at a time and use **Edit text** when needed.
-- **Some OCR punctuation is approximate.** Ellipses and long dashes may come back shorter (`…` → `・・`, `——` → `ー`), and a selection that includes artwork can pick up stray characters.
-- **Stylised or busy backgrounds** can still fool OCR; edit and re-read.
+- **Manga and vertical text are best-effort.** The local engine reads vertical columns right-to-left and handles individual speech bubbles well (sharp real-bubble and synthetic tests pass), but clipped glyphs at bubble borders, stylised lettering, small kana, furigana, sound effects and full-page layouts can still be misread. Select one bubble at a time and use **Edit text** when needed.
+- **Some OCR punctuation is approximate.** Ellipses and long dashes may come back shorter (`…` → `・・`, `——` → `ー`), a comma or full stop can occasionally be missed, and a selection that includes artwork can pick up stray characters. PP-OCRv6 can rarely emit a Chinese kanji variant; Miyo's OpenCC pass fixes common cases. **Edit text** remains the reliable correction path.
+- **Stylised or busy backgrounds** can still fool OCR; edit and re-read. The local model is designed for games, manga, websites and PDFs, not every decorative font or damaged scan.
 - **Exclusive fullscreen games** may hide the overlay; use borderless windowed.
 - **Shortcut conflict** with another app triggers the `Alt+J` → `Ctrl+Alt+J` → `Ctrl+Shift+J` fallback (shown prominently). Remap the shortcut in **Settings → Capture & OCR**, or free the conflicting combination and choose it again; no restart is needed. Very small key sets (single keys or modified punctuation) are rejected to avoid accidental triggers.
 - **Remapping records one key combination.** Function keys can be used alone; other shortcuts need at least one of Ctrl, Alt, Shift or Win. `Alt+F4` is reserved by Windows and cannot be recorded.
@@ -422,7 +433,7 @@ The GitHub Actions workflow runs `npm ci`, typecheck and the production build on
 - **Word-card resizing is width-driven.** Dragging a card’s corner changes its width (360–640 px); all card typography scales with it, and the card’s maximum height scales up to the viewport. Height still follows content (bounded by the viewport) rather than being dragged independently. Resizing a transient card pins it, the choice is remembered on this PC, and double-click or **Settings → Reading → Word card size → Comfortable** resets it. For a full-page study layout at any size, use **Library → Study**; the kanji sheet is a separate dialog and does not follow the card size.
 - **Jisho API** is a public, unofficial endpoint. The client uses a descriptive User-Agent, concurrency limits and caching, but the endpoint could rate-limit or change.
 - **AI providers** may make mistakes, especially with obscure slang or smaller models; treat Sensei’s answers as a study aid and trust your own reading for anything important. Model availability, pricing, rate limits and JSON-mode support are the provider’s responsibility. A curated model list may age; use **Other model ID…** or **Custom** for current models. Automated checks cover the protocol via a local mock; live provider endpoints are not tested here.
-- **Study content is a creative aid, not a dictionary.** "How to recall" gives multiple mnemonics plus an AI usage note and example sentences. Sensei is instructed to use only the supplied components, readings and meanings, never to refer to the passage, and not to invent history, but a mnemonic can still be odd or unhelpful and an example or usage note can contain a mistake; use **Regenerate**, edit or ignore them, and confirm real usage in your reading. Kanji parts come from KanjiVG/KRADFILE and are shown as memory aids. There is **no spaced-repetition queue, review scheduling, quiz, WaniKani sync or Anki export** in 1.4.0 — the Library → Study sheet is standalone reference material, inspired by Renshuu-style vocabulary pages but not a full SRS.
+- **Study content is a creative aid, not a dictionary.** "How to recall" gives multiple mnemonics plus an AI usage note and example sentences. Sensei is instructed to use only the supplied components, readings and meanings, never to refer to the passage, and not to invent history, but a mnemonic can still be odd or unhelpful and an example or usage note can contain a mistake; use **Regenerate**, edit or ignore them, and confirm real usage in your reading. Kanji parts come from KanjiVG/KRADFILE and are shown as memory aids. There is **no spaced-repetition queue, review scheduling, quiz, WaniKani sync or Anki export** in 1.5.0 — the Library → Study sheet is standalone reference material, inspired by Renshuu-style vocabulary pages but not a full SRS.
 - **Kanji coverage is broad, not universal.** The bundled dataset has 13,122 entries (KANJIDIC2 ∪ KanjiVG), 6,431 with stroke animation and 5,228 with example words; rarer characters may show readings only or a "no details" state. JLPT labels are approximate mappings from KANJIDIC2’s legacy 4-level scale, not official assignments. A few rare component glyphs are missing from Noto CJK and rely on Windows’ CJK fallback fonts; those parts remain static chips when no kanji data exists.
 - **One voice model today.** The voice browser lists Supertonic 3 — Compact (10 voices) because it is the only lightweight Japanese model in this engine that is both turnkey and clearly licensed for download; VITS game-voice conversions and unavailable Kokoro Japanese builds are intentionally not listed. More models can be added to the catalog when they qualify. Naturalness varies by voice and text, and names, numbers, emoji or unusual readings may be spoken imperfectly; the UI and docs do not claim a listening-tested quality score. Voice playback covers a word, the sentence you opened on the right, or the whole captured passage from the small speaker at the end of the left text (up to ~3,000 characters). Whole-passage synthesis is one sequential job: on long passages the spinner can show for several seconds before audio starts, and there is no word-level highlighting or audio export. Single-sentence playback deliberately appears only after you open a sentence; there is no speaker on every sentence line.
 - **Voice downloads are network-bound.** Installing a model streams ~139 MB from Hugging Face and verifies each file; a blocked or unstable connection can make installation fail (retries and a clear error are shown). The model is downloaded, not bundled; models survive app updates. A loaded voice uses a few hundred MB of RAM, so close Miyo or remove the model if you need the memory. Supertonic’s weights are OpenRAIL-M: review its use restrictions before installing (Miyo shows the licence and requires an explicit install step).
@@ -440,7 +451,8 @@ The GitHub Actions workflow runs `npm ci`, typecheck and the production build on
 - Icons: [Lucide](https://lucide.dev).
 - Optional AI explanations and memory hooks: your chosen provider and model (DeepSeek, OpenAI, OpenRouter, Google Gemini, Groq, Mistral, xAI, or a custom OpenAI-compatible endpoint), using your own key.
 - Updates: [electron-updater](https://github.com/electron-userland/electron-builder/tree/master/packages/electron-updater) (MIT) against GitHub Releases.
-- OCR evaluation references: [Game8’s Genshin Impact guide](https://game8.jp/genshin/668555) (game screenshots, not redistributed); [Wikipe-tan manga page 2](https://commons.wikimedia.org/wiki/File:Wikipe-tan_manga_page2.jpg) by Kasuga, CC BY-SA 3.0 (included unmodified in [docs/evaluation/](docs/evaluation/)). Details in [docs/OCR-EVALUATION.md](docs/OCR-EVALUATION.md).
+- OCR: **PP-OCRv6** models via [RapidOCR](https://github.com/RapidAI/RapidOCR) v3.10.0 / [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache-2.0; bundled unmodified with checksums in [resources/ocr/](resources/ocr/)), ONNX Runtime (MIT), and [OpenCC-js](https://github.com/nk2028/opencc-js) (MIT; OpenCC data Apache-2.0) for Japanese orthography. Windows OCR is a built-in fallback. Manga OCR 2025 (Apache-2.0) was evaluated but is not bundled.
+- OCR evaluation references: [Game8’s Genshin Impact guide](https://game8.jp/genshin/668555) (game screenshots, not redistributed); [Wikipe-tan manga page 2](https://commons.wikimedia.org/wiki/File:Wikipe-tan_manga_page2.jpg) by Kasuga, CC BY-SA 3.0 (included unmodified in [docs/evaluation/](docs/evaluation/)). Details in [docs/OCR-EVALUATION.md](docs/OCR-EVALUATION.md) and [docs/OCR-BENCHMARK.md](docs/OCR-BENCHMARK.md).
 - **Name &amp; icon:** **Miyo** comes from **見読** — 見る (to see) + 読む (to read), read *miyo*. The name, clover-halo emblem and forest-green/cream palette are an original homage to **Miyo** from *Blue Archive*; all Miyo artwork (icon, clover mark, application UI) is original. The standalone clover mark is used for the window/taskbar and tray; the full 見読 icon is used on the installer and app shortcuts. *Blue Archive* and its characters are © NEXON Games / Yostar; Miyo is not affiliated with or endorsed by them and ships no official game art.
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [licenses/](licenses/) for the full attributions and license texts.
@@ -449,4 +461,4 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [licenses/](licenses/) 
 
 [MIT](LICENSE) © 2026 reofficial.
 
-The bundled offline kanji dataset in [`resources/kanji/`](resources/kanji/) is **not** MIT: it is a derivative of CC BY-SA material (KanjiVG, KANJIDIC2, KRADFILE, JMdict) and is distributed under **CC BY-SA 4.0**. Voice models are not included in the repository or installer; each model is downloaded under its own licence (Supertonic 3 weights: BigScience OpenRAIL-M). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
+The bundled offline kanji dataset in [`resources/kanji/`](resources/kanji/) is **not** MIT: it is a derivative of CC BY-SA material (KanjiVG, KANJIDIC2, KRADFILE, JMdict) and is distributed under **CC BY-SA 4.0**. The bundled PP-OCRv6 OCR models are Apache-2.0 (see [resources/ocr/](resources/ocr/)); OpenCC data is Apache-2.0. Voice models are not included in the repository or installer; each model is downloaded under its own licence (Supertonic 3 weights: BigScience OpenRAIL-M). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
