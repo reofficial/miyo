@@ -1,7 +1,7 @@
 {
   "name": "miyo",
   "productName": "Miyo",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Miyo (見読) — see it, read it. A free, open-source Japanese reading companion for Windows: OCR Japanese from games, manga, websites and PDFs, hover words for meanings, get optional AI context breakdowns, and save vocabulary.",
   "author": "reofficial",
   "license": "MIT",
@@ -31,7 +31,8 @@
     "e2e:nav": "node scripts/e2e-nav.mjs",
     "e2e:scroll": "node scripts/e2e-scroll.mjs",
     "e2e:card-size": "node scripts/e2e-card-size.mjs",
-    "e2e:ocr-quality": "node scripts/e2e-ocr-quality.mjs"
+    "e2e:ocr-quality": "node scripts/e2e-ocr-quality.mjs",
+    "e2e:kanji-recall": "node scripts/e2e-kanji-recall.mjs"
   },
   "build": {
     "appId": "com.miyo.reader",

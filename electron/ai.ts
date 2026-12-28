@@ -123,6 +123,8 @@ export interface RecallKanjiContext {
   meanings: string[];
   on: string[];
   kun: string[];
+  /** Dictionary words using this kanji; only sent for kanji-sheet study entries. */
+  exampleWords?: Array<{ word: string; reading: string; meaning: string }>;
 }
 
 export function normalizeSentenceDetail(
@@ -686,13 +688,16 @@ Rules:
   ): Promise<AiResult<WordRecall>> {
     try {
       this.requireConfig();
-      const expectedKanji = extractKanji(`${input.word} ${input.surface ?? ''}`);
+      const mode = input.mode === 'kanji' ? 'kanji' : 'word';
+      const subject = input.word.trim();
+      const expectedKanji = mode === 'kanji' ? [] : extractKanji(`${input.word} ${input.surface ?? ''}`);
       // Rebuild the kanji facts so only character/components/meanings/readings
-      // can leave the main process. The handler never supplies context fields,
-      // and this method never reads input.context or input.contextTranslation:
-      // recall is a standalone dictionary/study entry, not a sentence hook.
+      // (and dictionary example words for a kanji sheet) can leave the main
+      // process. The handler never supplies context fields, and this method
+      // never reads input.context or input.contextTranslation: recall is a
+      // standalone dictionary/study entry, not a sentence hook.
       const kanjiContext: RecallKanjiContext[] = input.kanji
-        .filter((item) => expectedKanji.includes(item.character))
+        .filter((item) => (mode === 'kanji' ? item.character === subject : expectedKanji.includes(item.character)))
         .map((item) => ({
           character: item.character,
           components: item.components.map((part) => ({
@@ -702,8 +707,18 @@ Rules:
           meanings: item.meanings.slice(0, 8),
           on: item.on.slice(0, 6),
           kun: item.kun.slice(0, 6),
+          ...(mode === 'kanji' && item.exampleWords?.length
+            ? {
+                exampleWords: item.exampleWords.slice(0, 6).map((word) => ({
+                  word: word.word.slice(0, 40),
+                  reading: word.reading.slice(0, 60),
+                  meaning: word.meaning.slice(0, 140),
+                })),
+              }
+            : {}),
         }));
       const payload = {
+        mode,
         word: input.word.slice(0, 80),
         surface: (input.surface || input.word).slice(0, 80),
         reading: input.reading.slice(0, 80),
@@ -715,7 +730,7 @@ Rules:
           .slice(0, 8),
         kanji: kanjiContext,
       };
-      const user = `Build a standalone dictionary/study entry for one Japanese word for an English-speaking learner — the kind of study card you could open at any time, with no sentence or passage attached. This is a creative memory aid, not an etymology essay. Never refer to this sentence/passage/the reading context: there is none, so do not write phrases like "in this sentence", "here", or "the speaker". Everything must make sense on its own.
+      const wordPrompt = `Build a standalone dictionary/study entry for one Japanese word for an English-speaking learner — the kind of study card you could open at any time, with no sentence or passage attached. This is a creative memory aid, not an etymology essay. Never refer to this sentence/passage/the reading context: there is none, so do not write phrases like "in this sentence", "here", or "the speaker". Everything must make sense on its own.
 
 <recall_data>
 ${JSON.stringify(payload, null, 2)}
@@ -742,10 +757,36 @@ Rules:
 - Each kanji entry gets 1-2 "mnemonics": first a "parts" mnemonic built ONLY from the supplied components, meanings and readings; optionally a second "sound" mnemonic using a supplied on/kun reading. Do not invent components or meanings, and never present a creative association as historical etymology.
 - Keep everything learner-friendly, specific and concise. No offensive or NSFW imagery. Do not mention other learning apps or services.
 - Do not wrap the JSON in markdown fences or add fields beyond the JSON shape.`;
+
+      const kanjiPrompt = `Build a standalone "How to recall" study entry for one Japanese kanji for an English-speaking learner — the kind of memory aid you could open at any time, with no sentence or passage attached. This is a creative memory aid, not an etymology essay. Never refer to a sentence, passage, reading context, speaker, or "here": there is none. Everything must make sense on its own.
+
+<recall_data>
+${JSON.stringify(payload, null, 2)}
+</recall_data>
+
+Return exactly this JSON shape:
+{
+  "usage": "1-2 sentences on reading and use: which on/kun readings appear in common words or endings, and any useful pattern",
+  "mnemonics": [
+    { "style": "parts", "text": "build the kanji's meaning from its supplied components and meanings" },
+    { "style": "sound", "text": "a sound-alike or reading hook using a supplied on/kun reading, tied to the meaning" },
+    { "style": "scene", "text": "a vivid, easy-to-picture scene for the kanji's core meaning" }
+  ],
+  "kanji": []
+}
+
+Rules:
+- Standalone only: this is a study entry for the kanji itself. Never mention a sentence, passage, reading context, speaker, or "here"; do not quote or allude to any reading passage.
+- "mnemonics": give 2-4 distinct entries for this kanji, covering the three styles when possible. "parts" must use only the supplied components and meanings; never invent a component or claim a historical etymology. "sound" must use a supplied on/kun reading. "scene" paints a vivid picture of the core meaning. Do not repeat the same idea or text.
+- "usage": 1-2 sentences on how the kanji is read and used — on'yomi vs kun'yomi patterns, typical compounds or endings. Keep it general and practical; do not invent history.
+- "kanji": always [] (the mnemonics above are for the kanji itself).
+- Keep everything learner-friendly, specific and concise. No offensive or NSFW imagery. Do not mention other learning apps or services.
+- Do not wrap the JSON in markdown fences or add fields beyond the JSON shape.`;
+
       const raw = await this.chatJson(
         [
           { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: user },
+          { role: 'user', content: mode === 'kanji' ? kanjiPrompt : wordPrompt },
         ],
         1600,
         0.8,
@@ -793,4 +834,3 @@ Rules:
     };
   }
 }
-

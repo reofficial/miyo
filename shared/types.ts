@@ -272,6 +272,9 @@ export interface RecallExample {
   en: string;
 }
 
+/** A recall entry is either for a whole word or for one kanji on its detail sheet. */
+export type RecallMode = 'word' | 'kanji';
+
 export interface WordRecall {
   usage?: string;
   mnemonics: RecallMnemonic[];
@@ -292,6 +295,8 @@ export interface RecallRequest {
   romaji?: string;
   posLabel?: string;
   meanings: string[];
+  /** Omit (or 'word') for word cards; 'kanji' builds a hook for one kanji. */
+  mode?: RecallMode;
   /** @deprecated no longer sent or used; kept for current renderer compile */
   context?: string;
   /** @deprecated no longer sent or used; kept for current renderer compile */

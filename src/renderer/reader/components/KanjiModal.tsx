@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronDown,
+  ChevronUp,
   ExternalLink,
+  Lightbulb,
   X,
 } from 'lucide-react';
 import type { KanjiDetail, KanjiInfo } from '@shared/types';
@@ -15,9 +18,12 @@ import {
 } from '../lib/navigation';
 import { Modal } from './Modal';
 import { KanjiStrokePlayer } from './KanjiStrokePlayer';
+import { StudyPanel } from './StudyPanel';
 
 interface KanjiModalProps {
   character: string;
+  senseiConfigured: boolean;
+  onOpenSettings: () => void;
   onClose: () => void;
 }
 
@@ -78,9 +84,10 @@ interface KanjiHistoryEntry {
   scrollTop: number;
 }
 
-export function KanjiModal({ character, onClose }: KanjiModalProps) {
+export function KanjiModal({ character, senseiConfigured, onOpenSettings, onClose }: KanjiModalProps) {
   const [history, setHistory] = useState<KanjiHistoryEntry[]>([{ character, scrollTop: 0 }]);
   const [historyIndex, setHistoryIndex] = useState(0);
+  const [recallOpen, setRecallOpen] = useState(false);
   const [detail, setDetail] = useState<KanjiDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -94,6 +101,7 @@ export function KanjiModal({ character, onClose }: KanjiModalProps) {
   useEffect(() => {
     setHistory([{ character, scrollTop: 0 }]);
     setHistoryIndex(0);
+    setRecallOpen(false);
     pendingScrollRef.current = null;
   }, [character]);
 
@@ -145,6 +153,7 @@ export function KanjiModal({ character, onClose }: KanjiModalProps) {
 
   const navigate = (next: string) => {
     if (next === current) return;
+    setRecallOpen(false);
     const scrollTop = bodyRef.current?.scrollTop ?? 0;
     const entries = history.slice(0, historyIndex + 1).map((entry, index) =>
       index === historyIndex ? { ...entry, scrollTop } : entry,
@@ -159,6 +168,10 @@ export function KanjiModal({ character, onClose }: KanjiModalProps) {
   };
 
   const goBack = (): boolean => {
+    if (recallOpen) {
+      setRecallOpen(false);
+      return true;
+    }
     if (historyIndex > 0) {
       const scrollTop = bodyRef.current?.scrollTop ?? 0;
       const entries = history.map((entry, index) =>
@@ -177,6 +190,7 @@ export function KanjiModal({ character, onClose }: KanjiModalProps) {
 
   const goForward = (): boolean => {
     if (historyIndex >= history.length - 1) return false;
+    setRecallOpen(false);
     const scrollTop = bodyRef.current?.scrollTop ?? 0;
     const entries = history.map((entry, index) =>
       index === historyIndex ? { ...entry, scrollTop } : entry,
@@ -194,6 +208,8 @@ export function KanjiModal({ character, onClose }: KanjiModalProps) {
   const info = detail?.info ?? null;
   const strokes = detail?.strokes ?? null;
   const components = useMemo(() => info?.components.filter(Boolean) ?? [], [info]);
+  const recallReading = info ? info.kun[0] || info.on[0] || current : current;
+  const backLabel = recallOpen ? 'Close How to recall' : historyIndex > 0 ? 'Back to previous kanji' : 'Back';
 
   const openJisho = () => {
     void window.miyo.openExternal(jishoUrl(current));
@@ -212,9 +228,9 @@ export function KanjiModal({ character, onClose }: KanjiModalProps) {
               type="button"
               className="icon-btn kanji-back modal-nav-btn"
               onClick={() => goBack()}
-              aria-label={historyIndex > 0 ? 'Back to previous kanji' : 'Back'}
+              aria-label={backLabel}
               aria-keyshortcuts="Alt+ArrowLeft Backspace"
-              title={`Back (${NAV_BACK_HINT})`}
+              title={`${backLabel} (${NAV_BACK_HINT})`}
             >
               <ArrowLeft size={17} />
             </button>
@@ -233,7 +249,7 @@ export function KanjiModal({ character, onClose }: KanjiModalProps) {
           <div>
             <h2 className="modal-title">Kanji</h2>
             <p className="modal-sub">
-              Stroke order, readings and parts
+              Stroke order, readings, parts and recall
               {historyIndex > 0 ? ` · step ${historyIndex + 1} of ${history.length}` : ''}
             </p>
           </div>
@@ -319,6 +335,47 @@ export function KanjiModal({ character, onClose }: KanjiModalProps) {
                     </div>
                   )}
                 </div>
+
+                {info && (
+                  <section
+                    className={`kanji-recall ${recallOpen ? 'is-open' : ''}`}
+                    aria-label={`How to recall ${current}`}
+                  >
+                    <button
+                      type="button"
+                      className="kanji-recall-trigger"
+                      onClick={() => setRecallOpen((open) => !open)}
+                      aria-expanded={recallOpen}
+                      aria-controls="kanji-recall-body"
+                    >
+                      <span className="kanji-recall-icon">
+                        <Lightbulb size={16} />
+                      </span>
+                      <span className="kanji-recall-copy">
+                        <strong>How to recall</strong>
+                        <em>Mnemonics for {current}, reading tips &amp; your own notes</em>
+                      </span>
+                      {recallOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                    </button>
+                    {recallOpen && (
+                      <div className="kanji-recall-body" id="kanji-recall-body">
+                        <StudyPanel
+                          key={current}
+                          mode="kanji"
+                          variant="page"
+                          word={current}
+                          surface={current}
+                          reading={recallReading}
+                          posLabel="Kanji"
+                          meanings={info.meanings}
+                          senseiConfigured={senseiConfigured}
+                          onOpenSettings={onOpenSettings}
+                          onOpenKanji={() => undefined}
+                        />
+                      </div>
+                    )}
+                  </section>
+                )}
 
                 {info && (info.on.length > 0 || info.kun.length > 0) && (
                   <div className="kanji-section">

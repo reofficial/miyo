@@ -380,7 +380,14 @@ export function LibraryModal({
           </div>
         )}
       </Modal>
-      {kanjiChar && <KanjiModal character={kanjiChar} onClose={() => setKanjiChar(null)} />}
+      {kanjiChar && (
+        <KanjiModal
+          character={kanjiChar}
+          senseiConfigured={senseiConfigured}
+          onOpenSettings={() => onOpenSettings('sensei')}
+          onClose={() => setKanjiChar(null)}
+        />
+      )}
     </>
   );
 }

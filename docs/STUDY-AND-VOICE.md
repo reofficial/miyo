@@ -1,10 +1,10 @@
-# Study, navigation, cards & sound — implementation notes (1.4.0)
+# Study, navigation, cards & sound — implementation notes (through 1.6.0)
 
-This document covers the study, navigation, card-sizing and audio work through Miyo 1.4.0:
+This document covers the study, navigation, card-sizing and audio work through Miyo 1.6.0:
 
 1. **How to recall** — a standalone, Renshuu-inspired study sheet: multiple mnemonics, a usage note, standalone examples, per-kanji mnemonics, related words and your own mnemonics. It is deliberately **context-free**.
 2. **Library → Study** — the same sheet for saved words, alongside the existing Details view.
-3. **Kanji sheet** — offline readings, meanings, components, KanjiVG stroke order and browser-like part history.
+3. **Kanji sheet** — offline readings, meanings, components, KanjiVG stroke order, browser-like part history and its own **How to recall** panel (reading tip, mnemonics for one kanji and separate own notes).
 4. **Local voice** — a word speaker, one whole-passage speaker at the end of the reading text, and a sentence-only speaker after you explicitly open a sentence.
 5. **Navigation & scrolling** — Backspace / Alt+← / Alt+→ history for menus and drill-downs, plus eased wheel scrolling throughout the reader.
 6. **Word-card size & readability** — resizable floating cards whose typography scales with the card, a larger default, presets in Settings, keyboard/reset controls and the UX reasoning for choosing width-linked sizing.
@@ -25,6 +25,7 @@ The goal is a study page you could use without ever seeing the passage again. Th
 - AI requests are serialized in the main process (`ai.recall`). The renderer keeps a module-level cache keyed by word identity; the main process keeps a true LRU of 80 responses keyed by `[word, reading, surface, lowercased POS, normalised meanings]`. **Regenerate** bypasses both; failures are not cached.
 - The AI call can fail independently of the offline data; errors show the message, **Try again** and **Check Settings** (for auth issues). Existing study content remains visible during a failed refresh. The local kanji rows and own notes stay available.
 - **Regenerate** keeps the previous content on screen while the new request runs and swaps it when a valid result arrives, so the card doesn't collapse or jump back to a spinner-only state.
+- **Kanji-sheet mode:** `KanjiModal` mounts the same `StudyPanel` with `mode="kanji"` inside a collapsed **How to recall** trigger. Opening it sends a kanji-only request (no examples requested, no per-kanji hook row) and displays a **Reading & usage** note, the three mnemonic angles and the learner's kanji notes. Because the sheet already shows readings, parts and common words, the word-only examples, related-words and kanji-row blocks are hidden in this mode. Notes use a separate `kanji::時` key; going back closes recall first and part navigation resets it.
 
 ### What is sent (context-free)
 
@@ -62,14 +63,46 @@ Notes:
 - The vocabulary's part of speech is normalised (e.g. `partOfSpeech: "noun"`), and meanings are trimmed/normalised before both the cache key and the payload.
 - The request is a separate request from passage/sentence analysis. A request is only sent when **How to recall** is opened with a key configured and the identity is not cached; **Regenerate** forces a new call.
 - The cache key deliberately includes reading, surface, POS and meanings, so 推し (noun) and 推す (verb) never share hooks, and same-word different-sense entries do not reuse stale content.
+- A kanji-sheet request sets `mode: "kanji"`. Its payload still carries no sentence/passage: the renderer sends the kanji with a representative reading and its meanings, and the main process adds the kanji's components, on/kun readings and up to six dictionary example words. Example words are used only for the reading/usage tip and are not echoed back as examples:
+
+```json
+{
+  "mode": "kanji",
+  "word": "時",
+  "surface": "時",
+  "reading": "とき",
+  "partOfSpeech": "Kanji",
+  "meanings": ["time", "hour"],
+  "kanji": [
+    {
+      "character": "時",
+      "components": [
+        { "character": "日", "meaning": "day, sun" },
+        { "character": "寺", "meaning": "Buddhist temple" }
+      ],
+      "meanings": ["time", "hour"],
+      "on": ["ジ"],
+      "kun": ["とき", "-どき"],
+      "exampleWords": [
+        { "word": "時間", "reading": "じかん", "meaning": "time" },
+        { "word": "時計", "reading": "とけい", "meaning": "watch; clock" }
+      ]
+    }
+  ]
+}
+```
+
+- The main-process LRU key is `[mode, word, reading, surface, lowercased POS, normalised meanings]`; the renderer cache key includes `mode` too. A word entry and a kanji entry for the same characters therefore never collide.
 
 ### Prompt and schema
 
 - Prompt: a standalone dictionary/study entry. It instructs the model to produce a general usage note, 2–4 word mnemonics covering `parts` / `sound` / `scene`, 1–2 standalone example sentences with English, and 1–2 mnemonics for each supplied kanji using only the supplied parts, readings and meanings. It states verbatim that the model must never refer to “this sentence / passage / the reading context”. It also forbids inventing components, presenting creative associations as etymology or history, referencing other learning services, and offensive/NSFW content.
+- Kanji-sheet prompt: a separate branch for one kanji. It asks for a 1–2 sentence reading/usage note (on/kun patterns and typical compounds), 2–4 mnemonics covering `parts` / `sound` / `scene`, and `"kanji": []`. The same standalone, no-etymology, no-other-services and no-NSFW rules apply. `normalizeRecall` runs with no expected kanji hooks, so the three mnemonics become the top-level entry for the kanji and no duplicate per-kanji row is produced.
 - JSON object mode, `max_tokens: 1600`, temperature `0.8`.
 - Response contract in [`shared/types.ts`](../shared/types.ts):
 
 ```ts
+type RecallMode = 'word' | 'kanji';
 type RecallMnemonicStyle = 'parts' | 'sound' | 'scene';
 interface RecallMnemonic { style: RecallMnemonicStyle; text: string; }
 interface RecallKanjiHook { character: string; mnemonics: RecallMnemonic[]; hook?: string; }
@@ -85,30 +118,33 @@ interface WordRecall {
 ```
 
 - `normalizeRecall` validates styles (with sensible aliases/fallback), deduplicates, caps at 4 word mnemonics, 3 per kanji and 3 examples, trims overlong strings (560/380/520/200/260 code points), requires both Japanese and English for examples, and maps one kanji entry per expected kanji in order. It lifts legacy `wordHook`/`soundHook`/`remember`/`hook` fields into the new shape so an older or partially compliant response still works. A response with only a usage note is rejected as `BAD_RESPONSE`; the UI shows a retryable error.
-- `RecallRequest` retains optional `context?`/`contextTranslation?` only for old-renderer compile compatibility; the 1.4.0 renderer never sends them and `ai.recall` ignores them. Legacy `WordRecall` mirrors are transitional and ignored by the UI.
+- `RecallRequest` retains optional `context?`/`contextTranslation?` only for old-renderer compile compatibility; the current renderer never sends them and `ai.recall` ignores them. Legacy `WordRecall` mirrors are transitional and ignored by the UI. `mode: 'kanji'` must name exactly one kanji; its reading may be empty in the main-process validator.
 - A capture-proxy test verified the real payload from the running app: corrected word/reading (推し / おし), meanings, kanji components including 扌/隹/手 and all six 推 meanings; 17 calls produced 12 provider requests and 5 cache hits; decoy context never appeared in any request.
 
 ### Memory-aid rules
 
-Mnemonics are creative aids, **not etymology**. The prompt forbids inventing extra components or presenting associations as historical facts; the UI labels each style (`Parts story`, `Sound-alike`, `Meaning picture`) and tells the reader that examples/usage are study aids. No WaniKani/Koohii content is used. This is not a full SRS: there is no review queue, scheduling, grading or quiz in 1.4.0. Renshuu is a design reference only.
+Mnemonics are creative aids, **not etymology**. The prompt forbids inventing extra components or presenting associations as historical facts; the UI labels each style (`Parts story`, `Sound-alike`, `Meaning picture`) and tells the reader that examples/usage are study aids. No WaniKani/Koohii content is used. This is not a full SRS: there is no review queue, scheduling, grading or quiz in 1.6.0. Renshuu is a design reference only.
 
 ### Your own mnemonics
 
-- Stored locally in `localStorage` under `miyo-study-notes-v1`, keyed by `word|reading`; up to 8 notes per word, 600 characters each, newest first.
+- Stored locally in `localStorage` under `miyo-study-notes-v1`, keyed by `word|reading` for words and `kanji::時` for kanji sheets; up to 8 notes per subject, 600 characters each, newest first.
 - Add, save and delete from the card or from **Library → Study**. The panel shows a `Yours` mnemonic card with a delete control; `Add your own mnemonic` opens a small textarea with a character count and inline validation.
 - Own notes are never sent to an AI provider and do not depend on a key. They load even when the AI section is loading or has failed.
 - Because the key is the word/reading, a note written for 推し shows up in both the card and Library → Study.
+- Kanji-sheet notes are kept separately from word notes; a note written on 時's sheet belongs to 時, not to a word such as 時間. The panel title says **Yours** in both cases.
 
 ### Library → Study
 
 - `LibraryModal` now has two views per saved word: **Details** (sentence context, gloss, Sensei note, source) and **Study** (the same standalone sheet). The tab strip is sticky inside the detail pane; switching views resets the detail scroll to the top.
 - Study uses the saved word's reading, romaji, POS and meanings (`gloss` plus dictionary senses, deduplicated). It works after the original passage is gone and does not read the saved context.
 - Kanji rows open the same `KanjiModal` as the card, nested over the Library. Closing the kanji sheet at its root returns to Library → Study; the Library's own back/forward history is independent of the kanji sheet's history.
+- Kanji sheets opened over Library → Study carry the same **How to recall** panel; its notes and AI entry work over the Library, and `Backspace` closes recall, then the sheet, then returns to Study.
 - A short hint in the sticky tab strip reminds users of `Alt+← / Backspace` and `Alt+→`.
 
 ### Tests
 
 - `scripts/e2e-study.mjs` — standalone panel, multiple word mnemonics, usage, examples, per-kanji hooks, related words, no passage references in hooks/usage, own-note creation + persistence across close/reopen, two-kanji words, kanji part history/Alt+Left/Right/Backspace, root Back closing the sheet while the pinned study panel remains.
+- `scripts/e2e-kanji-recall.mjs` — kanji-sheet trigger; no-key CTA + own kanji note + Settings return; AI reading tip and Parts story / Sound-alike / Meaning picture cards for 時; note and AI persistence across reopen; no duplicate example/related/kanji rows; Regenerate; Backspace closing recall before modal history; part navigation resetting recall; own-note deletion and storage under `kanji::時`.
 - `scripts/e2e-recall-states.mjs` — no-key offline state + CTA, bad-key error + Settings link, recovery with a good key, header-kanji click keeping the card pinned, kana-only words, no per-sentence clutter.
 - `scripts/e2e-nav.mjs` — Library Details ↔ Study history, own note in Library Study, nested kanji sheet history over the Library, sentence breakdown history, Settings tab history and recording/typing safety.
 - `.scratch/recall-backend-test.mjs` (throwaway capture-proxy test) — 124 checks: decoy context never leaves the renderer, payload/key correctness, 12 requests for 17 calls, refresh/legacy/messy normalization, error handling. Summary in `.scratch/recall-backend-report.md`.
@@ -151,6 +187,7 @@ The generated dataset is a derivative work distributed under **CC BY-SA 4.0** (C
 
 - **Main process:** `electron/kanji.ts` lazily loads `index.json` and `strokes.json` on the first lookup and normalizes entries into `KanjiDetail`. It prefers `paths.length` over KANJIDIC2's `strokes` when KanjiVG paths exist, so the “N strokes” label always matches the animation.
 - **Renderer:** `KanjiModal` opens from clickable kanji in the word card, recall/study rows, related words, component chips and the “Stroke order” link. Parts without data remain static rather than opening an empty sheet.
+- **How to recall (1.6.0):** a collapsed trigger under the kanji meanings mounts `StudyPanel mode="kanji"`; it never requests AI content until opened. The panel shows a reading/usage tip, mnemonics and own notes, hides word-only example/related/kanji-row blocks, and uses page typography. `Backspace` / `Alt+←` closes recall first (the Back button's label changes to “Close How to recall”), then follows kanji history; opening a part or moving forward closes recall. Escape/Close still closes the whole sheet. Notes are stored under `kanji::<character>` and persist across close/reopen.
 - **History (1.3.0):** each sheet keeps `{ character, scrollTop }` entries and an index. Clicking a part pushes an entry; the header shows a compact **Back / Forward** group (Forward disabled at the end), `step 2 of 3` when there is history, and `aria-keyshortcuts` hints. `Alt+←` / `Backspace` and `Alt+→` drive the same history through the navigation registry; Back at the root closes the sheet. Each step restores its own scroll position after the kanji detail loads. The title/readings/parts refresh immediately while the new sheet loads.
 - **Nested modals:** opened from Library → Study, the sheet sits above the Library in the modal stack; Escape/Back close only the sheet, returning to the Library's Study view. The Library controller is inactive while the kanji controller is on top.
 - **Stroke player:** `KanjiStrokePlayer` renders KanjiVG centre-lines with `fill:none`, `stroke-linecap/linejoin:round`. Each path gets `pathLength=1` and an animated `stroke-dashoffset` from 1 → 0. Controls: previous/next stroke, play/pause/replay, live “n / N” badge. `prefers-reduced-motion` starts completed and disables autoplay, while manual stepping still works.
@@ -333,6 +370,12 @@ The chosen model is **width-linked scaling**: a card has one comfortable ratio b
 - `scripts/e2e-card-size.mjs` covers: default 440 px and larger word typography; dragging +100 px on a transient card (pins, resizes, scales text, persists); close/reopen persistence; double-click reset; study-sheet body-size floor and proportional growth at 560 px; Home/End clamping and Arrow keys; on-screen/overflow checks at 640 px; Settings presets and current-size text; preset applied to the next card; restart persistence; reset through Settings.
 - `scripts/e2e-hover.mjs`, `e2e-scroll.mjs`, `e2e-study.mjs`, `e2e-recall-states.mjs`, `e2e-nav.mjs` and `e2e-voice.mjs` were re-run after the default/typography change; hover-card sizing assumptions in the scroll/hover checks are computed from the live card, not hardcoded.
 - `scripts/capture-docs.mjs` recaptures the larger default card and the Reading settings row; `settings-reading.png` shows **Word card size**.
+
+## Verification summary (1.6.0 kanji recall)
+
+- `scripts/e2e-kanji-recall.mjs` → `KANJI_RECALL_OK` in dev and against the packaged `release/win-unpacked/Miyo.exe`: no-key CTA + own kanji note + Settings return; reading & usage tip and Parts story / Sound-alike / Meaning picture cards for 時; no duplicate examples/related words/kanji rows; Regenerate; note and AI persistence; Backspace closing recall before modal history; part navigation resetting recall; own-note deletion; and the same flow over **Library → Study**.
+- **Full core Playwright suite on the final 1.6.0 build:** `e2e-tokenizer`, `e2e-ai`, `e2e-ai2`, `e2e-resume`, `e2e-manual-library`, `e2e-hotkey`, `e2e-hotkey-remap`, `e2e-smoke`, `e2e-ocr`, `e2e-ocr-quality`, `e2e-smallfont`, `e2e-hover`, `e2e-scroll`, `e2e-study`, `e2e-kanji-recall`, `e2e-recall-states`, `e2e-nav`, `e2e-card-size`, `e2e-themes`, `e2e-vertical`, `e2e-manga`, `e2e-multi` — all passed; `e2e-voice` → `VOICE_OK`.
+- **Packaged 1.6.0** (`release/win-unpacked`): OCR (local + Windows fallback), TTS before/after OCR, and kanji recall (including Library → Study) passed; the fake-feed updater downloaded 9.9.9 to 100%. Installer: `Miyo-Setup-1.6.0.exe` 209,848,687 bytes, SHA-256 `da25b94623877db5e44f7b25d5cf1a73cc561dbc76e1b4aa9da89d1a1337dbf4`; blockmap SHA-256 `c9a669948e5a9737cced54f3a2a123e4f3cbcd7da2bd152eb4a06c812cd643a9`.
 
 ## Verification summary (1.4.0 work)
 

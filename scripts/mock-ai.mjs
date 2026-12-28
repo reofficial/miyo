@@ -456,6 +456,56 @@ function genericRecallUsage(partOfSpeech, meaning) {
   return `A common ${kind} meaning “${meaning}”. Notice the particles and endings it takes, and whether it sounds casual or polite in a given situation.`;
 }
 
+const KNOWN_KANJI_RECALL = new Map([
+  [
+    '時',
+    {
+      usage:
+        'On its own, 時 is usually read とき (“time; when”). In compounds it is often ジ, as in 時間 (じかん, time) and 時計 (とけい, clock) — watch which reading a word uses.',
+      mnemonics: [
+        {
+          style: 'parts',
+          text: '日 (sun) rises over 寺 (temple): the sun over the temple marks the time of day.',
+        },
+        {
+          style: 'sound',
+          text: 'Read it とき — it sounds like “tock”, the tick of a clock as time passes.',
+        },
+        {
+          style: 'scene',
+          text: 'A temple bell rings as the sun climbs overhead: it is time.',
+        },
+      ],
+    },
+  ],
+]);
+
+function buildKanjiRecall(data) {
+  const entry = (Array.isArray(data.kanji) ? data.kanji[0] : null) || {};
+  const character = typeof entry.character === 'string' && entry.character ? entry.character : data.word || '漢';
+  const meanings = Array.isArray(entry.meanings)
+    ? entry.meanings.filter((item) => typeof item === 'string' && item.trim())
+    : [];
+  const meaning = meanings.slice(0, 2).join(' / ') || 'this kanji';
+  const known = KNOWN_KANJI_RECALL.get(character);
+  if (known) {
+    return { ...known, examples: [], kanji: [] };
+  }
+  const mnemonics = genericKanjiMnemonics({ ...entry, character, meanings });
+  mnemonics.push({
+    style: 'scene',
+    text: `Picture the shape of ${character} in a bright scene that means “${meaning}”.`,
+  });
+  const readings = [
+    ...(Array.isArray(entry.on) ? entry.on : []),
+    ...(Array.isArray(entry.kun) ? entry.kun : []),
+  ].filter((item) => typeof item === 'string' && item.trim());
+  const usage = `A kanji meaning “${meaning}”.${
+    readings.length ? ` Its readings include ${readings.slice(0, 4).join(', ')}; notice which one a word uses.` : ''
+  }`;
+  return { usage, mnemonics, examples: [], kanji: [] };
+}
+
 function buildRecall(user) {
   const match = /<recall_data>\s*([\s\S]*?)\s*<\/recall_data>/.exec(user);
   let data = {};
@@ -464,6 +514,7 @@ function buildRecall(user) {
   } catch {
     data = {};
   }
+  if (data.mode === 'kanji') return buildKanjiRecall(data);
   const word = typeof data.word === 'string' && data.word ? data.word : 'この言葉';
   const surface = typeof data.surface === 'string' && data.surface ? data.surface : word;
   const reading = typeof data.reading === 'string' ? data.reading : '';

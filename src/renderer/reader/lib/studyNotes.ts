@@ -8,6 +8,11 @@ export function studyWordKey(word: string, reading: string): string {
   return `${word.trim()}|${reading.trim()}`;
 }
 
+/** Kanji-sheet notes get their own namespace so they never mix with word notes. */
+export function studyKanjiKey(character: string): string {
+  return `kanji::${character.trim()}`;
+}
+
 function readStore(): NotesStore {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -39,13 +44,37 @@ function writeStore(store: NotesStore): void {
 
 /** Mnemonics the learner wrote themselves, newest first. */
 export function loadMyMnemonics(word: string, reading: string): string[] {
-  return readStore()[studyWordKey(word, reading)] ?? [];
+  return loadForKey(studyWordKey(word, reading));
 }
 
 export function addMyMnemonic(word: string, reading: string, text: string): string[] {
+  return addForKey(studyWordKey(word, reading), text);
+}
+
+export function removeMyMnemonic(word: string, reading: string, index: number): string[] {
+  return removeForKey(studyWordKey(word, reading), index);
+}
+
+/** Standalone notes written on a kanji detail sheet. */
+export function loadMyKanjiMnemonics(character: string): string[] {
+  return loadForKey(studyKanjiKey(character));
+}
+
+export function addMyKanjiMnemonic(character: string, text: string): string[] {
+  return addForKey(studyKanjiKey(character), text);
+}
+
+export function removeMyKanjiMnemonic(character: string, index: number): string[] {
+  return removeForKey(studyKanjiKey(character), index);
+}
+
+function loadForKey(key: string): string[] {
+  return readStore()[key] ?? [];
+}
+
+function addForKey(key: string, text: string): string[] {
   const clean = text.replace(/\s+/g, ' ').trim().slice(0, MAX_NOTE_LENGTH);
-  if (!clean) return loadMyMnemonics(word, reading);
-  const key = studyWordKey(word, reading);
+  if (!clean) return loadForKey(key);
   const store = readStore();
   const existing = store[key] ?? [];
   const next = [clean, ...existing.filter((note) => note !== clean)].slice(0, MAX_NOTES_PER_WORD);
@@ -54,8 +83,7 @@ export function addMyMnemonic(word: string, reading: string, text: string): stri
   return next;
 }
 
-export function removeMyMnemonic(word: string, reading: string, index: number): string[] {
-  const key = studyWordKey(word, reading);
+function removeForKey(key: string, index: number): string[] {
   const store = readStore();
   const existing = store[key] ?? [];
   if (index < 0 || index >= existing.length) return existing;

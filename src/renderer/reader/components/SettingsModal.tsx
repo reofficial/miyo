@@ -1400,9 +1400,9 @@ export function SettingsModal({
               <div className="about-footer-row">
                 <p className="about-foot">
                   Your screenshot, OCR text, library, own mnemonics, voice and settings stay on this computer.
-                  Your AI provider receives only the passage/sentence text Sensei explains, or the word, meanings
-                  and kanji parts for a study sheet (never the passage around it). Voice models are downloaded
-                  from Hugging Face when you choose to install one.
+                  Your AI provider receives only the passage/sentence text Sensei explains, or the word or kanji,
+                  readings, meanings, parts and example words for a study sheet (never the passage around it).
+                  Voice models are downloaded from Hugging Face when you choose to install one.
                 </p>
                 <button
                   type="button"

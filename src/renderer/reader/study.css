@@ -722,6 +722,161 @@ button.recall-part-chip:hover {
   gap: 12px;
 }
 
+.kanji-recall {
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 5%, var(--paper-bright));
+  overflow: hidden;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.kanji-recall.is-open {
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  box-shadow: 0 3px 14px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.kanji-recall-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px 10px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.kanji-recall-trigger:hover {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.kanji-recall-trigger:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 58%, transparent);
+  outline-offset: -2px;
+}
+
+.kanji-recall-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: var(--accent-deep);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.kanji-recall-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kanji-recall-copy strong {
+  font-size: calc(var(--hc-scale, 1) * 12.6px);
+  font-weight: 650;
+  letter-spacing: 0.005em;
+  color: var(--ink);
+}
+
+.kanji-recall-copy em {
+  font-style: normal;
+  font-size: calc(var(--hc-scale, 1) * 10.2px);
+  line-height: 1.4;
+  letter-spacing: 0.005em;
+  color: var(--ink-3);
+}
+
+.kanji-recall-trigger > svg {
+  flex: 0 0 auto;
+  color: var(--ink-3);
+}
+
+.kanji-recall.is-open .kanji-recall-trigger {
+  border-bottom: 1px solid var(--line);
+}
+
+.kanji-recall-body {
+  padding: 11px 12px 13px;
+  animation: recall-open 0.18s ease-out both;
+}
+
+.kanji-recall .study-panel-page {
+  max-width: none;
+}
+
+.kanji-recall .study-kicker {
+  margin-bottom: 6px;
+  font-size: calc(var(--hc-scale, 1) * 9px);
+}
+
+.kanji-recall .study-block {
+  margin-top: 13px;
+}
+
+.kanji-recall .study-usage > p {
+  padding: 9px 11px;
+  font-size: calc(var(--hc-scale, 1) * 11.5px);
+  line-height: 1.62;
+}
+
+.kanji-recall .mnemonic-card {
+  margin-top: 6px;
+  padding: 9px 11px 10px 12px;
+  border-radius: 11px;
+}
+
+.kanji-recall .mnemonic-style {
+  font-size: calc(var(--hc-scale, 1) * 9px);
+}
+
+.kanji-recall .mnemonic-card p {
+  font-size: calc(var(--hc-scale, 1) * 11.5px);
+  line-height: 1.62;
+}
+
+.kanji-recall .study-add-note {
+  margin-top: 7px;
+  padding: 6px 9px;
+  font-size: calc(var(--hc-scale, 1) * 10.2px);
+}
+
+.kanji-recall .study-note-input {
+  font-size: calc(var(--hc-scale, 1) * 11.4px);
+}
+
+.kanji-recall .study-cta {
+  margin-top: 10px;
+  padding: 9px 10px;
+  font-size: calc(var(--hc-scale, 1) * 10.8px);
+}
+
+.kanji-recall .study-cta .link-btn {
+  font-size: calc(var(--hc-scale, 1) * 10.8px);
+}
+
+.kanji-recall .study-foot {
+  margin-top: 14px;
+  font-size: calc(var(--hc-scale, 1) * 9.5px);
+}
+
+.kanji-recall .study-regen {
+  font-size: calc(var(--hc-scale, 1) * 9.6px);
+}
+
+.kanji-recall .study-error-copy p,
+.kanji-recall .study-loading {
+  font-size: calc(var(--hc-scale, 1) * 11px);
+}
+
 .kanji-hero {
   display: flex;
   align-items: flex-start;
@@ -1693,7 +1848,8 @@ button.kanji-part-chip:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hc-recall-body {
+  .hc-recall-body,
+  .kanji-recall-body {
     animation: none;
   }
 

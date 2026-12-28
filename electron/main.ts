@@ -1214,11 +1214,12 @@ function registerIpc(): void {
   });
 
   /**
-   * Cache key for a study entry. It includes the word, reading, surface, part
-   * of speech and normalized meanings, so an entry generated from a bare word
-   * is not reused once meanings (or a POS label) arrive. Normalization is
-   * limited to what cannot change the study content: trimming/collapsing
-   * whitespace and lower-casing for comparison.
+   * Cache key for a study entry. It includes the mode (word or one kanji), word,
+   * reading, surface, part of speech and normalized meanings, so an entry
+   * generated from a bare word is not reused once meanings (or a POS label)
+   * arrive, and word entries never collide with kanji-sheet entries.
+   * Normalization is limited to what cannot change the study content:
+   * trimming/collapsing whitespace and lower-casing for comparison.
    */
   function recallCacheKey(input: {
     word: string;
@@ -1226,8 +1227,10 @@ function registerIpc(): void {
     surface: string;
     posLabel?: string;
     meanings: string[];
+    mode: 'word' | 'kanji';
   }): string {
     return JSON.stringify([
+      input.mode,
       input.word,
       input.reading,
       input.surface,
@@ -1242,10 +1245,14 @@ function registerIpc(): void {
       return { ok: false, code: 'CONFIG', error: 'Invalid recall request.' };
     }
     const raw = payload as Record<string, unknown>;
+    const mode: 'word' | 'kanji' = raw.mode === 'kanji' ? 'kanji' : 'word';
     const word = typeof raw.word === 'string' ? raw.word.trim().slice(0, 80) : '';
     const reading = typeof raw.reading === 'string' ? raw.reading.trim().slice(0, 80) : '';
-    if (!word || !reading) {
+    if (!word || (mode === 'word' && !reading)) {
       return { ok: false, code: 'CONFIG', error: 'Sensei needs a word and reading to build a hook.' };
+    }
+    if (mode === 'kanji' && extractKanji(word).length !== 1) {
+      return { ok: false, code: 'CONFIG', error: 'Sensei needs one kanji to build a recall entry.' };
     }
     const surface = typeof raw.surface === 'string' ? raw.surface.trim().slice(0, 80) || word : word;
     const romaji =
@@ -1273,13 +1280,14 @@ function registerIpc(): void {
     const input: RecallRequest = {
       word,
       surface,
-      reading,
+      reading: reading || word,
+      ...(mode === 'kanji' ? { mode } : {}),
       ...(romaji ? { romaji } : {}),
       ...(posLabel ? { posLabel } : {}),
       meanings,
     };
 
-    const cacheKey = recallCacheKey({ word, reading, surface, posLabel, meanings });
+    const cacheKey = recallCacheKey({ word, reading: reading || word, surface, posLabel, meanings, mode });
     if (!refresh) {
       const cached = recallCache.get(cacheKey);
       if (cached) {
@@ -1290,7 +1298,7 @@ function registerIpc(): void {
       }
     }
 
-    const chars = extractKanji(`${word} ${surface}`);
+    const chars = mode === 'kanji' ? [word] : extractKanji(`${word} ${surface}`);
     const kanjiContext: RecallKanjiContext[] = chars.map((character) => {
       const info = kanji.get(character)?.info;
       const parts: Array<{ character: string; meaning?: string }> = (info?.components ?? [])
@@ -1316,6 +1324,15 @@ function registerIpc(): void {
         meanings: info?.meanings.slice(0, 8) ?? [],
         on: info?.on.slice(0, 6) ?? [],
         kun: info?.kun.slice(0, 6) ?? [],
+        ...(mode === 'kanji'
+          ? {
+              exampleWords: (info?.examples ?? []).slice(0, 6).map((example) => ({
+                word: example.word,
+                reading: example.reading,
+                meaning: example.meaning,
+              })),
+            }
+          : {}),
       };
     });
 

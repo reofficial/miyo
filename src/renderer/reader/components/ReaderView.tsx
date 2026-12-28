@@ -724,7 +724,14 @@ export function ReaderView({
       />
 
       {hoverCard}
-      {kanjiChar && <KanjiModal character={kanjiChar} onClose={() => setKanjiChar(null)} />}
+      {kanjiChar && (
+        <KanjiModal
+          character={kanjiChar}
+          senseiConfigured={settings.aiConfigured}
+          onOpenSettings={() => onOpenSettings('sensei')}
+          onClose={() => setKanjiChar(null)}
+        />
+      )}
     </div>
   );
 }

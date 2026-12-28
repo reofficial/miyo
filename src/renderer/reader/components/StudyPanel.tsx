@@ -15,13 +15,21 @@ import {
 import type {
   AiErrorCode,
   KanjiDetail,
+  RecallMode,
   RecallMnemonicStyle,
   RecallRequest,
   WordRecall,
 } from '@shared/types';
 import { extractKanji, isKanji } from '@shared/kanji-text';
 import { loadKanji } from '../lib/kanjiCache';
-import { addMyMnemonic, loadMyMnemonics, removeMyMnemonic } from '../lib/studyNotes';
+import {
+  addMyKanjiMnemonic,
+  addMyMnemonic,
+  loadMyKanjiMnemonics,
+  loadMyMnemonics,
+  removeMyKanjiMnemonic,
+  removeMyMnemonic,
+} from '../lib/studyNotes';
 import { cleanError } from '../lib/errors';
 
 export interface StudyPanelProps {
@@ -37,6 +45,8 @@ export interface StudyPanelProps {
   onOpenSettings: () => void;
   onOpenKanji: (character: string) => void;
   variant?: 'card' | 'page';
+  /** 'kanji' builds a standalone hook for one kanji on its detail sheet. */
+  mode?: RecallMode;
 }
 
 type Phase = 'idle' | 'loading' | 'done' | 'error';
@@ -58,6 +68,7 @@ const MAX_CACHE = 24;
 
 function cacheKeyFor(request: RecallRequest): string {
   return JSON.stringify([
+    request.mode ?? 'word',
     request.word,
     request.surface ?? '',
     request.reading,
@@ -70,7 +81,7 @@ function authIssue(message: string): boolean {
   return /api key|rejected|credit|balance|unauthori[sz]ed|authentication|not set up|provider/i.test(message);
 }
 
-function MnemonicCard({
+export function MnemonicCard({
   text,
   style,
   own = false,
@@ -124,12 +135,16 @@ export function StudyPanel({
   onOpenSettings,
   onOpenKanji,
   variant = 'card',
+  mode = 'word',
 }: StudyPanelProps) {
+  const kanjiMode = mode === 'kanji';
   const [phase, setPhase] = useState<Phase>('idle');
   const [result, setResult] = useState<WordRecall | null>(null);
   const [error, setError] = useState<{ message: string; code?: AiErrorCode } | null>(null);
   const [kanji, setKanji] = useState<Record<string, KanjiDetail | null>>({});
-  const [myNotes, setMyNotes] = useState<string[]>(() => loadMyMnemonics(word, reading));
+  const [myNotes, setMyNotes] = useState<string[]>(() =>
+    kanjiMode ? loadMyKanjiMnemonics(word) : loadMyMnemonics(word, reading),
+  );
   const [addingNote, setAddingNote] = useState(false);
   const [noteDraft, setNoteDraft] = useState('');
   const [noteError, setNoteError] = useState('');
@@ -144,11 +159,12 @@ export function StudyPanel({
       reading,
       romaji,
       posLabel,
+      ...(kanjiMode ? { mode: 'kanji' as const } : {}),
       meanings: Array.from(
         new Set(meanings.map((meaning) => meaning.trim()).filter(Boolean)),
       ).slice(0, 8),
     }),
-    [word, surface, reading, romaji, posLabel, meanings],
+    [word, surface, reading, romaji, posLabel, meanings, kanjiMode],
   );
   const cacheKey = useMemo(() => cacheKeyFor(request), [request]);
 
@@ -160,14 +176,14 @@ export function StudyPanel({
   }, []);
 
   useEffect(() => {
-    setMyNotes(loadMyMnemonics(word, reading));
+    setMyNotes(kanjiMode ? loadMyKanjiMnemonics(word) : loadMyMnemonics(word, reading));
     setAddingNote(false);
     setNoteDraft('');
     setNoteError('');
-  }, [word, reading]);
+  }, [word, reading, kanjiMode]);
 
   const loadKanjiDetails = useCallback(async () => {
-    if (kanjiChars.length === 0) {
+    if (kanjiMode || kanjiChars.length === 0) {
       setKanji({});
       return;
     }
@@ -185,7 +201,7 @@ export function StudyPanel({
       Array.from(partChars).map(async (part) => [part, await loadKanji(part)] as const),
     );
     setKanji(Object.fromEntries([...baseEntries, ...partEntries]));
-  }, [kanjiChars]);
+  }, [kanjiChars, kanjiMode]);
 
   useEffect(() => {
     let alive = true;
@@ -291,14 +307,14 @@ export function StudyPanel({
       setNoteError('Write a few words first.');
       return;
     }
-    setMyNotes(addMyMnemonic(word, reading, text));
+    setMyNotes(kanjiMode ? addMyKanjiMnemonic(word, text) : addMyMnemonic(word, reading, text));
     setNoteDraft('');
     setNoteError('');
     setAddingNote(false);
   };
 
   const deleteNote = (index: number) => {
-    setMyNotes(removeMyMnemonic(word, reading, index));
+    setMyNotes(kanjiMode ? removeMyKanjiMnemonic(word, index) : removeMyMnemonic(word, reading, index));
   };
 
   return (
@@ -307,7 +323,11 @@ export function StudyPanel({
         <div className="study-loading" role="status">
           <span className="spinner" />
           <span>
-            {result ? 'Refreshing this study entry…' : 'Building a standalone study entry for this word…'}
+            {result
+              ? 'Refreshing this study entry…'
+              : kanjiMode
+                ? `Building a standalone study entry for ${word}…`
+                : 'Building a standalone study entry for this word…'}
           </span>
         </div>
       )}
@@ -336,7 +356,7 @@ export function StudyPanel({
         <section className="study-block study-usage">
           <div className="study-kicker">
             <BookOpen size={11} />
-            How it’s used
+            {kanjiMode ? 'Reading & usage' : 'How it’s used'}
           </div>
           <p>{result.usage}</p>
         </section>
@@ -372,7 +392,11 @@ export function StudyPanel({
                 setNoteDraft(event.target.value);
                 if (noteError) setNoteError('');
               }}
-              placeholder="Write your own mnemonic or note for this word…"
+              placeholder={
+                kanjiMode
+                  ? `Write your own mnemonic or note for ${word}…`
+                  : 'Write your own mnemonic or note for this word…'
+              }
               rows={3}
               maxLength={600}
               autoFocus
@@ -413,7 +437,7 @@ export function StudyPanel({
         )}
       </section>
 
-      {hasAiContent && result && result.examples.length > 0 && (
+      {!kanjiMode && hasAiContent && result && result.examples.length > 0 && (
         <section className="study-block study-examples">
           <div className="study-kicker">
             <MessageCircle size={11} />
@@ -435,8 +459,9 @@ export function StudyPanel({
         <div className="study-cta">
           <Sparkles size={13} />
           <span>
-            Add an AI key for standalone memory hooks, usage notes and example sentences — built from the word,
-            not the passage.
+            {kanjiMode
+              ? `Add an AI key for mnemonic angles and reading tips for ${word} — built from this kanji, not a passage.`
+              : 'Add an AI key for standalone memory hooks, usage notes and example sentences — built from the word, not the passage.'}
           </span>
           <button type="button" className="link-btn" onClick={onOpenSettings}>
             Add an AI key
@@ -444,7 +469,7 @@ export function StudyPanel({
         </div>
       )}
 
-      {kanjiChars.length > 0 && (
+      {!kanjiMode && kanjiChars.length > 0 && (
         <section className="study-block study-kanji">
           <div className="study-kicker">
             <PenLine size={11} />
@@ -532,7 +557,7 @@ export function StudyPanel({
         </section>
       )}
 
-      {relatedWords.length > 0 && (
+      {!kanjiMode && relatedWords.length > 0 && (
         <section className="study-block study-related">
           <div className="study-kicker">
             <BookOpen size={11} />
@@ -553,8 +578,9 @@ export function StudyPanel({
       {hasAiContent && (
         <div className="study-foot">
           <span>
-            Built from this word, its reading and its kanji — not from a passage. Creative memory aids, not
-            etymology.
+            {kanjiMode
+              ? 'Built from this kanji, its readings, parts and example words — not from a passage. Creative memory aids, not etymology.'
+              : 'Built from this word, its reading and its kanji — not from a passage. Creative memory aids, not etymology.'}
           </span>
           <button
             type="button"
